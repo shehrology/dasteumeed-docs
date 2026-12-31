@@ -1,0 +1,26 @@
+﻿.a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: var(--paper-bg);
+  color: var(--ink-primary);
+  font-family: var(--font-latin);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+.bidi-auto { unicode-bidi: isolate; }
+.urdu-text {
+  font-family: var(--font-urdu);
+  direction: rtl;
+  text-align: right;
+  line-height: 2.15;
+}
+.signature-block { break-inside: avoid; page-break-inside: avoid; }
+@page { size: A4 portrait; margin: 12mm; }
+@media print {
+  body { background: #FFFFFF !important; margin: 0 !important; }
+  .no-print { display: none !important; }
+  .print-only-sheet { box-shadow: none !important; margin: 0 !important; width: 100% !important; min-height: auto !important; }
+}
