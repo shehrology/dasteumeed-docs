@@ -204,7 +204,7 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
             <h2 className="text-sm font-bold leading-snug">
               {editingProfile ? "Edit Signatory" : "Add New Signatory"}{" "}
               <span className="font-normal text-emerald-100 mx-1">/</span>
-              <span className="urdu-text text-sm font-bold text-white" dir="rtl">
+              <span className="urdu-text text-[17px] font-bold text-white leading-normal" dir="rtl">
                 {editingProfile ? "دستخط کنندہ میں ترمیم کریں" : "نیا دستخط کنندہ شامل کریں"}
               </span>
             </h2>
@@ -233,7 +233,7 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
                   How to Prepare &amp; Upload Your Signature (6 Easy Steps)
                 </span>
                 <span className="text-gray-400">/</span>
-                <span className="urdu-text text-xs font-bold text-[#065F46]" dir="rtl">
+                <span className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">
                   دستخط تیار اور اپ لوڈ کرنے کا آسان طریقہ
                 </span>
               </div>
@@ -250,10 +250,10 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="font-bold text-[#065F46]">Step 1 – Create Your Signature</p>
-                    <p className="urdu-text text-xs font-bold text-[#065F46]" dir="rtl">اپنے دستخط تیار کریں</p>
+                    <p className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">اپنے دستخط تیار کریں</p>
                   </div>
                   <p>Take a clean white sheet of paper and write your signature using a <strong>blue ballpoint pen</strong>.</p>
-                  <p className="urdu-text text-[12.5px] text-gray-700" dir="rtl">
+                  <p className="urdu-text text-[16px] text-gray-800 leading-loose" dir="rtl">
                     ایک صاف سفید کاغذ لیں اور نیلے بال پوائنٹ پین سے واضح دستخط کریں۔ اردگرد خالی جگہ رکھیں اور سایہ یا اضافی نشانات سے بچیں۔
                   </p>
                   <ul className="list-disc pl-5 text-[11px] text-gray-600 space-y-0.5">
@@ -266,10 +266,10 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
                 <div className="pt-2.5 space-y-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="font-bold text-[#065F46]">Step 2 – Take a Picture</p>
-                    <p className="urdu-text text-xs font-bold text-[#065F46]" dir="rtl">دستخط کی تصویر بنائیں</p>
+                    <p className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">دستخط کی تصویر بنائیں</p>
                   </div>
                   <p>Take a clear photograph of your signature using your mobile phone or camera. Make sure it is sharp and not blurry.</p>
-                  <p className="urdu-text text-[12.5px] text-gray-700" dir="rtl">
+                  <p className="urdu-text text-[16px] text-gray-800 leading-loose" dir="rtl">
                     اپنے موبائل فون یا کیمرے سے دستخط کی صاف تصویر بنائیں۔ تصویر دھندلی نہ ہو۔
                   </p>
                 </div>
@@ -278,10 +278,10 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
                 <div className="pt-2.5 space-y-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="font-bold text-[#065F46]">Step 3 – Crop and Adjust</p>
-                    <p className="urdu-text text-xs font-bold text-[#065F46]" dir="rtl">تصویر کو Crop اور Zoom کریں</p>
+                    <p className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">تصویر کو Crop اور Zoom کریں</p>
                   </div>
                   <p>Crop the photo tightly around your signature and adjust zoom so it is clearly visible without cutting off any part.</p>
-                  <p className="urdu-text text-[12.5px] text-gray-700" dir="rtl">
+                  <p className="urdu-text text-[16px] text-gray-800 leading-loose" dir="rtl">
                     تصویر کو صرف دستخط کے اردگرد Crop کریں تاکہ دستخط واضح نظر آئیں اور کوئی حصہ نہ کٹے۔
                   </p>
                 </div>
@@ -290,10 +290,10 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
                 <div className="pt-2.5 space-y-1.5">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="font-bold text-[#065F46]">Step 4 – Convert Image to PNG</p>
-                    <p className="urdu-text text-xs font-bold text-[#065F46]" dir="rtl">تصویر کو PNG میں تبدیل کریں</p>
+                    <p className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">تصویر کو PNG میں تبدیل کریں</p>
                   </div>
                   <p>Open the website below, upload your photo, convert it to PNG format, and download it:</p>
-                  <p className="urdu-text text-[12.5px] text-gray-700" dir="rtl">
+                  <p className="urdu-text text-[16px] text-gray-800 leading-loose" dir="rtl">
                     نیچے دی گئی ویب سائٹ کھولیں، اپنی تصویر اپ لوڈ کریں، PNG میں تبدیل کریں اور ڈاؤن لوڈ کر لیں:
                   </p>
                   <a
@@ -311,10 +311,10 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
                 <div className="pt-2.5 space-y-1.5">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="font-bold text-[#065F46]">Step 5 – Remove Background</p>
-                    <p className="urdu-text text-xs font-bold text-[#065F46]" dir="rtl">تصویر کا سفید بیک گراؤنڈ ختم کریں</p>
+                    <p className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">تصویر کا سفید بیک گراؤنڈ ختم کریں</p>
                   </div>
                   <p>Upload the converted PNG on the website below to remove the white background and download the transparent PNG:</p>
-                  <p className="urdu-text text-[12.5px] text-gray-700" dir="rtl">
+                  <p className="urdu-text text-[16px] text-gray-800 leading-loose" dir="rtl">
                     PNG تصویر کو نیچے دی گئی ویب سائٹ پر اپ لوڈ کر کے سفید بیک گراؤنڈ ختم کریں اور شفاف (Transparent) PNG ڈاؤن لوڈ کریں:
                   </p>
                   <a
@@ -335,10 +335,10 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
                 <div className="pt-2.5 space-y-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="font-bold text-[#065F46]">Step 6 – Upload Your Signature</p>
-                    <p className="urdu-text text-xs font-bold text-[#065F46]" dir="rtl">اپنے دستخط Upload کریں</p>
+                    <p className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">اپنے دستخط Upload کریں</p>
                   </div>
                   <p>Click the <strong>Upload PNG</strong> button below and select your prepared transparent PNG (max 2 MB).</p>
-                  <p className="urdu-text text-[12.5px] text-gray-700" dir="rtl">
+                  <p className="urdu-text text-[16px] text-gray-800 leading-loose" dir="rtl">
                     نیچے دیے گئے Upload PNG بٹن پر کلک کریں اور اپنی تیار کردہ شفاف PNG تصویر منتخب کریں (زیادہ سے زیادہ 2 MB)۔
                   </p>
                 </div>
@@ -371,7 +371,7 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
               <div>
                 <label className="flex items-baseline justify-between text-xs font-semibold text-gray-800 mb-1">
                   <span>Full Name <span className="text-red-600">*</span></span>
-                  <span className="urdu-text text-[11px] font-bold text-gray-600" dir="rtl">پورا نام</span>
+                  <span className="urdu-text text-[14px] font-bold text-gray-700" dir="rtl">پورا نام</span>
                 </label>
                 <input
                   type="text"
@@ -389,7 +389,7 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
               <div>
                 <label className="flex items-baseline justify-between text-xs font-semibold text-gray-800 mb-1">
                   <span>Designation</span>
-                  <span className="urdu-text text-[11px] font-bold text-gray-600" dir="rtl">عہدہ</span>
+                  <span className="urdu-text text-[14px] font-bold text-gray-700" dir="rtl">عہدہ</span>
                 </label>
                 <input
                   type="text"
@@ -404,7 +404,7 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
             <div>
               <label className="flex items-baseline justify-between text-xs font-semibold text-gray-800 mb-1">
                 <span>Optional Notes</span>
-                <span className="urdu-text text-[11px] font-bold text-gray-600" dir="rtl">اضافی نوٹ (اختیاری)</span>
+                <span className="urdu-text text-[14px] font-bold text-gray-700" dir="rtl">اضافی نوٹ (اختیاری)</span>
               </label>
               <input
                 type="text"
@@ -420,7 +420,7 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
               <div className="flex flex-wrap items-baseline justify-between gap-1">
                 <label className="text-xs font-semibold text-gray-800">
                   Signature Image <span className="text-gray-400 font-normal">/</span>{" "}
-                  <span className="urdu-text text-[11px] font-bold text-gray-700" dir="rtl">دستخط کی تصویر</span>
+                  <span className="urdu-text text-[14px] font-bold text-gray-700" dir="rtl">دستخط کی تصویر</span>
                 </label>
                 <span className="text-[11px] text-gray-500">Transparent PNG, maximum 2 MB</span>
               </div>
@@ -553,7 +553,7 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
               />
               <span className="text-xs text-gray-800 leading-snug">
                 <span className="font-semibold block">Active (Available for Document Embedding)</span>
-                <span className="urdu-text text-[12px] text-gray-600 block" dir="rtl">
+                <span className="urdu-text text-[15px] text-gray-700 block leading-relaxed" dir="rtl">
                   فعال (دستاویزات میں دستخط کے لیے دستیاب)
                 </span>
               </span>
@@ -582,4 +582,5 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
     </div>
   );
 };
+
 
