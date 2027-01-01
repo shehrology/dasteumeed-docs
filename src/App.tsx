@@ -22,41 +22,95 @@ const PARTICIPANT_OPTIONS = [
   "General Members",
 ];
 
-const INITIAL_DOC: DocumentInput = {
-  templateId: "meeting_minutes",
-  title: "Monthly Executive Committee Meeting — January 2027",
-  date: "2027-01-01",
-  referenceNo: "DEU-MOM-2027-01",
-  meetingTime: "16:00",
-  meetingLocation: "WhatsApp Call",
-  selectedParticipants: [...PARTICIPANT_OPTIONS],
-  customParticipants: "",
-  agendaItems: [
-    "Review of monthly ration distribution & deserving families list (Village Hund)",
-    "Verification of digital donation records, reference numbers & closing balance",
-    "Planning for upcoming month ration packages and volunteer assignments",
-  ],
-  rawText: "",
-  contentHtml:
-    "<p><strong>1. Ration Distribution Review:</strong> The committee reviewed last month's ration distribution across Village Hund. All beneficiary receiving slips were verified and archived.</p><p><strong>2. Financial Transparency:</strong> Finance Officer presented the digital-only donation ledger. Every rupee received was matched with its transaction reference number.</p><p><strong>3. Next Month Plan:</strong> The verification team will confirm any newly referred deserving families before the 10th of the month.</p>",
-  decisions: "Approved the monthly ration budget and confirmed 100% digital-only donation verification for all incoming funds.",
-  actionItems: "Finance Officer to share the updated monthly report by Jan 5; Verification Team to finalize new family assessments; Information Secretary to archive signed minutes.",
-  nextMeeting: "January 15, 2027 at 04:00 PM PKT (WhatsApp Call)",
-  presidentName: "Komail Ali Khan",
-  secretaryName: "Danyal Siraj",
-  includePresidentSignature: true,
-  includeSecretarySignature: true,
-  subject: "Official Administrative Circular",
-  preparedBy: "",
-  designation: "",
-  approvedBy: "",
+const DEFAULT_RATION_HTML = `<ol>
+  <li>Atta – 20 Kilo</li>
+  <li>Chawal – 3 Kilo</li>
+  <li>Cheeni – 3 Kilo</li>
+  <li>Daal Chana – 1 Kilo</li>
+  <li>Daal Maash – 1 Kilo</li>
+  <li>Daal Moong – 1 Kilo</li>
+  <li>Lobia – 1 Kilo</li>
+  <li>Namak – 1 Packet</li>
+  <li>Chai – 500 Gram (Aadha Kilo)</li>
+  <li>Mix Masala – 500 Gram (Aadha Kilo)</li>
+  <li>Ghee – 4 Kilo</li>
+  <li>Doodh – 250 Milliliter (Pao Wala Carton)</li>
+  <li>Machis – 2 Dibbiyan</li>
+</ol>`;
+
+const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
+  meeting_minutes: {
+    templateId: "meeting_minutes",
+    title: "Monthly Executive Committee Meeting — January 2027",
+    date: "2027-01-01",
+    referenceNo: "DEU-MOM-2027-01",
+    meetingTime: "16:00",
+    meetingLocation: "WhatsApp Call",
+    selectedParticipants: [...PARTICIPANT_OPTIONS],
+    customParticipants: "",
+    agendaItems: [
+      "Review of monthly ration distribution & deserving families list (Village Hund)",
+      "Verification of digital donation records, reference numbers & closing balance",
+      "Planning for upcoming month ration packages and volunteer assignments",
+    ],
+    rawText: "",
+    contentHtml:
+      "<p><strong>1. Ration Distribution Review:</strong> The committee reviewed last month's ration distribution across Village Hund. All beneficiary receiving slips were verified and archived.</p><p><strong>2. Financial Transparency:</strong> Finance Officer presented the digital-only donation ledger. Every rupee received was matched with its transaction reference number.</p><p><strong>3. Next Month Plan:</strong> The verification team will confirm any newly referred deserving families before the 10th of the month.</p>",
+    decisions:
+      "Approved the monthly ration budget and confirmed 100% digital-only donation verification for all incoming funds.",
+    actionItems:
+      "Finance Officer to share the updated monthly report by Jan 5; Verification Team to finalize new family assessments; Information Secretary to archive signed minutes.",
+    nextMeeting: "January 15, 2027 at 04:00 PM PKT (WhatsApp Call)",
+    presidentName: "Komail Ali Khan",
+    secretaryName: "Danyal Siraj",
+    includePresidentSignature: true,
+    includeSecretarySignature: true,
+  },
+  ration_slip: {
+    templateId: "ration_slip",
+    title: "Official Beneficiary Receipt",
+    date: "2027-01-01",
+    referenceNo: "DEU-RRS-2027-01",
+    rawText: "",
+    contentHtml: DEFAULT_RATION_HTML,
+    recipientName: "",
+    recipientPhone: "",
+    recipientAddress: "",
+    representativeName: "",
+  },
+  official_notes: {
+    templateId: "official_notes",
+    title: "Official Administrative Circular",
+    date: "2027-01-01",
+    referenceNo: "DEU-NOTE-2027-01",
+    rawText: "",
+    contentHtml:
+      "<p>All office bearers and volunteers are informed that monthly ration distribution records and beneficiary receiving slips must be submitted for archival within 48 hours of distribution.</p><ul><li>Ensure every donation is received strictly via approved digital accounts.</li><li>Maintain complete beneficiary privacy at all times.</li></ul>",
+    subject: "Official Administrative Circular",
+    preparedBy: "",
+    designation: "",
+    approvedBy: "",
+  },
 };
 
 export default function App() {
-  const [doc, setDoc] = useState<DocumentInput>(INITIAL_DOC);
+  const [activeTemplate, setActiveTemplate] = useState<TemplateId>("meeting_minutes");
+  const [docsByTemplate, setDocsByTemplate] = useState<Record<TemplateId, DocumentInput>>(DEFAULT_DOCS);
   const [lhMenuOpen, setLhMenuOpen] = useState(false);
   const [downloadingType, setDownloadingType] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const doc = docsByTemplate[activeTemplate];
+
+  const updateCurrentDoc = (
+    updater: Partial<DocumentInput> | ((prev: DocumentInput) => DocumentInput)
+  ) => {
+    setDocsByTemplate((all) => {
+      const current = all[activeTemplate];
+      const next = typeof updater === "function" ? updater(current) : { ...current, ...updater };
+      return { ...all, [activeTemplate]: next };
+    });
+  };
 
   const rendered = useMemo(() => renderTemplatePages(doc), [doc]);
 
@@ -70,12 +124,8 @@ export default function App() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const setTemplate = (templateId: TemplateId) => {
-    setDoc((prev) => ({ ...prev, templateId }));
-  };
-
   const toggleParticipant = (role: string) => {
-    setDoc((prev) => {
+    updateCurrentDoc((prev) => {
       const current = prev.selectedParticipants || [];
       const next = current.includes(role)
         ? current.filter((r) => r !== role)
@@ -85,7 +135,7 @@ export default function App() {
   };
 
   const updateAgendaItem = (idx: number, val: string) => {
-    setDoc((prev) => {
+    updateCurrentDoc((prev) => {
       const items = [...(prev.agendaItems || [])];
       items[idx] = val;
       return { ...prev, agendaItems: items };
@@ -93,11 +143,11 @@ export default function App() {
   };
 
   const addAgendaItem = () => {
-    setDoc((prev) => ({ ...prev, agendaItems: [...(prev.agendaItems || []), ""] }));
+    updateCurrentDoc((prev) => ({ ...prev, agendaItems: [...(prev.agendaItems || []), ""] }));
   };
 
   const removeAgendaItem = (idx: number) => {
-    setDoc((prev) => ({
+    updateCurrentDoc((prev) => ({
       ...prev,
       agendaItems: (prev.agendaItems || []).filter((_, i) => i !== idx),
     }));
@@ -155,8 +205,8 @@ export default function App() {
 
         <div className="flex items-center gap-2 flex-wrap">
           <select
-            value={doc.templateId}
-            onChange={(e) => setTemplate(e.target.value as TemplateId)}
+            value={activeTemplate}
+            onChange={(e) => setActiveTemplate(e.target.value as TemplateId)}
             aria-label="Select Template"
             className="bg-white text-[#065F46] px-3 py-1.5 rounded text-xs font-semibold border border-emerald-200 cursor-pointer"
           >
@@ -237,37 +287,37 @@ export default function App() {
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-[11px] font-medium text-gray-500 mb-0.5">
-                {doc.templateId === "ration_slip" ? "Receiving Date / تاریخ وصولی" : "Date"}
+                {activeTemplate === "ration_slip" ? "Receiving Date / تاریخ وصولی" : "Date"}
               </label>
               <input
                 type="date"
                 value={doc.date}
-                onChange={(e) => setDoc({ ...doc, date: e.target.value })}
+                onChange={(e) => updateCurrentDoc({ date: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
             </div>
             <div>
               <label className="block text-[11px] font-medium text-gray-500 mb-0.5">
-                {doc.templateId === "ration_slip" ? "Slip Reference No. / رسید نمبر" : "Reference No."}
+                {activeTemplate === "ration_slip" ? "Slip Reference No. / رسید نمبر" : "Reference No."}
               </label>
               <input
                 type="text"
                 placeholder="e.g. DEU-2027-01"
                 value={doc.referenceNo || ""}
-                onChange={(e) => setDoc({ ...doc, referenceNo: e.target.value })}
+                onChange={(e) => updateCurrentDoc({ referenceNo: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
             </div>
           </div>
 
           {/* MINUTES OF MEETING FIELDS */}
-          {doc.templateId === "meeting_minutes" && (
+          {activeTemplate === "meeting_minutes" && (
             <div className="space-y-2.5">
               <input
                 type="text"
                 placeholder="Meeting Title"
                 value={doc.title}
-                onChange={(e) => setDoc({ ...doc, title: e.target.value })}
+                onChange={(e) => updateCurrentDoc({ title: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
 
@@ -279,7 +329,7 @@ export default function App() {
                   <input
                     type="time"
                     value={doc.meetingTime || "16:00"}
-                    onChange={(e) => setDoc({ ...doc, meetingTime: e.target.value })}
+                    onChange={(e) => updateCurrentDoc({ meetingTime: e.target.value })}
                     className="w-full border rounded px-2.5 py-1.5 text-xs"
                   />
                 </div>
@@ -292,7 +342,7 @@ export default function App() {
                     list="venue-presets"
                     placeholder="Physical, WhatsApp, Zoom..."
                     value={doc.meetingLocation || ""}
-                    onChange={(e) => setDoc({ ...doc, meetingLocation: e.target.value })}
+                    onChange={(e) => updateCurrentDoc({ meetingLocation: e.target.value })}
                     className="w-full border rounded px-2.5 py-1.5 text-xs"
                   />
                   <datalist id="venue-presets">
@@ -304,7 +354,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 7 Individual Participants */}
               <div className="border rounded p-2.5 bg-gray-50/70 space-y-2">
                 <p className="text-[11px] font-semibold text-gray-700">
                   Participants (Uncheck anyone who did not attend)
@@ -329,12 +378,11 @@ export default function App() {
                   type="text"
                   placeholder="Other / Custom Participants (comma separated)"
                   value={doc.customParticipants || ""}
-                  onChange={(e) => setDoc({ ...doc, customParticipants: e.target.value })}
+                  onChange={(e) => updateCurrentDoc({ customParticipants: e.target.value })}
                   className="w-full border rounded px-2.5 py-1.5 text-xs bg-white"
                 />
               </div>
 
-              {/* Numbered Agenda Items */}
               <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <p className="text-[11px] font-semibold text-gray-700">Meeting Agenda Points</p>
@@ -367,7 +415,6 @@ export default function App() {
                 ))}
               </div>
 
-              {/* Signatures Selection (Default Both Checked) */}
               <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
                 <p className="text-[11px] font-semibold text-gray-700">
                   Signatures to Include
@@ -378,7 +425,7 @@ export default function App() {
                       type="checkbox"
                       checked={doc.includePresidentSignature !== false}
                       onChange={(e) =>
-                        setDoc({ ...doc, includePresidentSignature: e.target.checked })
+                        updateCurrentDoc({ includePresidentSignature: e.target.checked })
                       }
                       className="accent-[#065F46]"
                     />
@@ -389,7 +436,7 @@ export default function App() {
                       type="checkbox"
                       checked={doc.includeSecretarySignature !== false}
                       onChange={(e) =>
-                        setDoc({ ...doc, includeSecretarySignature: e.target.checked })
+                        updateCurrentDoc({ includeSecretarySignature: e.target.checked })
                       }
                       className="accent-[#065F46]"
                     />
@@ -401,13 +448,13 @@ export default function App() {
           )}
 
           {/* OFFICIAL NOTES FIELDS */}
-          {doc.templateId === "official_notes" && (
+          {activeTemplate === "official_notes" && (
             <div className="space-y-2">
               <input
                 type="text"
                 placeholder="Subject / موضوع"
                 value={doc.subject || ""}
-                onChange={(e) => setDoc({ ...doc, subject: e.target.value })}
+                onChange={(e) => updateCurrentDoc({ subject: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
               <div className="grid grid-cols-2 gap-2">
@@ -415,14 +462,14 @@ export default function App() {
                   type="text"
                   placeholder="Prepared By"
                   value={doc.preparedBy || ""}
-                  onChange={(e) => setDoc({ ...doc, preparedBy: e.target.value })}
+                  onChange={(e) => updateCurrentDoc({ preparedBy: e.target.value })}
                   className="border rounded px-2.5 py-1.5 text-xs"
                 />
                 <input
                   type="text"
                   placeholder="Designation"
                   value={doc.designation || ""}
-                  onChange={(e) => setDoc({ ...doc, designation: e.target.value })}
+                  onChange={(e) => updateCurrentDoc({ designation: e.target.value })}
                   className="border rounded px-2.5 py-1.5 text-xs"
                 />
               </div>
@@ -430,62 +477,63 @@ export default function App() {
                 type="text"
                 placeholder="Approved By (Optional)"
                 value={doc.approvedBy || ""}
-                onChange={(e) => setDoc({ ...doc, approvedBy: e.target.value })}
+                onChange={(e) => updateCurrentDoc({ approvedBy: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
             </div>
           )}
 
           {/* RATION RECEIVING SLIP FIELDS */}
-          {doc.templateId === "ration_slip" && (
+          {activeTemplate === "ration_slip" && (
             <div className="space-y-2">
               <input
                 type="text"
                 placeholder="Beneficiary Name / راشن وصول کرنے والے کا نام"
                 value={doc.recipientName || ""}
-                onChange={(e) => setDoc({ ...doc, recipientName: e.target.value })}
+                onChange={(e) => updateCurrentDoc({ recipientName: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
               <input
                 type="text"
                 placeholder="Mobile Number / موبائل نمبر"
                 value={doc.recipientPhone || ""}
-                onChange={(e) => setDoc({ ...doc, recipientPhone: e.target.value })}
+                onChange={(e) => updateCurrentDoc({ recipientPhone: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
               <input
                 type="text"
                 placeholder="Complete Address / مکمل پتہ"
                 value={doc.recipientAddress || ""}
-                onChange={(e) => setDoc({ ...doc, recipientAddress: e.target.value })}
+                onChange={(e) => updateCurrentDoc({ recipientAddress: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
               <input
                 type="text"
                 placeholder="Authorized Representative / Delivery Person"
                 value={doc.representativeName || ""}
-                onChange={(e) => setDoc({ ...doc, representativeName: e.target.value })}
+                onChange={(e) => updateCurrentDoc({ representativeName: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
             </div>
           )}
 
-          {/* Rich Text Editor */}
+          {/* Rich Text Editor (Keyed by activeTemplate so each template stays independent) */}
           <div>
             <label className="block text-xs font-semibold text-gray-700 mb-1">
-              {doc.templateId === "ration_slip"
+              {activeTemplate === "ration_slip"
                 ? "Ration Details / راشن کی تفصیلات (Rich Text)"
-                : doc.templateId === "meeting_minutes"
+                : activeTemplate === "meeting_minutes"
                 ? "Discussion & Decisions (Rich Text — Urdu & English)"
                 : "Official Note Content (Rich Text — Urdu & English)"}
             </label>
             <RichTextEditor
+              key={activeTemplate}
               value={doc.contentHtml}
-              onChange={(html) => setDoc((prev) => ({ ...prev, contentHtml: html }))}
+              onChange={(html) => updateCurrentDoc({ contentHtml: html })}
             />
           </div>
 
-          {doc.templateId === "meeting_minutes" && (
+          {activeTemplate === "meeting_minutes" && (
             <div className="space-y-2 pt-1">
               <div>
                 <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Key Decisions</label>
@@ -493,7 +541,7 @@ export default function App() {
                   type="text"
                   placeholder="Key Decisions (Optional summary)"
                   value={doc.decisions || ""}
-                  onChange={(e) => setDoc({ ...doc, decisions: e.target.value })}
+                  onChange={(e) => updateCurrentDoc({ decisions: e.target.value })}
                   className="w-full border rounded px-2.5 py-1.5 text-xs"
                 />
               </div>
@@ -503,7 +551,7 @@ export default function App() {
                   type="text"
                   placeholder="Action Items & Responsibilities (Optional)"
                   value={doc.actionItems || ""}
-                  onChange={(e) => setDoc({ ...doc, actionItems: e.target.value })}
+                  onChange={(e) => updateCurrentDoc({ actionItems: e.target.value })}
                   className="w-full border rounded px-2.5 py-1.5 text-xs"
                 />
               </div>
@@ -513,7 +561,7 @@ export default function App() {
                   type="text"
                   placeholder="Next Meeting Date / Note (Optional)"
                   value={doc.nextMeeting || ""}
-                  onChange={(e) => setDoc({ ...doc, nextMeeting: e.target.value })}
+                  onChange={(e) => updateCurrentDoc({ nextMeeting: e.target.value })}
                   className="w-full border rounded px-2.5 py-1.5 text-xs"
                 />
               </div>

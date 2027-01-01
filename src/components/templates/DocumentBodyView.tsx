@@ -8,114 +8,132 @@ export const DocumentBodyView: React.FC<{
   pageIndex: number;
   totalPages: number;
 }> = ({ doc }) => {
-  // 1. RATION RECEIVING SLIP (Unchanged)
+  // 1. RATION RECEIVING SLIP (Redesigned: Minimal Black & White, 2-Column Table)
   if (doc.templateId === "ration_slip") {
     return (
-      <div className="space-y-4">
-        <div className="border-b-2 border-[#065F46] pb-2 flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-bold text-[#065F46] uppercase tracking-wide">
-              Ration Receiving Slip
-            </h2>
-            <p className="text-[11px] text-gray-500">Official Beneficiary Receipt</p>
-          </div>
-          <h2 className="urdu-text text-xl font-bold text-[#065F46]">
-            راشن وصولی پرچی
+      <div className="space-y-4 text-black bg-white">
+        {/* Single Centered Heading */}
+        <div className="border-b border-black pb-2 text-center">
+          <h2 className="text-lg font-bold text-black tracking-wide uppercase">
+            Official Beneficiary Receipt
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 border border-gray-300 rounded p-2.5 bg-gray-50/60 text-xs">
-          <div className="flex items-center justify-between border-r border-gray-300 pr-3">
-            <div>
-              <span className="text-[11px] text-gray-500 block">Receiving Date</span>
-              <span className="font-semibold text-gray-900">{doc.date || "____ / ____ / 2027"}</span>
-            </div>
-            <span className="urdu-text text-sm font-bold text-[#065F46]">تاریخ وصولی</span>
+        {/* Receiving Date & Slip Reference No. */}
+        <div className="grid grid-cols-2 border border-gray-300 text-xs">
+          <div className="px-3 py-2 border-r border-gray-300 flex items-center justify-between gap-2">
+            <span className="font-semibold text-gray-700">Receiving Date:</span>
+            <span className="font-medium text-black">{doc.date || "____ / ____ / 2027"}</span>
           </div>
-          <div className="flex items-center justify-between pl-1">
-            <div>
-              <span className="text-[11px] text-gray-500 block">Slip Reference No.</span>
-              <span className="font-semibold text-gray-900">{doc.referenceNo || "___________"}</span>
-            </div>
-            <span className="urdu-text text-sm font-bold text-[#065F46]">رسید نمبر</span>
+          <div className="px-3 py-2 flex items-center justify-between gap-2">
+            <span className="font-semibold text-gray-700">Slip Reference No.:</span>
+            <span className="font-medium text-black">{doc.referenceNo || "___________"}</span>
           </div>
         </div>
 
-        <div className="border border-gray-400 rounded overflow-hidden text-xs">
-          <div className="grid grid-cols-12 border-b border-gray-300 min-h-[38px] items-center px-3 py-1.5">
-            <span className="col-span-3 text-gray-600 font-medium">1. Beneficiary Name</span>
-            <span className="col-span-5 text-center font-semibold text-gray-900" dir="auto">
-              {doc.recipientName || ""}
-            </span>
-            <span className="col-span-4 urdu-text text-sm font-bold text-gray-900">
-              1. راشن وصول کرنے والے کا نام
-            </span>
-          </div>
+        {/* Single Two-Column Information Table */}
+        <table className="w-full border-collapse border border-gray-400 text-xs text-black">
+          <thead>
+            <tr className="border-b border-gray-400">
+              <th className="w-[42%] px-3 py-2 text-left font-bold text-black border-r border-gray-300 bg-white">
+                Field Name
+              </th>
+              <th className="w-[58%] px-3 py-2 text-left font-bold text-black bg-white">
+                Beneficiary Information / Details
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-b border-gray-300">
+              <td className="px-3 py-2.5 border-r border-gray-300 align-top">
+                <div className="font-semibold text-black">1. Beneficiary Name</div>
+                <div className="urdu-text text-sm font-bold text-black mt-0.5">
+                  راشن وصول کرنے والے کا نام
+                </div>
+              </td>
+              <td className="px-3 py-2.5 align-middle font-medium text-black min-h-[42px]" dir="auto">
+                {doc.recipientName || ""}
+              </td>
+            </tr>
 
-          <div className="grid grid-cols-12 border-b border-gray-300 min-h-[38px] items-center px-3 py-1.5">
-            <span className="col-span-3 text-gray-600 font-medium">2. Mobile Number</span>
-            <span className="col-span-5 text-center font-semibold text-gray-900" dir="ltr">
-              {doc.recipientPhone || ""}
-            </span>
-            <span className="col-span-4 urdu-text text-sm font-bold text-gray-900">
-              2. موبائل نمبر
-            </span>
-          </div>
+            <tr className="border-b border-gray-300">
+              <td className="px-3 py-2.5 border-r border-gray-300 align-top">
+                <div className="font-semibold text-black">2. Mobile Number</div>
+                <div className="urdu-text text-sm font-bold text-black mt-0.5">
+                  موبائل نمبر
+                </div>
+              </td>
+              <td className="px-3 py-2.5 align-middle font-medium text-black" dir="ltr">
+                {doc.recipientPhone || ""}
+              </td>
+            </tr>
 
-          <div className="grid grid-cols-12 border-b border-gray-300 min-h-[42px] items-center px-3 py-1.5">
-            <span className="col-span-3 text-gray-600 font-medium">3. Complete Address</span>
-            <span className="col-span-5 text-center font-medium text-gray-900" dir="auto">
-              {doc.recipientAddress || ""}
-            </span>
-            <span className="col-span-4 urdu-text text-sm font-bold text-gray-900">
-              3. مکمل پتہ
-            </span>
-          </div>
+            <tr className="border-b border-gray-300">
+              <td className="px-3 py-2.5 border-r border-gray-300 align-top">
+                <div className="font-semibold text-black">3. Complete Address</div>
+                <div className="urdu-text text-sm font-bold text-black mt-0.5">
+                  مکمل پتہ
+                </div>
+              </td>
+              <td className="px-3 py-2.5 align-middle font-medium text-black" dir="auto">
+                {doc.recipientAddress || ""}
+              </td>
+            </tr>
 
-          <div className="p-3">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-gray-600 font-medium">4. Ration Details (Items &amp; Quantities)</span>
-              <span className="urdu-text text-sm font-bold text-gray-900">4. راشن کی تفصیلات</span>
-            </div>
-            <div
-              className="rich-doc-content min-h-[76px] border border-dashed border-gray-300 rounded p-2 text-xs text-gray-900"
-              dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
-            />
-          </div>
-        </div>
+            <tr>
+              <td className="px-3 py-2.5 border-r border-gray-300 align-top">
+                <div className="font-semibold text-black">4. Ration Details</div>
+                <div className="urdu-text text-sm font-bold text-black mt-0.5">
+                  راشن کی تفصیلات
+                </div>
+              </td>
+              <td className="px-3 py-2.5 align-top">
+                <div
+                  className="rich-doc-content text-xs text-black min-h-[96px]"
+                  dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table>
 
-        <div className="border border-[#065F46]/40 rounded px-3 py-2 text-center">
-          <p className="urdu-text text-sm font-bold text-[#065F46] text-center" style={{ textAlign: "center" }}>
-            &ldquo;میں تصدیق کرتا/کرتی ہوں کہ مجھے دستِ امید ویلفیئر کی جانب سے راشن مکمل اور باعزت طریقے سے موصول ہو گیا ہے۔&rdquo;
+        {/* Beneficiary Declaration (Urdu RTL) */}
+        <div className="border-t border-b border-gray-300 py-3 px-2">
+          <p
+            className="urdu-text text-sm font-bold text-black text-center leading-loose"
+            style={{ textAlign: "center" }}
+          >
+            &ldquo;میں تصدیق کرتا/کرتی ہوں کہ مجھے دستِ امید ویلفیئر کی جانب سے مذکورہ بالا راشن مکمل طور پر اور باعزت طریقے سے موصول ہو گیا ہے۔&rdquo;
           </p>
         </div>
 
-        <div className="signature-block grid grid-cols-2 gap-6 pt-2">
-          <div className="border border-gray-400 rounded p-3 h-28 flex flex-col justify-between">
-            <div className="flex items-start justify-between gap-2">
-              <span className="text-[11px] font-semibold text-gray-700 leading-tight">
-                Recipient Signature /<br />Thumb Impression
-              </span>
-              <span className="urdu-text text-xs font-bold text-gray-900 leading-snug">
+        {/* Signatures & Thumb Impression Section */}
+        <div className="signature-block grid grid-cols-2 gap-6 pt-2 text-xs text-black">
+          <div className="border border-gray-400 p-3 h-32 flex flex-col justify-between">
+            <div className="space-y-0.5">
+              <p className="font-bold text-black text-[11px] leading-snug">
+                Recipient Signature / Thumb Impression
+              </p>
+              <p className="urdu-text text-xs font-bold text-black leading-snug">
                 وصول کنندہ کے دستخط / انگوٹھے کا نشان
-              </span>
+              </p>
             </div>
-            <div className="border-t border-dotted border-gray-400 pt-1 text-[10px] text-gray-500 flex justify-between">
+            <div className="border-t border-dotted border-gray-400 pt-1 text-[10px] text-gray-600 flex justify-between">
               <span>Signature / Thumb</span>
               <span>Date: {doc.date || "____/____/2027"}</span>
             </div>
           </div>
 
-          <div className="border border-gray-400 rounded p-3 h-28 flex flex-col justify-between">
-            <div className="flex items-start justify-between gap-2">
-              <span className="text-[11px] font-semibold text-gray-700 leading-tight">
-                Authorized Representative /<br />Delivery Person Signature
-              </span>
-              <span className="urdu-text text-xs font-bold text-gray-900 leading-snug">
+          <div className="border border-gray-400 p-3 h-32 flex flex-col justify-between">
+            <div className="space-y-0.5">
+              <p className="font-bold text-black text-[11px] leading-snug">
+                Authorized Representative / Delivery Person
+              </p>
+              <p className="urdu-text text-xs font-bold text-black leading-snug">
                 نمائندہ / راشن پہنچانے والے کے دستخط
-              </span>
+              </p>
             </div>
-            <div className="border-t border-dotted border-gray-400 pt-1 text-[10px] text-gray-600 flex justify-between">
+            <div className="border-t border-dotted border-gray-400 pt-1 text-[10px] text-gray-700 flex justify-between">
               <span className="font-semibold">{doc.representativeName || "Authorized Representative"}</span>
               <span>Signature</span>
             </div>
@@ -125,7 +143,7 @@ export const DocumentBodyView: React.FC<{
     );
   }
 
-  // 2. MINUTES OF MEETING (Black & White Professional Corporate Style)
+  // 2. MINUTES OF MEETING (Unchanged)
   if (doc.templateId === "meeting_minutes") {
     const participantsList = [
       ...(doc.selectedParticipants || []),
@@ -140,7 +158,6 @@ export const DocumentBodyView: React.FC<{
 
     return (
       <div className="space-y-5 text-black bg-white">
-        {/* Document Title */}
         <div className="border-b border-black pb-2">
           <h2
             className={`text-lg font-bold text-black tracking-tight ${hasUrdu(doc.title) ? "urdu-text text-xl" : ""}`}
@@ -150,7 +167,6 @@ export const DocumentBodyView: React.FC<{
           </h2>
         </div>
 
-        {/* Meeting Information Table */}
         <table className="w-full border-collapse border border-gray-400 text-xs text-black">
           <tbody>
             <tr className="border-b border-gray-300">
@@ -184,7 +200,6 @@ export const DocumentBodyView: React.FC<{
           </tbody>
         </table>
 
-        {/* Meeting Agenda */}
         {cleanAgenda.length > 0 && (
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-black border-b border-gray-400 pb-1 mb-2">
@@ -200,7 +215,6 @@ export const DocumentBodyView: React.FC<{
           </div>
         )}
 
-        {/* Discussion & Decisions */}
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-black border-b border-gray-400 pb-1 mb-2">
             Discussion &amp; Decisions
@@ -211,7 +225,6 @@ export const DocumentBodyView: React.FC<{
           />
         </div>
 
-        {/* Summary Decisions / Action Items */}
         {(doc.decisions || doc.actionItems || doc.nextMeeting) && (
           <div className="border-t border-b border-gray-300 py-2.5 space-y-1.5 text-xs text-black">
             {doc.decisions && (
@@ -232,7 +245,6 @@ export const DocumentBodyView: React.FC<{
           </div>
         )}
 
-        {/* Approval / Signatures (Conditional) */}
         {(showPresident || showSecretary) && (
           <div className={`signature-block grid ${showPresident && showSecretary ? "grid-cols-2" : "grid-cols-1 max-w-xs"} gap-12 pt-10 text-xs text-black`}>
             {showPresident && (
