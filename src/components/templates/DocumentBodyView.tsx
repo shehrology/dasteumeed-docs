@@ -836,7 +836,7 @@ export const DocumentBodyView: React.FC<{
         </table>
         <div className="rich-doc-content text-[11pt] leading-[1.2] text-justify" dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }} />
         {doc.includePresidentApprovalSignature !== false && (
-          <div className="signature-block grid grid-cols-1 max-w-xs pt-6 text-[11pt]">
+          <div className="signature-block grid grid-cols-1 max-w-xs pt-12 text-[11pt]">
             <div className="space-y-1">
               <p className="font-bold uppercase text-[10pt] border-b border-black pb-1">President / Authorized Representative</p>
               <p className="pt-1"><strong>Name:</strong> {presidentName} ({presidentDesig})</p>
@@ -1286,6 +1286,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 
