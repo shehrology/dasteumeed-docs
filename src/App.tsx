@@ -22,21 +22,7 @@ const PARTICIPANT_OPTIONS = [
   "General Members",
 ];
 
-const DEFAULT_RATION_HTML = `<ol>
-  <li>Atta – 20 Kilo</li>
-  <li>Chawal – 3 Kilo</li>
-  <li>Cheeni – 3 Kilo</li>
-  <li>Daal Chana – 1 Kilo</li>
-  <li>Daal Maash – 1 Kilo</li>
-  <li>Daal Moong – 1 Kilo</li>
-  <li>Lobia – 1 Kilo</li>
-  <li>Namak – 1 Packet</li>
-  <li>Chai – 500 Gram (Aadha Kilo)</li>
-  <li>Mix Masala – 500 Gram (Aadha Kilo)</li>
-  <li>Ghee – 4 Kilo</li>
-  <li>Doodh – 250 Milliliter (Pao Wala Carton)</li>
-  <li>Machis – 2 Dibbiyan</li>
-</ol>`;
+const DEFAULT_RATION_HTML = `<p><strong>1.</strong> Atta – 20 Kilo &nbsp;&nbsp; <strong>2.</strong> Chawal – 3 Kilo &nbsp;&nbsp; <strong>3.</strong> Cheeni – 3 Kilo &nbsp;&nbsp; <strong>4.</strong> Daal Chana – 1 Kilo &nbsp;&nbsp; <strong>5.</strong> Daal Maash – 1 Kilo &nbsp;&nbsp; <strong>6.</strong> Daal Moong – 1 Kilo &nbsp;&nbsp; <strong>7.</strong> Lobia – 1 Kilo &nbsp;&nbsp; <strong>8.</strong> Namak – 1 Packet &nbsp;&nbsp; <strong>9.</strong> Chai – 500 Gram (Aadha Kilo) &nbsp;&nbsp; <strong>10.</strong> Mix Masala – 500 Gram (Aadha Kilo) &nbsp;&nbsp; <strong>11.</strong> Ghee – 4 Kilo &nbsp;&nbsp; <strong>12.</strong> Doodh – 250 Milliliter (Pao Wala Carton) &nbsp;&nbsp; <strong>13.</strong> Machis – 2 Dibbiyan</p>`;
 
 const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
   meeting_minutes: {
@@ -68,7 +54,7 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
   },
   ration_slip: {
     templateId: "ration_slip",
-    title: "Official Beneficiary Receipt",
+    title: "Ration Receiving Slip",
     date: "2027-01-01",
     referenceNo: "DEU-RRS-2027-01",
     rawText: "",
@@ -594,3 +580,4 @@ export default function App() {
     </div>
   );
 }
+

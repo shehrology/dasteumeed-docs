@@ -8,88 +8,78 @@ export const DocumentBodyView: React.FC<{
   pageIndex: number;
   totalPages: number;
 }> = ({ doc }) => {
-  // 1. RATION RECEIVING SLIP (Redesigned: Minimal Black & White, 2-Column Table)
+  // 1. RATION RECEIVING SLIP (Compact MS Word-Style 2-Column Table)
   if (doc.templateId === "ration_slip") {
     return (
-      <div className="space-y-4 text-black bg-white">
+      <div className="space-y-3.5 text-black bg-white">
         {/* Single Centered Heading */}
-        <div className="border-b border-black pb-2 text-center">
+        <div className="border-b border-black pb-1.5 text-center">
           <h2 className="text-lg font-bold text-black tracking-wide uppercase">
-            Official Beneficiary Receipt
+            RATION RECEIVING SLIP
           </h2>
         </div>
 
         {/* Receiving Date & Slip Reference No. */}
-        <div className="grid grid-cols-2 border border-gray-300 text-xs">
-          <div className="px-3 py-2 border-r border-gray-300 flex items-center justify-between gap-2">
-            <span className="font-semibold text-gray-700">Receiving Date:</span>
-            <span className="font-medium text-black">{doc.date || "____ / ____ / 2027"}</span>
+        <div className="grid grid-cols-2 border border-gray-400 text-xs">
+          <div className="px-3 py-1.5 border-r border-gray-400 flex items-center justify-between gap-2">
+            <span className="font-semibold text-black">Receiving Date:</span>
+            <span className="font-normal text-black">{doc.date || "____ / ____ / 2027"}</span>
           </div>
-          <div className="px-3 py-2 flex items-center justify-between gap-2">
-            <span className="font-semibold text-gray-700">Slip Reference No.:</span>
-            <span className="font-medium text-black">{doc.referenceNo || "___________"}</span>
+          <div className="px-3 py-1.5 flex items-center justify-between gap-2">
+            <span className="font-semibold text-black">Slip Reference No.:</span>
+            <span className="font-normal text-black">{doc.referenceNo || "___________"}</span>
           </div>
         </div>
 
-        {/* Single Two-Column Information Table */}
-        <table className="w-full border-collapse border border-gray-400 text-xs text-black">
-          <thead>
-            <tr className="border-b border-gray-400">
-              <th className="w-[42%] px-3 py-2 text-left font-bold text-black border-r border-gray-300 bg-white">
-                Field Name
-              </th>
-              <th className="w-[58%] px-3 py-2 text-left font-bold text-black bg-white">
-                Beneficiary Information / Details
-              </th>
-            </tr>
-          </thead>
+        {/* Clean 2-Column MS Word-Style Table (No Column Headings) */}
+        <table className="w-full border-collapse border border-gray-500 text-xs text-black table-fixed">
           <tbody>
-            <tr className="border-b border-gray-300">
-              <td className="px-3 py-2.5 border-r border-gray-300 align-top">
-                <div className="font-semibold text-black">1. Beneficiary Name</div>
-                <div className="urdu-text text-sm font-bold text-black mt-0.5">
-                  راشن وصول کرنے والے کا نام
+            <tr className="border-b border-gray-400">
+              <td className="w-[44%] px-2.5 py-2 border-r border-gray-400 align-middle bg-white">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-semibold text-black whitespace-nowrap" dir="ltr">1. Beneficiary Name</span>
+                  <span className="urdu-text text-xs font-bold text-black leading-normal" dir="rtl">راشن وصول کرنے والے کا نام</span>
                 </div>
               </td>
-              <td className="px-3 py-2.5 align-middle font-medium text-black min-h-[42px]" dir="auto">
+              <td className="w-[56%] px-3 py-2 align-middle font-medium text-black bg-white" dir="auto">
                 {doc.recipientName || ""}
               </td>
             </tr>
 
-            <tr className="border-b border-gray-300">
-              <td className="px-3 py-2.5 border-r border-gray-300 align-top">
-                <div className="font-semibold text-black">2. Mobile Number</div>
-                <div className="urdu-text text-sm font-bold text-black mt-0.5">
-                  موبائل نمبر
+            <tr className="border-b border-gray-400">
+              <td className="px-2.5 py-2 border-r border-gray-400 align-middle bg-white">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-semibold text-black whitespace-nowrap" dir="ltr">2. Mobile Number</span>
+                  <span className="urdu-text text-xs font-bold text-black leading-normal" dir="rtl">موبائل نمبر</span>
                 </div>
               </td>
-              <td className="px-3 py-2.5 align-middle font-medium text-black" dir="ltr">
+              <td className="px-3 py-2 align-middle font-medium text-black bg-white" dir="ltr">
                 {doc.recipientPhone || ""}
               </td>
             </tr>
 
-            <tr className="border-b border-gray-300">
-              <td className="px-3 py-2.5 border-r border-gray-300 align-top">
-                <div className="font-semibold text-black">3. Complete Address</div>
-                <div className="urdu-text text-sm font-bold text-black mt-0.5">
-                  مکمل پتہ
+            <tr className="border-b border-gray-400">
+              <td className="px-2.5 py-2 border-r border-gray-400 align-middle bg-white">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-semibold text-black whitespace-nowrap" dir="ltr">3. Complete Address</span>
+                  <span className="urdu-text text-xs font-bold text-black leading-normal" dir="rtl">مکمل پتہ</span>
                 </div>
               </td>
-              <td className="px-3 py-2.5 align-middle font-medium text-black" dir="auto">
+              <td className="px-3 py-2 align-middle font-medium text-black bg-white" dir="auto">
                 {doc.recipientAddress || ""}
               </td>
             </tr>
 
             <tr>
-              <td className="px-3 py-2.5 border-r border-gray-300 align-top">
-                <div className="font-semibold text-black">4. Ration Details</div>
-                <div className="urdu-text text-sm font-bold text-black mt-0.5">
-                  راشن کی تفصیلات
+              <td className="px-2.5 py-2 border-r border-gray-400 align-top bg-white">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-semibold text-black whitespace-nowrap" dir="ltr">4. Ration Details</span>
+                  <span className="urdu-text text-xs font-bold text-black leading-normal" dir="rtl">راشن کی تفصیلات</span>
                 </div>
               </td>
-              <td className="px-3 py-2.5 align-top">
+              <td className="px-3 py-2 align-top bg-white break-words">
                 <div
-                  className="rich-doc-content text-xs text-black min-h-[96px]"
+                  className="rich-doc-content text-xs text-black leading-relaxed min-h-[72px]"
                   dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
                 />
               </td>
@@ -98,7 +88,7 @@ export const DocumentBodyView: React.FC<{
         </table>
 
         {/* Beneficiary Declaration (Urdu RTL) */}
-        <div className="border-t border-b border-gray-300 py-3 px-2">
+        <div className="border-t border-b border-gray-300 py-2.5 px-2">
           <p
             className="urdu-text text-sm font-bold text-black text-center leading-loose"
             style={{ textAlign: "center" }}
@@ -108,7 +98,7 @@ export const DocumentBodyView: React.FC<{
         </div>
 
         {/* Signatures & Thumb Impression Section */}
-        <div className="signature-block grid grid-cols-2 gap-6 pt-2 text-xs text-black">
+        <div className="signature-block grid grid-cols-2 gap-6 pt-1 text-xs text-black">
           <div className="border border-gray-400 p-3 h-32 flex flex-col justify-between">
             <div className="space-y-0.5">
               <p className="font-bold text-black text-[11px] leading-snug">
@@ -334,3 +324,4 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
