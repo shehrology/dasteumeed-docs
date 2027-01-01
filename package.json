@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "docx": "^9.24.0",
+    "html-to-image": "^2.3.105",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.98.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
