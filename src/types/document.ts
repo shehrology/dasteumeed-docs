@@ -38,6 +38,11 @@ export interface DocumentInput {
   includeApprovedBy?: boolean;
   includeDigitalSignatures?: boolean;
   extraSignatoryIds?: string[];
+  usePresidentDigitalSignature?: boolean;
+  useSecretaryDigitalSignature?: boolean;
+  usePreparedByDigitalSignature?: boolean;
+  useApprovedByDigitalSignature?: boolean;
+  extraSignatoryDigitalMap?: Record<string, boolean>;
   // Ration Receiving Slip
   recipientName?: string;
   recipientPhone?: string;
@@ -52,5 +57,6 @@ export interface ParsedBlock {
   text: string;
   isUrdu: boolean;
 }
+
 
 

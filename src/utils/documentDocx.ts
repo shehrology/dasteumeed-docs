@@ -475,14 +475,14 @@ function dataUrlToBytes(dataUrl: string): Uint8Array {
 function buildSignatureImageParagraph(
   profile: SignatureProfile | undefined,
   align: (typeof AlignmentType)[keyof typeof AlignmentType],
-  maxH = 44
+  maxH = 60
 ): Paragraph {
   if (!profile?.imageDataUrl) {
-    return new Paragraph({ text: "", spacing: { before: 340, after: 40 }, keepNext: true });
+    return new Paragraph({ text: "", spacing: { before: 380, after: 40 }, keepNext: true });
   }
   const natW = profile.imageWidth || 180;
   const natH = profile.imageHeight || 60;
-  const scale = Math.min(160 / natW, maxH / natH, 1);
+  const scale = Math.min(175 / natW, maxH / natH, 1);
   return new Paragraph({
     alignment: align,
     spacing: { before: 120, after: 40 },
@@ -732,7 +732,7 @@ function buildMinutesBody(docInput: DocumentInput, profiles: SignatureProfile[],
           width: { size: showSecretary ? 46 : 100, type: WidthType.PERCENTAGE },
           borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
           children: [
-            buildSignatureImageParagraph(includeSigs ? findActiveSignatureByName(profiles, docInput.presidentName || "Komail Ali Khan") : undefined, AlignmentType.RIGHT, 44),
+            buildSignatureImageParagraph(includeSigs && docInput.usePresidentDigitalSignature !== false ? findActiveSignatureByName(profiles, docInput.presidentName || "Komail Ali Khan") : undefined, AlignmentType.RIGHT, 60),
             new Paragraph({
               alignment: AlignmentType.RIGHT,
               border: { top: blackBorder },
@@ -766,7 +766,7 @@ function buildMinutesBody(docInput: DocumentInput, profiles: SignatureProfile[],
           width: { size: showPresident ? 46 : 100, type: WidthType.PERCENTAGE },
           borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
           children: [
-            buildSignatureImageParagraph(includeSigs ? findActiveSignatureByName(profiles, docInput.secretaryName || "Danyal Siraj") : undefined, AlignmentType.RIGHT, 44),
+            buildSignatureImageParagraph(includeSigs && docInput.useSecretaryDigitalSignature !== false ? findActiveSignatureByName(profiles, docInput.secretaryName || "Danyal Siraj") : undefined, AlignmentType.RIGHT, 60),
             new Paragraph({
               alignment: AlignmentType.RIGHT,
               border: { top: blackBorder },
@@ -864,7 +864,7 @@ function buildOfficialNotesBody(docInput: DocumentInput, profiles: SignatureProf
               keepNext: true,
               children: [new TextRun({ text: "PREPARED BY", bold: true, size: 20, font: FONT_EN, color: COLOR_GREEN })],
             }),
-            buildSignatureImageParagraph(includeSigs ? findActiveSignatureByName(profiles, "Danyal Siraj") : undefined, AlignmentType.RIGHT, 44),
+            buildSignatureImageParagraph(includeSigs && docInput.usePreparedByDigitalSignature !== false ? findActiveSignatureByName(profiles, "Danyal Siraj") : undefined, AlignmentType.RIGHT, 60),
             new Paragraph({
               alignment: AlignmentType.RIGHT,
               border: { top: blackBorder },
@@ -903,7 +903,7 @@ function buildOfficialNotesBody(docInput: DocumentInput, profiles: SignatureProf
               keepNext: true,
               children: [new TextRun({ text: "APPROVED BY", bold: true, size: 20, font: FONT_EN, color: COLOR_GREEN })],
             }),
-            buildSignatureImageParagraph(includeSigs ? findActiveSignatureByName(profiles, "Komail Ali Khan") : undefined, AlignmentType.RIGHT, 44),
+            buildSignatureImageParagraph(includeSigs && docInput.useApprovedByDigitalSignature !== false ? findActiveSignatureByName(profiles, "Komail Ali Khan") : undefined, AlignmentType.RIGHT, 60),
             new Paragraph({
               alignment: AlignmentType.RIGHT,
               border: { top: blackBorder },
@@ -1281,6 +1281,7 @@ export async function downloadDocumentDocx(docInput: DocumentInput, profiles: Si
   a.remove();
   URL.revokeObjectURL(url);
 }
+
 
 
 

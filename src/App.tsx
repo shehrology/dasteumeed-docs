@@ -52,6 +52,7 @@ function saveOfficialRefSeq(seq: number): void {
     // Ignore storage errors
   }
 }
+
 const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
   meeting_minutes: {
     templateId: "meeting_minutes",
@@ -79,6 +80,8 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     secretaryName: "Danyal Siraj",
     includePresidentSignature: true,
     includeSecretarySignature: true,
+    usePresidentDigitalSignature: true,
+    useSecretaryDigitalSignature: true,
   },
   ration_slip: {
     templateId: "ration_slip",
@@ -107,6 +110,8 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     approvedBy: "Komail Ali Khan",
     includePreparedBy: true,
     includeApprovedBy: true,
+    usePreparedByDigitalSignature: true,
+    useApprovedByDigitalSignature: true,
   },
 };
 
@@ -190,6 +195,7 @@ export default function App() {
       setDownloadingType(null);
     }
   };
+
   const executeDownloadPdf = async (includeSigs: boolean) => {
     updateCurrentDoc({ includeDigitalSignatures: includeSigs });
     await new Promise((r) => setTimeout(r, 150));
@@ -210,6 +216,7 @@ export default function App() {
       setDownloadingType(null);
     }
   };
+
   const handleBlankPdf = async (size: PaperSize) => {
     setLhMenuOpen(false);
     try {
@@ -489,11 +496,6 @@ export default function App() {
           )}
 
           {/* RATION RECEIVING SLIP FIELDS */}
-          {activeTemplate === "official_notes" && (
-            <div className="space-y-2.5 pt-1">
-            </div>
-          )}
-
           {activeTemplate === "ration_slip" && (
             <div className="space-y-2">
               <input
@@ -537,9 +539,10 @@ export default function App() {
             />
           </div>
 
+          {/* OFFICIAL NOTES: Prepared By & Approved By (Independent Digital Signature Controls) */}
           {activeTemplate === "official_notes" && (
             <div className="space-y-2.5 pt-1">
-              <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
+              <div className="border rounded p-2.5 bg-gray-50/70 space-y-2">
                 <p className="text-[11px] font-semibold text-gray-700">Prepared By</p>
                 <div className="flex flex-wrap gap-2">
                   <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
@@ -561,9 +564,33 @@ export default function App() {
                     None
                   </label>
                 </div>
+                {doc.includePreparedBy !== false && (
+                  <div className="flex flex-wrap gap-3 pl-1 text-[11px] text-gray-700">
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="off-prep-sig"
+                        checked={doc.usePreparedByDigitalSignature !== false}
+                        onChange={() => updateCurrentDoc({ usePreparedByDigitalSignature: true })}
+                        className="accent-[#065F46]"
+                      />
+                      Include Digital Signature
+                    </label>
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="off-prep-sig"
+                        checked={doc.usePreparedByDigitalSignature === false}
+                        onChange={() => updateCurrentDoc({ usePreparedByDigitalSignature: false })}
+                        className="accent-[#065F46]"
+                      />
+                      Without Digital Signature
+                    </label>
+                  </div>
+                )}
               </div>
 
-              <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
+              <div className="border rounded p-2.5 bg-gray-50/70 space-y-2">
                 <p className="text-[11px] font-semibold text-gray-700">Approved By</p>
                 <div className="flex flex-wrap gap-2">
                   <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
@@ -585,10 +612,35 @@ export default function App() {
                     None
                   </label>
                 </div>
+                {doc.includeApprovedBy !== false && (
+                  <div className="flex flex-wrap gap-3 pl-1 text-[11px] text-gray-700">
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="off-app-sig"
+                        checked={doc.useApprovedByDigitalSignature !== false}
+                        onChange={() => updateCurrentDoc({ useApprovedByDigitalSignature: true })}
+                        className="accent-[#065F46]"
+                      />
+                      Include Digital Signature
+                    </label>
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="off-app-sig"
+                        checked={doc.useApprovedByDigitalSignature === false}
+                        onChange={() => updateCurrentDoc({ useApprovedByDigitalSignature: false })}
+                        className="accent-[#065F46]"
+                      />
+                      Without Digital Signature
+                    </label>
+                  </div>
+                )}
               </div>
             </div>
           )}
 
+          {/* RATION SLIP: Delivery Personnel */}
           {activeTemplate === "ration_slip" && (
             <div className="pt-1">
               <DeliveryPersonnelSelect
@@ -598,6 +650,7 @@ export default function App() {
             </div>
           )}
 
+          {/* MINUTES OF MEETING: Summary & Per-Signatory Digital Signature Controls */}
           {activeTemplate === "meeting_minutes" && (
             <div className="space-y-2 pt-1">
               <div>
@@ -631,12 +684,14 @@ export default function App() {
                 />
               </div>
 
-              <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5 pt-2">
+              <div className="border rounded p-2.5 bg-gray-50/70 space-y-2 pt-2">
                 <p className="text-[11px] font-semibold text-gray-700">
                   Signatures to Include
                 </p>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2 py-1.5 rounded border">
+
+                {/* President — Komail Ali Khan */}
+                <div className="bg-white rounded border p-2 space-y-1.5">
+                  <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
                     <input
                       type="checkbox"
                       checked={doc.includePresidentSignature !== false}
@@ -645,9 +700,37 @@ export default function App() {
                       }
                       className="accent-[#065F46]"
                     />
-                    President (Komail Ali Khan)
+                    President – Komail Ali Khan
                   </label>
-                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2 py-1.5 rounded border">
+                  {doc.includePresidentSignature !== false && (
+                    <div className="flex flex-wrap gap-3 pl-5 text-[11px] text-gray-700">
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="mom-pres-sig"
+                          checked={doc.usePresidentDigitalSignature !== false}
+                          onChange={() => updateCurrentDoc({ usePresidentDigitalSignature: true })}
+                          className="accent-[#065F46]"
+                        />
+                        Include Digital Signature
+                      </label>
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="mom-pres-sig"
+                          checked={doc.usePresidentDigitalSignature === false}
+                          onChange={() => updateCurrentDoc({ usePresidentDigitalSignature: false })}
+                          className="accent-[#065F46]"
+                        />
+                        Without Digital Signature
+                      </label>
+                    </div>
+                  )}
+                </div>
+
+                {/* Information Secretary — Danyal Siraj */}
+                <div className="bg-white rounded border p-2 space-y-1.5">
+                  <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
                     <input
                       type="checkbox"
                       checked={doc.includeSecretarySignature !== false}
@@ -656,9 +739,102 @@ export default function App() {
                       }
                       className="accent-[#065F46]"
                     />
-                    Info. Secretary (Danyal Siraj)
+                    Information Secretary – Danyal Siraj
                   </label>
+                  {doc.includeSecretarySignature !== false && (
+                    <div className="flex flex-wrap gap-3 pl-5 text-[11px] text-gray-700">
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="mom-sec-sig"
+                          checked={doc.useSecretaryDigitalSignature !== false}
+                          onChange={() => updateCurrentDoc({ useSecretaryDigitalSignature: true })}
+                          className="accent-[#065F46]"
+                        />
+                        Include Digital Signature
+                      </label>
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="mom-sec-sig"
+                          checked={doc.useSecretaryDigitalSignature === false}
+                          onChange={() => updateCurrentDoc({ useSecretaryDigitalSignature: false })}
+                          className="accent-[#065F46]"
+                        />
+                        Without Digital Signature
+                      </label>
+                    </div>
+                  )}
                 </div>
+
+                {/* Additional Future Signatories */}
+                {signatureProfiles
+                  .filter(
+                    (p) =>
+                      p.fullName.trim().toLowerCase() !== "komail ali khan" &&
+                      p.fullName.trim().toLowerCase() !== "danyal siraj"
+                  )
+                  .map((extra) => {
+                    const isSelected = (doc.extraSignatoryIds || []).includes(extra.id);
+                    const useDigital = doc.extraSignatoryDigitalMap?.[extra.id] !== false;
+                    return (
+                      <div key={extra.id} className="bg-white rounded border p-2 space-y-1.5">
+                        <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={(e) => {
+                              const prev = doc.extraSignatoryIds || [];
+                              const nextIds = e.target.checked
+                                ? [...prev, extra.id]
+                                : prev.filter((id) => id !== extra.id);
+                              updateCurrentDoc({ extraSignatoryIds: nextIds });
+                            }}
+                            className="accent-[#065F46]"
+                          />
+                          {extra.designation} – {extra.fullName}
+                        </label>
+                        {isSelected && (
+                          <div className="flex flex-wrap gap-3 pl-5 text-[11px] text-gray-700">
+                            <label className="flex items-center gap-1 cursor-pointer">
+                              <input
+                                type="radio"
+                                name={`mom-extra-${extra.id}`}
+                                checked={useDigital}
+                                onChange={() =>
+                                  updateCurrentDoc({
+                                    extraSignatoryDigitalMap: {
+                                      ...(doc.extraSignatoryDigitalMap || {}),
+                                      [extra.id]: true,
+                                    },
+                                  })
+                                }
+                                className="accent-[#065F46]"
+                              />
+                              Include Digital Signature
+                            </label>
+                            <label className="flex items-center gap-1 cursor-pointer">
+                              <input
+                                type="radio"
+                                name={`mom-extra-${extra.id}`}
+                                checked={!useDigital}
+                                onChange={() =>
+                                  updateCurrentDoc({
+                                    extraSignatoryDigitalMap: {
+                                      ...(doc.extraSignatoryDigitalMap || {}),
+                                      [extra.id]: false,
+                                    },
+                                  })
+                                }
+                                className="accent-[#065F46]"
+                              />
+                              Without Digital Signature
+                            </label>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
               </div>
             </div>
           )}
@@ -675,6 +851,7 @@ export default function App() {
           />
         </section>
       </div>
+
       <SignatureManagerModal
         isOpen={sigModalOpen}
         onClose={() => setSigModalOpen(false)}
@@ -734,4 +911,3 @@ export default function App() {
     </div>
   );
 }
-
