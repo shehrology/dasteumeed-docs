@@ -131,9 +131,8 @@ export const DocumentBodyView: React.FC<{
             <div className="divide-y divide-gray-200 text-right">
               {doc.selectedDeliveryPersons && doc.selectedDeliveryPersons.length > 0 ? (
                 doc.selectedDeliveryPersons.map((person) => {
-                  const matchedSig = embedSigs
-                    ? findActiveSignatureByName(signatureProfiles, person.name)?.imageDataUrl
-                    : null;
+                  const matchedProfile = embedSigs ? findActiveSignatureByName(signatureProfiles, person.name) : undefined;
+                  const matchedSig = matchedProfile?.imageDataUrl || null;
                   return (
                     <div key={person.id} className="py-2 text-[11px] text-black leading-snug text-right">
                       <div>
@@ -144,7 +143,7 @@ export const DocumentBodyView: React.FC<{
                         <span dir="ltr">{person.mobile}</span>
                       </div>
                       {matchedSig && (
-                        <SignatureImage src={matchedSig} alt={person.name} maxHeightPx={34} maxWidthPx={140} align="right" />
+                        <SignatureImage src={matchedSig} alt={person.name} maxHeightPx={34} maxWidthPx={140} scale={matchedProfile?.scale} align="right" />
                       )}
                       <div className={matchedSig ? "pt-1" : "pt-8"}>
                         <span className="font-semibold">Signature: </span>
@@ -186,24 +185,23 @@ export const DocumentBodyView: React.FC<{
     const usePresidentSig = embedSigs && doc.usePresidentDigitalSignature !== false;
     const useSecretarySig = embedSigs && doc.useSecretaryDigitalSignature !== false;
 
-    const presidentSig = usePresidentSig
-      ? findActiveSignatureByName(signatureProfiles, presidentName)?.imageDataUrl
-      : null;
-    const secretarySig = useSecretarySig
-      ? findActiveSignatureByName(signatureProfiles, secretaryName)?.imageDataUrl
-      : null;
+    const presidentProfile = usePresidentSig ? findActiveSignatureByName(signatureProfiles, presidentName) : undefined;
+    const secretaryProfile = useSecretarySig ? findActiveSignatureByName(signatureProfiles, secretaryName) : undefined;
+    const presidentSig = presidentProfile?.imageDataUrl || null;
+    const secretarySig = secretaryProfile?.imageDataUrl || null;
 
     const extraSignatories = (doc.extraSignatoryIds || [])
       .map((id) => signatureProfiles.find((p) => p.id === id))
       .filter((p): p is SignatureProfile => Boolean(p));
 
-    const allSignatories: { key: string; name: string; designation: string; img: string | null }[] = [];
+    const allSignatories: { key: string; name: string; designation: string; img: string | null; scale?: number }[] = [];
     if (showPresident) {
       allSignatories.push({
         key: "president",
         name: presidentName,
         designation: "President",
         img: presidentSig || null,
+        scale: presidentProfile?.scale,
       });
     }
     if (showSecretary) {
@@ -212,6 +210,7 @@ export const DocumentBodyView: React.FC<{
         name: secretaryName,
         designation: "Information Secretary",
         img: secretarySig || null,
+        scale: secretaryProfile?.scale,
       });
     }
     for (const extra of extraSignatories) {
@@ -221,6 +220,7 @@ export const DocumentBodyView: React.FC<{
         name: extra.fullName,
         designation: extra.designation,
         img: useExtraSig && extra.isActive ? extra.imageDataUrl : null,
+        scale: extra.scale,
       });
     }
 
@@ -481,5 +481,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
+
 
 

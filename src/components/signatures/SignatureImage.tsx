@@ -5,6 +5,7 @@ interface SignatureImageProps {
   alt: string;
   maxHeightPx?: number;
   maxWidthPx?: number;
+  scale?: number;
   align?: "left" | "center" | "right";
 }
 
@@ -13,9 +14,14 @@ export const SignatureImage: React.FC<SignatureImageProps> = ({
   alt,
   maxHeightPx = 60,
   maxWidthPx = 180,
+  scale = 1,
   align = "center",
 }) => {
   if (!src) return null;
+
+  const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+  const targetHeight = Math.round(maxHeightPx * safeScale);
+  const targetMaxWidth = Math.round(maxWidthPx * safeScale);
 
   const justify =
     align === "left" ? "justify-start" : align === "right" ? "justify-end" : "justify-center";
@@ -23,16 +29,15 @@ export const SignatureImage: React.FC<SignatureImageProps> = ({
   return (
     <div
       className={`flex ${justify} items-end w-full pointer-events-none select-none`}
-      style={{ minHeight: `${maxHeightPx}px` }}
+      style={{ minHeight: `${Math.max(maxHeightPx, targetHeight)}px` }}
     >
       <img
         src={src}
         alt={alt}
         style={{
-          maxHeight: `${maxHeightPx}px`,
-          maxWidth: `${maxWidthPx}px`,
+          height: `${targetHeight}px`,
+          maxWidth: `min(100%, ${targetMaxWidth}px)`,
           width: "auto",
-          height: "auto",
           objectFit: "contain",
         }}
         className="block"

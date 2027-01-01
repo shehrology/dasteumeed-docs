@@ -236,3 +236,4 @@ export const SignatureManagerModal: React.FC<SignatureManagerModalProps> = ({
     </>
   );
 };
+

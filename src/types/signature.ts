@@ -5,6 +5,7 @@
   imageDataUrl: string | null; // Transparent PNG Data URL
   imageWidth?: number;
   imageHeight?: number;
+  scale?: number;
   notes?: string;
   isActive: boolean;
   createdAt: string;
@@ -17,3 +18,4 @@ export interface SignatureAuditEntry {
   signatoryId: string;
   signatoryName: string;
 }
+
