@@ -101,37 +101,34 @@ export const DocumentBodyView: React.FC<{
         <div className="signature-block grid grid-cols-2 gap-6 pt-2 items-start text-black bg-white">
           {/* LEFT COLUMN: Recipient Signature / Thumb Impression */}
           <div>
-            <div className="pb-1 border-b border-gray-400 flex items-baseline justify-start gap-2 whitespace-nowrap overflow-hidden">
-              <span className="font-bold text-[10px] text-black leading-tight" dir="ltr">
+            <div className="pb-1 border-b border-gray-400 flex items-baseline justify-between gap-1">
+              <span className="font-bold text-[9px] text-black leading-tight" dir="ltr">
                 Recipient Signature / Thumb Impression
               </span>
-              <span className="urdu-text text-[10px] font-bold text-black leading-tight" dir="rtl">
+              <span className="urdu-text text-[9px] font-bold text-black leading-tight bidi-auto" dir="rtl">
                 وصول کنندہ کے دستخط / انگوٹھے کا نشان
               </span>
             </div>
-            <div className="pt-12 pb-1 flex items-end justify-between text-[10.5px] text-black">
-              <span>
-                Signature / Thumb: <span className="inline-block border-b border-black w-28 align-bottom" />
-              </span>
-              <span className="text-gray-700">Date: {doc.date || "____/____/2027"}</span>
+            <div className="pt-20 pb-1">
+              <div className="border-b border-black w-full" />
             </div>
           </div>
 
           {/* RIGHT COLUMN: Authorized Representative / Delivery Person */}
           <div>
-            <div className="pb-1 border-b border-gray-400 flex items-baseline justify-start gap-2 whitespace-nowrap overflow-hidden">
-              <span className="font-bold text-[10px] text-black leading-tight" dir="ltr">
+            <div className="pb-1 border-b border-gray-400 flex items-baseline justify-between gap-1">
+              <span className="font-bold text-[9px] text-black leading-tight" dir="ltr">
                 Authorized Representative / Delivery Person
               </span>
-              <span className="urdu-text text-[10px] font-bold text-black leading-tight" dir="rtl">
+              <span className="urdu-text text-[9px] font-bold text-black leading-tight bidi-auto" dir="rtl">
                 نمائندہ / راشن پہنچانے والے کے دستخط
               </span>
             </div>
 
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-gray-200 text-right">
               {doc.selectedDeliveryPersons && doc.selectedDeliveryPersons.length > 0 ? (
                 doc.selectedDeliveryPersons.map((person) => (
-                  <div key={person.id} className="py-1.5 space-y-1 text-[10.5px] text-black leading-snug">
+                  <div key={person.id} className="py-2 text-[10.5px] text-black leading-snug text-right">
                     <div>
                       <strong className="font-bold">{person.name}</strong>
                       <span className="mx-1 text-gray-400">|</span>
@@ -139,16 +136,16 @@ export const DocumentBodyView: React.FC<{
                       <span className="mx-1 text-gray-400">|</span>
                       <span dir="ltr">{person.mobile}</span>
                     </div>
-                    <div className="pt-1">
+                    <div className="pt-4">
                       <span className="font-semibold">Signature: </span>
-                      <span className="inline-block border-b border-black w-36 align-bottom" />
+                      <span className="inline-block border-b border-black w-40 align-bottom" />
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="pt-12 pb-1 text-[10.5px] text-black">
+                <div className="pt-20 pb-1 text-[10.5px] text-black text-right">
                   <span className="font-semibold">Signature: </span>
-                  <span className="inline-block border-b border-black w-36 align-bottom" />
+                  <span className="inline-block border-b border-black w-40 align-bottom" />
                 </div>
               )}
             </div>
@@ -349,4 +346,5 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
