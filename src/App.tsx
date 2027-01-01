@@ -133,7 +133,7 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     useMemberDigitalSignature: true,
     usePresidentApprovalDigitalSignature: true,
     contentHtml:
-      "<p>Respected President and Executive Committee,</p><p>Please accept this letter as formal submission of my resignation from my position/membership with Dast-e-Umeed Welfare Association, effective from the date noted above.</p><p>I am grateful for the opportunity to contribute to the organization&apos;s welfare work and remain available to assist with a smooth handover of any pending responsibilities.</p><p>Sincerely,</p>",
+      "<p>Respected President and Executive Committee,</p><p>Please accept this letter as formal submission of my resignation from my position/membership with Dast-e-Umeed Welfare, effective from the date noted above.</p><p>I am grateful for the opportunity to contribute to the organization&apos;s welfare work and remain available to assist with a smooth handover of any pending responsibilities.</p><p>Sincerely,</p>",
   },
   welcome_letter: {
     templateId: "welcome_letter",
@@ -141,7 +141,7 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     date: "2027-01-01",
     referenceNo: "DEU-WLC-2027-01",
     rawText: "",
-    subject: "Welcome to Dast-e-Umeed Welfare Association",
+    subject: "Welcome to Dast-e-Umeed Welfare",
     memberName: "",
     fatherName: "",
     memberDesignation: "General Member",
@@ -154,7 +154,7 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     includePresidentApprovalSignature: true,
     usePresidentApprovalDigitalSignature: true,
     contentHtml:
-      "<p>Dear Member,</p><p>On behalf of Dast-e-Umeed Welfare Association, we are pleased to welcome you as a member of our organization.</p><p>We appreciate your willingness to become part of our mission of serving humanity and supporting deserving individuals and families through our welfare initiatives.</p><p>We look forward to your cooperation, dedication and positive contribution towards our shared goals. Welcome to Dast-e-Umeed Welfare Association.</p><p>Regards,<br/>Komail Ali Khan<br/>President<br/>Dast-e-Umeed Welfare Association</p>",
+      "<p>Dear Member,</p><p>On behalf of Dast-e-Umeed Welfare, we are pleased to welcome you as a member of our organization.</p><p>We appreciate your willingness to become part of our mission of serving humanity and supporting deserving individuals and families through our welfare initiatives.</p><p>We look forward to your cooperation, dedication and positive contribution towards our shared goals. Welcome to Dast-e-Umeed Welfare.</p><p>Regards,<br/>Komail Ali Khan<br/>President<br/>Dast-e-Umeed Welfare</p>",
   },
 };
 
@@ -1478,6 +1478,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

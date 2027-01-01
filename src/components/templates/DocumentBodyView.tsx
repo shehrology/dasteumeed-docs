@@ -557,7 +557,7 @@ export const DocumentBodyView: React.FC<{
         <div className="border-b border-black pb-1.5 text-[12pt] text-black leading-snug" dir="auto">
           <span className="font-bold uppercase tracking-wide text-black mr-1.5">Subject:</span>
           <span className="font-bold text-black">
-            {doc.subject || "Welcome to Dast-e-Umeed Welfare Association"}
+            {doc.subject || "Welcome to Dast-e-Umeed Welfare"}
           </span>
         </div>
 
@@ -821,6 +821,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 

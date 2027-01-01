@@ -1415,7 +1415,7 @@ function buildWelcomeLetterBody(
       spacing: { before: 0, after: 160, line: 276, lineRule: LineRuleType.AUTO },
       children: [
         new TextRun({
-          text: docInput.subject || "Welcome to Dast-e-Umeed Welfare Association",
+          text: docInput.subject || "Welcome to Dast-e-Umeed Welfare",
           bold: true,
           size: 28,
           font: FONT_EN,
@@ -1558,6 +1558,7 @@ export async function downloadDocumentDocx(docInput: DocumentInput, profiles: Si
   a.remove();
   URL.revokeObjectURL(url);
 }
+
 
 
 
