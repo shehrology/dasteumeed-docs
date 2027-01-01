@@ -487,7 +487,7 @@ export const DocumentBodyView: React.FC<{
             const useExtraSig = embedSigs && doc.extraSignatoryDigitalMap?.[extra.id] !== false;
             const extraSigImg = useExtraSig && extra.isActive ? extra.imageDataUrl : null;
             return (
-              <div key={extra.id} className="space-y-1 border-t border-gray-200 pt-2">
+              <div key={extra.id} className="space-y-1 border-t border-black pt-2">
                 <p className="pt-1">
                   <span className="font-semibold">Name: </span>
                   <span>{extra.fullName}</span>
@@ -506,9 +506,9 @@ export const DocumentBodyView: React.FC<{
                         <SignatureImage
                           src={extraSigImg}
                           alt={`${extra.fullName} Signature`}
-                          maxHeightPx={74}
-                          maxWidthPx={220}
-                          scale={(extra.scale ?? 1) * 1.15}
+                          maxHeightPx={64}
+                          maxWidthPx={200}
+                          scale={extra.scale}
                           align="center"
                         />
                       )}
@@ -523,6 +523,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 
