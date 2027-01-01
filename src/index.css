@@ -1,6 +1,23 @@
 ﻿@import "tailwindcss";
 
-/* Standardized Document Body Typography (Preview & PDF parity with DOCX) */
+html,
+body {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Prevent iOS Safari forced auto-zoom on form controls below 16px on mobile/tablet */
+@media (max-width: 1023px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+  select,
+  textarea,
+  .prose-editor {
+    font-size: 16px !important;
+  }
+}
+
+/* Standardized Document Body Typography (Preview & PDF parity) */
 .doc-standard-body {
   font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
   line-height: 1.15;

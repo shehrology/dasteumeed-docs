@@ -3,7 +3,6 @@ import type { DocumentInput, TemplateId } from "../../types/document";
 import type { SignatureProfile } from "../../types/signature";
 import { LetterheadFrame } from "./LetterheadFrame";
 import { DocumentBodyView } from "../templates/DocumentBodyView";
-
 import { A4_WIDTH_PX, A4_HEIGHT_PX, extractFlowBlocks } from "../../utils/pagination";
 
 interface PaginatedPreviewProps {
@@ -22,9 +21,29 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
   signatureProfiles,
 }) => {
   const [pageHtmls, setPageHtmls] = useState<string[]>([]);
+  const [scale, setScale] = useState(0.8);
   const measureHostRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
   const isMultiPage = activeTemplate !== "ration_slip";
+
+  // Dynamically scale A4 sheet to fit mobile, tablet, laptop, and desktop widths with zero overflow
+  useEffect(() => {
+    const updateScale = () => {
+      const containerW = viewportRef.current?.clientWidth || window.innerWidth - 24;
+      const available = Math.max(280, containerW - 16);
+      const nextScale = Math.min(0.85, available / A4_WIDTH_PX);
+      setScale(Number(nextScale.toFixed(3)));
+    };
+    updateScale();
+    const ro = new ResizeObserver(updateScale);
+    if (viewportRef.current) ro.observe(viewportRef.current);
+    window.addEventListener("resize", updateScale);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", updateScale);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isMultiPage) {
@@ -80,25 +99,38 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     return () => window.clearTimeout(timer);
   }, [doc, activeTemplate, isMultiPage, exportSourceRef, signatureProfiles]);
 
+  const scaledW = Math.round(A4_WIDTH_PX * scale);
+  const scaledH = Math.round(A4_HEIGHT_PX * scale);
+
   // Ration Receiving Slip: Strict 1-Page A4 Preview
   if (!isMultiPage) {
     return (
-      <div className="flex flex-col items-center gap-2">
+      <div ref={viewportRef} className="flex flex-col items-center gap-2 w-full">
         <div className="text-[11px] font-semibold text-gray-600 bg-white border border-gray-200 px-3 py-1 rounded-full shadow-xs">
           A4 Preview — 1 Page
         </div>
-        <div ref={exportSourceRef} className="origin-top scale-[0.72] sm:scale-[0.82] print:scale-100">
-          <LetterheadFrame
-            documentLabel={documentLabel}
-            referenceNo={doc.referenceNo}
-            date={doc.date}
-            pageNumber={1}
-            totalPages={1}
-            logoSrc="/assets/logo.png"
-            hideMetaStrip
+        <div style={{ width: `${scaledW}px`, minHeight: `${scaledH}px`, overflow: "hidden" }}>
+          <div
+            ref={exportSourceRef}
+            style={{
+              width: `${A4_WIDTH_PX}px`,
+              transform: `scale(${scale})`,
+              transformOrigin: "top left",
+            }}
+            className="print:transform-none"
           >
-            <DocumentBodyView doc={doc} blocks={[]} pageIndex={0} totalPages={1} signatureProfiles={signatureProfiles} />
-          </LetterheadFrame>
+            <LetterheadFrame
+              documentLabel={documentLabel}
+              referenceNo={doc.referenceNo}
+              date={doc.date}
+              pageNumber={1}
+              totalPages={1}
+              logoSrc="/assets/logo.png"
+              hideMetaStrip
+            >
+              <DocumentBodyView doc={doc} blocks={[]} pageIndex={0} totalPages={1} signatureProfiles={signatureProfiles} />
+            </LetterheadFrame>
+          </div>
         </div>
       </div>
     );
@@ -107,7 +139,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
   const totalPages = Math.max(1, pageHtmls.length);
 
   return (
-    <div className="flex flex-col items-center gap-3 w-full">
+    <div ref={viewportRef} className="flex flex-col items-center gap-3 w-full">
       {/* Live Page Count Indicator */}
       <div className="text-[11px] font-semibold text-[#065F46] bg-white border border-emerald-200 px-3 py-1 rounded-full shadow-xs">
         A4 Live Preview — {totalPages} {totalPages === 1 ? "Page" : "Pages"}
@@ -147,39 +179,58 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
         />
       </div>
 
-      {/* Visible Paginated A4 Sheets */}
-      <div className="flex flex-col items-center gap-6 origin-top scale-[0.72] sm:scale-[0.82] print:scale-100">
+      {/* Visible Paginated A4 Sheets (Exact scaled boxes — zero whitespace overflow) */}
+      <div className="flex flex-col items-center gap-4">
         {pageHtmls.length > 0 ? (
           pageHtmls.map((html, idx) => (
-            <LetterheadFrame
-              key={idx}
-              documentLabel={documentLabel}
-              referenceNo={doc.referenceNo}
-              date={doc.date}
-              pageNumber={idx + 1}
-              totalPages={totalPages}
-              logoSrc="/assets/logo.png"
-              hideMetaStrip
-            >
-              <div dangerouslySetInnerHTML={{ __html: html }} />
-            </LetterheadFrame>
+            <div key={idx} style={{ width: `${scaledW}px`, height: `${scaledH}px`, overflow: "hidden" }}>
+              <div
+                style={{
+                  width: `${A4_WIDTH_PX}px`,
+                  transform: `scale(${scale})`,
+                  transformOrigin: "top left",
+                }}
+                className="print:transform-none"
+              >
+                <LetterheadFrame
+                  documentLabel={documentLabel}
+                  referenceNo={doc.referenceNo}
+                  date={doc.date}
+                  pageNumber={idx + 1}
+                  totalPages={totalPages}
+                  logoSrc="/assets/logo.png"
+                  hideMetaStrip
+                >
+                  <div dangerouslySetInnerHTML={{ __html: html }} />
+                </LetterheadFrame>
+              </div>
+            </div>
           ))
         ) : (
-          <LetterheadFrame
-            documentLabel={documentLabel}
-            referenceNo={doc.referenceNo}
-            date={doc.date}
-            pageNumber={1}
-            totalPages={1}
-            logoSrc="/assets/logo.png"
-            hideMetaStrip
-          >
-            <DocumentBodyView doc={doc} blocks={[]} pageIndex={0} totalPages={1} signatureProfiles={signatureProfiles} />
-          </LetterheadFrame>
+          <div style={{ width: `${scaledW}px`, height: `${scaledH}px`, overflow: "hidden" }}>
+            <div
+              style={{
+                width: `${A4_WIDTH_PX}px`,
+                transform: `scale(${scale})`,
+                transformOrigin: "top left",
+              }}
+              className="print:transform-none"
+            >
+              <LetterheadFrame
+                documentLabel={documentLabel}
+                referenceNo={doc.referenceNo}
+                date={doc.date}
+                pageNumber={1}
+                totalPages={1}
+                logoSrc="/assets/logo.png"
+                hideMetaStrip
+              >
+                <DocumentBodyView doc={doc} blocks={[]} pageIndex={0} totalPages={1} signatureProfiles={signatureProfiles} />
+              </LetterheadFrame>
+            </div>
+          </div>
         )}
       </div>
     </div>
   );
 };
-
-

@@ -149,6 +149,7 @@ export default function App() {
   const [signatureProfiles, setSignatureProfiles] = useState<SignatureProfile[]>(() => loadSignatureProfiles());
   const [sigModalOpen, setSigModalOpen] = useState<boolean>(() => isDigitalSignaturePath());
   const [pdfChoiceOpen, setPdfChoiceOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
   const menuRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
 
@@ -190,13 +191,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    const handleClickOutside = (e: Event) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setLhMenuOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
+    return () => document.removeEventListener("pointerdown", handleClickOutside);
   }, []);
 
   const toggleParticipant = (role: string) => {
@@ -234,11 +235,15 @@ export default function App() {
   };
 
   const executeDownloadPdf = async (includeSigs: boolean) => {
-    updateCurrentDoc({ includeDigitalSignatures: includeSigs });
-    await new Promise((r) => setTimeout(r, 150));
-    if (!previewRef.current) return;
+    if (downloadingType) return;
+    const prevIncludeSigs = doc.includeDigitalSignatures;
     try {
       setDownloadingType("PDF");
+      updateCurrentDoc({ includeDigitalSignatures: includeSigs });
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => window.setTimeout(resolve, 200)))
+      );
+      if (!previewRef.current) throw new Error("Document preview is not ready yet.");
       const safeRef = (doc.referenceNo || doc.date || "document").replace(/[^a-zA-Z0-9-_]/g, "-");
       await downloadDocumentPdf(previewRef.current, `Dast-e-Umeed-${activeTemplate}-${safeRef}.pdf`, activeTemplate);
       if (activeTemplate === "official_notes") {
@@ -250,6 +255,7 @@ export default function App() {
       console.error(err);
       alert("PDF generate karne mein masla aaya. Dobara koshish karein.");
     } finally {
+      updateCurrentDoc({ includeDigitalSignatures: prevIncludeSigs });
       setDownloadingType(null);
     }
   };
@@ -281,7 +287,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F4F6] text-gray-900 flex flex-col">
+    <div className="min-h-[100dvh] bg-[#F3F4F6] text-gray-900 flex flex-col">
       {/* Top Bar */}
       <header className="no-print bg-[#065F46] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -362,10 +368,40 @@ export default function App() {
         </div>
       </header>
 
+      {/* Mobile View Switcher (Phones & Tablets < 1024px) */}
+      <div className="no-print lg:hidden bg-white border-b border-gray-200 px-3 py-2 sticky top-0 z-30 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setMobileTab("edit")}
+          className={`flex-1 py-2 rounded text-xs font-bold transition cursor-pointer ${
+            mobileTab === "edit"
+              ? "bg-[#065F46] text-white shadow-xs"
+              : "bg-gray-100 text-gray-700"
+          }`}
+        >
+          Edit Document
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileTab("preview")}
+          className={`flex-1 py-2 rounded text-xs font-bold transition cursor-pointer ${
+            mobileTab === "preview"
+              ? "bg-[#065F46] text-white shadow-xs"
+              : "bg-gray-100 text-gray-700"
+          }`}
+        >
+          Live A4 Preview
+        </button>
+      </div>
+
       {/* 2-Pane Workspace */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-3 sm:p-4">
         {/* Left Editor */}
-        <section className="no-print lg:col-span-5 bg-white rounded-lg border p-4 space-y-3 overflow-y-auto max-h-[calc(100vh-136px)]">
+        <section
+          className={`no-print lg:col-span-5 bg-white rounded-lg border p-3.5 sm:p-4 space-y-3 lg:overflow-y-auto lg:max-h-[calc(100dvh-136px)] ${
+            mobileTab === "edit" ? "block" : "hidden lg:block"
+          }`}
+        >
           <div className="flex items-center justify-between border-b pb-2">
             <h2 className="text-sm font-bold text-[#065F46] flex items-center gap-1.5">
               <Sparkles className="w-4 h-4" /> {rendered.label}
@@ -868,7 +904,7 @@ export default function App() {
         </section>
 
         {/* Right Live Preview */}
-        <section className="lg:col-span-7 flex flex-col items-center gap-3 overflow-auto max-h-[calc(100vh-136px)]">
+        <section className={`lg:col-span-7 flex flex-col items-center gap-3 lg:overflow-auto lg:max-h-[calc(100dvh-136px)] ${mobileTab === "preview" ? "relative" : "fixed -left-[99999px] top-0 opacity-0 pointer-events-none lg:static lg:opacity-100 lg:pointer-events-auto"}`}>
           <PaginatedPreview
             doc={doc}
             documentLabel={rendered.label}
@@ -970,6 +1006,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

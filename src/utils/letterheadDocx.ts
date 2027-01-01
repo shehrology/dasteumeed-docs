@@ -1,4 +1,5 @@
-﻿import {
+﻿import { saveBlobFile } from "./downloadHelper";
+import {
   AlignmentType,
   BorderStyle,
   Document,
@@ -233,12 +234,6 @@ export async function downloadBlankLetterheadDocx(size: PaperSize): Promise<void
   });
 
   const blob = await Packer.toBlob(doc);
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Dast-e-Umeed-Letterhead-${size}.docx`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  await saveBlobFile(blob, `Dast-e-Umeed-Letterhead-${size}.docx`);
 }
+

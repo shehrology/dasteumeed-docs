@@ -8,6 +8,6 @@
   --border-subtle: #D1D5DB;
   --page-bg: #F3F4F6;
   --paper-bg: #FFFFFF;
-  --font-latin: "Inter", system-ui, -apple-system, sans-serif;
-  --font-urdu: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+  --font-latin: Arial, "Inter", system-ui, -apple-system, sans-serif;
+  --font-urdu: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
 }

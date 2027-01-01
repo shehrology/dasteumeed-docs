@@ -1,5 +1,6 @@
 ﻿import { toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
+import { saveBlobFile } from "./downloadHelper";
 import type { PaperSize } from "./letterheadDocx";
 
 export async function downloadBlankLetterheadPdf(size: PaperSize): Promise<void> {
@@ -79,7 +80,7 @@ export async function downloadBlankLetterheadPdf(size: PaperSize): Promise<void>
       height: heightPx,
       pixelRatio: 2,
       backgroundColor: "#ffffff",
-      cacheBust: true,
+      cacheBust: false,
     });
 
     const pdf = new jsPDF({
@@ -89,8 +90,9 @@ export async function downloadBlankLetterheadPdf(size: PaperSize): Promise<void>
     });
 
     pdf.addImage(dataUrl, "PNG", 0, 0, widthMm, heightMm);
-    pdf.save(`Dast-e-Umeed-Letterhead-${size}.pdf`);
+    await saveBlobFile(pdf.output("blob"), `Dast-e-Umeed-Letterhead-${size}.pdf`);
   } finally {
     wrapper.remove();
   }
 }
+

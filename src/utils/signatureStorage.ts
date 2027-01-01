@@ -47,7 +47,11 @@ export function loadSignatureProfiles(): SignatureProfile[] {
 }
 
 export function saveSignatureProfiles(profiles: SignatureProfile[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+  } catch {
+    throw new Error("Browser storage limit reached. Please use smaller PNG files (under 500 KB) or remove unused signatures.");
+  }
 }
 
 export function recordSignatureAudit(
@@ -102,3 +106,4 @@ export function findActiveSignatureByName(
     (p) => p.isActive && Boolean(p.imageDataUrl) && p.fullName.trim().toLowerCase() === target
   );
 }
+

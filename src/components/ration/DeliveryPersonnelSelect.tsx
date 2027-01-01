@@ -53,13 +53,13 @@ export const DeliveryPersonnelSelect: React.FC<DeliveryPersonnelSelectProps> = (
   }, [personnel]);
 
   useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
+    const handleOutside = (e: Event) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
   }, []);
 
   const filtered = personnel.filter((p) => {
@@ -208,7 +208,7 @@ export const DeliveryPersonnelSelect: React.FC<DeliveryPersonnelSelectProps> = (
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name, father's name, or mobile..."
               className="w-full text-xs bg-transparent focus:outline-none"
-              autoFocus
+              autoFocus={typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches}
             />
           </div>
 
@@ -321,3 +321,4 @@ export const DeliveryPersonnelSelect: React.FC<DeliveryPersonnelSelectProps> = (
     </div>
   );
 };
+

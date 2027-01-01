@@ -1,5 +1,6 @@
 ﻿import { toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
+import { saveBlobFile } from "./downloadHelper";
 import type { TemplateId } from "../types/document";
 
 import { A4_WIDTH_PX, A4_HEIGHT_PX, extractFlowBlocks } from "./pagination";
@@ -130,7 +131,7 @@ async function generateStrictSinglePageRationPdf(
       height: finalHeight,
       pixelRatio: 2,
       backgroundColor: "#ffffff",
-      cacheBust: true,
+      cacheBust: false,
     });
 
     const pdf = new jsPDF({
@@ -149,7 +150,8 @@ async function generateStrictSinglePageRationPdf(
       pdf.addImage(dataUrl, "PNG", drawX, 0, drawWidth, A4_HEIGHT_MM);
     }
 
-    pdf.save(fileName.endsWith(".pdf") ? fileName : `${fileName}.pdf`);
+    const finalName = fileName.endsWith(".pdf") ? fileName : `${fileName}.pdf`;
+    await saveBlobFile(pdf.output("blob"), finalName);
   } finally {
     host.remove();
   }
@@ -250,14 +252,15 @@ async function generateMultiPageA4Pdf(
         height: A4_HEIGHT_PX,
         pixelRatio: 2,
         backgroundColor: "#ffffff",
-        cacheBust: true,
+        cacheBust: false,
       });
 
       if (i > 0) pdf.addPage("a4", "portrait");
       pdf.addImage(dataUrl, "PNG", 0, 0, A4_WIDTH_MM, A4_HEIGHT_MM);
     }
 
-    pdf.save(fileName.endsWith(".pdf") ? fileName : `${fileName}.pdf`);
+    const finalName = fileName.endsWith(".pdf") ? fileName : `${fileName}.pdf`;
+    await saveBlobFile(pdf.output("blob"), finalName);
   } finally {
     host.remove();
   }
@@ -278,4 +281,5 @@ export async function downloadDocumentPdf(
     await generateMultiPageA4Pdf(sheet, fileName);
   }
 }
+
 

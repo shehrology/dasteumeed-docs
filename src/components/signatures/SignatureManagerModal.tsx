@@ -79,7 +79,8 @@ export const SignatureManagerModal: React.FC<SignatureManagerModalProps> = ({
       return;
     }
 
-    const now = new Date().toISOString();
+    try {
+      const now = new Date().toISOString();
     if (editingId) {
       const next = profiles.map((p) =>
         p.id === editingId
@@ -116,6 +117,9 @@ export const SignatureManagerModal: React.FC<SignatureManagerModalProps> = ({
       recordSignatureAudit("created", id, newProfile.fullName);
     }
     resetForm();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to save signature profile.");
+    }
   };
 
   const handleToggleActive = (p: SignatureProfile) => {
@@ -138,7 +142,7 @@ export const SignatureManagerModal: React.FC<SignatureManagerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden border border-gray-200">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 bg-[#065F46] text-white">
           <div>
@@ -356,3 +360,4 @@ export const SignatureManagerModal: React.FC<SignatureManagerModalProps> = ({
     </div>
   );
 };
+
