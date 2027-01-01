@@ -1,5 +1,12 @@
 ﻿export type TemplateId = "meeting_minutes" | "official_notes" | "ration_slip";
 
+export interface DeliveryPerson {
+  id: string;
+  name: string;
+  fatherName: string;
+  mobile: string;
+}
+
 export interface DocumentInput {
   templateId: TemplateId;
   title: string;
@@ -31,6 +38,7 @@ export interface DocumentInput {
   recipientAddress?: string;
   rationDetails?: string;
   representativeName?: string;
+  selectedDeliveryPersons?: DeliveryPerson[];
 }
 
 export interface ParsedBlock {

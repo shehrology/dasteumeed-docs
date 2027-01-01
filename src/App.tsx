@@ -7,6 +7,7 @@ import type { DocumentInput, TemplateId } from "./types/document";
 import { renderTemplatePages } from "./components/templates/registry";
 import { DocumentBodyView } from "./components/templates/DocumentBodyView";
 import { RichTextEditor } from "./components/editor/RichTextEditor";
+import { DeliveryPersonnelSelect } from "./components/ration/DeliveryPersonnelSelect";
 import { downloadBlankLetterheadDocx, type PaperSize } from "./utils/letterheadDocx";
 import { downloadBlankLetterheadPdf } from "./utils/letterheadPdf";
 import { downloadDocumentDocx } from "./utils/documentDocx";
@@ -63,6 +64,7 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     recipientPhone: "",
     recipientAddress: "",
     representativeName: "",
+    selectedDeliveryPersons: [],
   },
   official_notes: {
     templateId: "official_notes",
@@ -493,12 +495,9 @@ export default function App() {
                 onChange={(e) => updateCurrentDoc({ recipientAddress: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
-              <input
-                type="text"
-                placeholder="Authorized Representative / Delivery Person"
-                value={doc.representativeName || ""}
-                onChange={(e) => updateCurrentDoc({ representativeName: e.target.value })}
-                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              <DeliveryPersonnelSelect
+                selected={doc.selectedDeliveryPersons || []}
+                onChange={(selectedDeliveryPersons) => updateCurrentDoc({ selectedDeliveryPersons })}
               />
             </div>
           )}
@@ -580,4 +579,5 @@ export default function App() {
     </div>
   );
 }
+
 
