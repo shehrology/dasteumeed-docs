@@ -60,10 +60,12 @@ export const LetterheadFrame: React.FC<LetterheadFrameProps> = ({
         <main className="py-6">{children}</main>
       </div>
 
-      <footer className="pt-3 border-t border-gray-300 text-[11px] text-gray-600 relative flex items-center justify-center">
-        <span>Dast-e-Umeed Welfare</span>
+      <footer className="pt-3 border-t-2 border-[#065F46] relative flex items-center justify-center">
+        <span className="text-sm font-semibold text-[#065F46]">
+          Dast-e-Umeed Welfare
+        </span>
         {totalPages > 1 && (
-          <span className="absolute right-0">
+          <span className="absolute right-0 text-xs text-gray-600">
             Page {pageNumber} of {totalPages}
           </span>
         )}
