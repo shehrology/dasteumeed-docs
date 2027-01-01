@@ -1798,9 +1798,18 @@ export default function App() {
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <input type="text" placeholder="Volunteer Name *" value={doc.memberName || ""} onChange={(e) => updateCurrentDoc({ memberName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
-                <input type="text" placeholder="Volunteer Role *" value={doc.volunteerRole || ""} onChange={(e) => updateCurrentDoc({ volunteerRole: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="text" placeholder="Father's Name (optional)" value={doc.fatherName || ""} onChange={(e) => updateCurrentDoc({ fatherName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
               </div>
-              <input type="text" placeholder="Service Period *" value={doc.servicePeriod || ""} onChange={(e) => updateCurrentDoc({ servicePeriod: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Volunteer Role *" value={doc.volunteerRole || ""} onChange={(e) => updateCurrentDoc({ volunteerRole: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="text" placeholder="Mobile Number (optional)" value={doc.memberPhone || ""} onChange={(e) => updateCurrentDoc({ memberPhone: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Service Period *" value={doc.servicePeriod || ""} onChange={(e) => updateCurrentDoc({ servicePeriod: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="text" placeholder="Initiative / Activity *" value={doc.activityInitiative || ""} onChange={(e) => updateCurrentDoc({ activityInitiative: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+              <input type="text" placeholder="Description of Contribution (optional)" value={doc.contributionSummary || ""} onChange={(e) => updateCurrentDoc({ contributionSummary: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
+              <input type="text" placeholder="Additional Remarks (optional)" value={doc.additionalRemarks || ""} onChange={(e) => updateCurrentDoc({ additionalRemarks: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
             </div>
           )}
           {/* RATION SLIP: Delivery Personnel */}
@@ -2106,6 +2115,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

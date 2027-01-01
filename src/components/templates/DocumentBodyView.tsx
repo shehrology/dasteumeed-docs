@@ -1083,18 +1083,18 @@ export const DocumentBodyView: React.FC<{
     const presidentProfile = findSignatoryByIdOrName(signatureProfiles, doc.presidentSignatoryId, doc.presidentName || "Komail Ali Khan");
     const secondaryProfile = doc.secondarySignatoryId ? findSignatoryByIdOrName(signatureProfiles, doc.secondarySignatoryId) : undefined;
     const presidentName = presidentProfile?.fullName || doc.presidentName || "Komail Ali Khan";
+    const presidentDesig = presidentProfile?.designation || "President";
     const presidentSig = embedSigs && doc.usePresidentApprovalDigitalSignature !== false && presidentProfile?.isActive ? presidentProfile.imageDataUrl : null;
     const secondarySig = embedSigs && doc.includeSecondarySignature && doc.useSecondaryDigitalSignature !== false && secondaryProfile?.isActive ? secondaryProfile.imageDataUrl : null;
 
     return (
-      <div className="doc-standard-body space-y-4 text-black bg-white text-[11pt] border-2 border-[#065F46] p-6">
+      <div className="doc-standard-body space-y-4 text-black bg-white text-[11pt]">
         <div className="flex items-center justify-between border-b border-gray-400 pb-1.5 text-[10pt]">
           <div><strong>Ref. No.:</strong> {doc.referenceNo || "—"}</div>
           <div><strong>Date:</strong> {formatOfficialDate(doc.date)}</div>
         </div>
         <div className="text-center py-2 border-b border-black">
           <p className="text-lg font-bold uppercase tracking-wide text-[#065F46]">Volunteer Certificate</p>
-          <p className="text-xs text-gray-700 mt-0.5">Dast-e-Umeed Welfare</p>
         </div>
         <div className="rich-doc-content text-[11pt] leading-[1.3] text-center" dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }} />
         <div className="grid grid-cols-2 gap-3 text-xs border-y border-gray-300 py-2">
@@ -1107,20 +1107,40 @@ export const DocumentBodyView: React.FC<{
         </div>
         {doc.contributionSummary && <p className="text-xs text-justify" dir="auto"><strong>Contribution:</strong> {doc.contributionSummary}</p>}
         {doc.additionalRemarks && <p className="text-xs" dir="auto"><strong>Remarks:</strong> {doc.additionalRemarks}</p>}
-        <div className={`signature-block grid ${secondaryProfile && doc.includeSecondarySignature ? "grid-cols-2 gap-12" : "grid-cols-1 max-w-xs mx-auto"} pt-6 text-[11pt]`}>
+        <div className={`signature-block grid ${secondaryProfile && doc.includeSecondarySignature ? "grid-cols-2 gap-x-12 gap-y-6" : "grid-cols-1 max-w-xs"} pt-12 text-[11pt] text-black items-start`}>
           <div className="space-y-1">
-            <p className="font-bold uppercase text-[10pt] border-b border-black pb-1">President</p>
-            <p className="pt-1">{presidentName}</p>
-            <div className="w-60 border-b border-black pb-1 min-h-[84px] flex items-end justify-center">
-              {presidentSig && <SignatureImage src={presidentSig} alt={presidentName} maxHeightPx={64} maxWidthPx={200} scale={presidentProfile?.scale} align="center" />}
+            <p className="font-bold uppercase tracking-wider text-[10pt] text-black border-b border-black pb-1">
+              {presidentDesig}
+            </p>
+            <p className="pt-1">
+              <span className="font-semibold">Name: </span>
+              <span>{presidentName}</span>
+            </p>
+            <div className="pt-2">
+              <div className="flex items-end gap-2">
+                <span className="font-semibold shrink-0 pb-0.5">Signature:</span>
+                <div className="w-60 border-b border-black pb-1 min-h-[84px] flex items-end justify-center">
+                  {presidentSig && <SignatureImage src={presidentSig} alt={presidentName} maxHeightPx={64} maxWidthPx={200} scale={presidentProfile?.scale} align="center" />}
+                </div>
+              </div>
             </div>
           </div>
           {secondaryProfile && doc.includeSecondarySignature && (
             <div className="space-y-1">
-              <p className="font-bold uppercase text-[10pt] border-b border-black pb-1">{secondaryProfile.designation || "Authorized Signatory"}</p>
-              <p className="pt-1">{secondaryProfile.fullName}</p>
-              <div className="w-60 border-b border-black pb-1 min-h-[84px] flex items-end justify-center">
-                {secondarySig && <SignatureImage src={secondarySig} alt={secondaryProfile.fullName} maxHeightPx={64} maxWidthPx={200} scale={secondaryProfile?.scale} align="center" />}
+              <p className="font-bold uppercase tracking-wider text-[10pt] text-black border-b border-black pb-1">
+                {secondaryProfile.designation || "Authorized Signatory"}
+              </p>
+              <p className="pt-1">
+                <span className="font-semibold">Name: </span>
+                <span>{secondaryProfile.fullName}</span>
+              </p>
+              <div className="pt-2">
+                <div className="flex items-end gap-2">
+                  <span className="font-semibold shrink-0 pb-0.5">Signature:</span>
+                  <div className="w-60 border-b border-black pb-1 min-h-[84px] flex items-end justify-center">
+                    {secondarySig && <SignatureImage src={secondarySig} alt={secondaryProfile.fullName} maxHeightPx={64} maxWidthPx={200} scale={secondaryProfile?.scale} align="center" />}
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -1305,6 +1325,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 
