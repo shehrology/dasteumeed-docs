@@ -2,100 +2,127 @@
 import type { DocumentInput, ParsedBlock } from "../../types/document";
 import { hasUrdu } from "../../utils/formatter";
 
-const BlockView: React.FC<{ block: ParsedBlock }> = ({ block }) => {
-  if (block.kind === "heading") {
-    return (
-      <h4 className={`font-bold text-[#065F46] mt-3 mb-1 ${block.isUrdu ? "urdu-text text-base" : "text-sm"}`}>
-        {block.text}
-      </h4>
-    );
-  }
-  if (block.kind === "bullet") {
-    return (
-      <li className={`mb-1 ${block.isUrdu ? "urdu-text text-sm mr-5 list-disc" : "text-xs ml-5 list-disc"}`}>
-        {block.text}
-      </li>
-    );
-  }
-  return (
-    <p className={`mb-1.5 ${block.isUrdu ? "urdu-text text-sm" : "text-xs leading-relaxed"}`}>
-      {block.text}
-    </p>
-  );
-};
-
 export const DocumentBodyView: React.FC<{
   doc: DocumentInput;
   blocks: ParsedBlock[];
   pageIndex: number;
   totalPages: number;
-}> = ({ doc, blocks, pageIndex, totalPages }) => {
+}> = ({ doc }) => {
+  // 1. RATION RECEIVING SLIP (Compact, Bilingual, Official Receipt)
   if (doc.templateId === "ration_slip") {
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-[#065F46]/30 pb-2">
-          <h2 className="text-base font-bold text-[#065F46]">Ration Receiving Slip</h2>
-          <h2 className="urdu-text text-xl font-bold text-[#065F46]">راشن وصولی پرچی</h2>
+        {/* Title & Top Meta Strip */}
+        <div className="border-b-2 border-[#065F46] pb-2 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-bold text-[#065F46] uppercase tracking-wide">
+              Ration Receiving Slip
+            </h2>
+            <p className="text-[11px] text-gray-500">Official Beneficiary Receipt</p>
+          </div>
+          <h2 className="urdu-text text-xl font-bold text-[#065F46]">
+            راشن وصولی پرچی
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 text-sm">
-          <div className="flex items-baseline justify-between gap-4 border-b border-dotted border-gray-400 pb-1.5">
-            <span className="text-xs text-gray-600 shrink-0">1. Beneficiary Name</span>
-            <span className="font-medium flex-1 text-center">{doc.recipientName || ""}</span>
-            <span className="urdu-text font-semibold shrink-0">1. راشن وصول کرنے والے کا نام</span>
-          </div>
-          <div className="flex items-baseline justify-between gap-4 border-b border-dotted border-gray-400 pb-1.5">
-            <span className="text-xs text-gray-600 shrink-0">2. Mobile Number</span>
-            <span className="font-medium flex-1 text-center" dir="ltr">{doc.recipientPhone || ""}</span>
-            <span className="urdu-text font-semibold shrink-0">2. موبائل نمبر</span>
-          </div>
-          <div className="flex items-baseline justify-between gap-4 border-b border-dotted border-gray-400 pb-1.5">
-            <span className="text-xs text-gray-600 shrink-0">3. Complete Address</span>
-            <span className="font-medium flex-1 text-center">{doc.recipientAddress || ""}</span>
-            <span className="urdu-text font-semibold shrink-0">3. مکمل پتہ</span>
-          </div>
-          <div className="border border-gray-300 rounded p-3">
-            <div className="flex justify-between text-xs text-gray-600 mb-1">
-              <span>4. Ration Details</span>
-              <span className="urdu-text text-sm font-semibold text-gray-800">4. راشن کی تفصیلات</span>
+        {/* Top Receiving Date & Reference Box */}
+        <div className="grid grid-cols-2 gap-3 border border-gray-300 rounded p-2.5 bg-gray-50/60 text-xs">
+          <div className="flex items-center justify-between border-r border-gray-300 pr-3">
+            <div>
+              <span className="text-[11px] text-gray-500 block">Receiving Date</span>
+              <span className="font-semibold text-gray-900">{doc.date || "____ / ____ / 2027"}</span>
             </div>
-            <p className={`min-h-[64px] whitespace-pre-wrap ${hasUrdu(doc.rationDetails || doc.rawText || "") ? "urdu-text text-sm" : "text-xs"}`}>
-              {doc.rationDetails || doc.rawText || ""}
-            </p>
+            <span className="urdu-text text-sm font-bold text-[#065F46]">تاریخ وصولی</span>
           </div>
-          <div className="flex items-baseline justify-between gap-4 border-b border-dotted border-gray-400 pb-1.5">
-            <span className="text-xs text-gray-600 shrink-0">5. Receiving Date</span>
-            <span className="font-medium flex-1 text-center">{doc.date || ""}</span>
-            <span className="urdu-text font-semibold shrink-0">5. راشن وصول کرنے کی تاریخ</span>
+          <div className="flex items-center justify-between pl-1">
+            <div>
+              <span className="text-[11px] text-gray-500 block">Slip Reference No.</span>
+              <span className="font-semibold text-gray-900">{doc.referenceNo || "___________"}</span>
+            </div>
+            <span className="urdu-text text-sm font-bold text-[#065F46]">رسید نمبر</span>
           </div>
         </div>
 
-        <div className="bg-[#ECFDF5] border border-[#065F46]/30 rounded p-3 mt-2">
-          <p className="urdu-text text-base font-bold text-[#064E3B] text-center">
-            &ldquo;میں تصدیق کرتا/کرتی ہوں کہ مجھے دستِ امید ویلفیئر کی جانب سے راشن موصول ہو گیا ہے۔&rdquo;
+        {/* Beneficiary Information Table */}
+        <div className="border border-gray-400 rounded overflow-hidden text-xs">
+          <div className="grid grid-cols-12 border-b border-gray-300 min-h-[38px] items-center px-3 py-1.5">
+            <span className="col-span-3 text-gray-600 font-medium">1. Beneficiary Name</span>
+            <span className="col-span-5 text-center font-semibold text-gray-900" dir="auto">
+              {doc.recipientName || ""}
+            </span>
+            <span className="col-span-4 urdu-text text-sm font-bold text-gray-900">
+              1. راشن وصول کرنے والے کا نام
+            </span>
+          </div>
+
+          <div className="grid grid-cols-12 border-b border-gray-300 min-h-[38px] items-center px-3 py-1.5">
+            <span className="col-span-3 text-gray-600 font-medium">2. Mobile Number</span>
+            <span className="col-span-5 text-center font-semibold text-gray-900" dir="ltr">
+              {doc.recipientPhone || ""}
+            </span>
+            <span className="col-span-4 urdu-text text-sm font-bold text-gray-900">
+              2. موبائل نمبر
+            </span>
+          </div>
+
+          <div className="grid grid-cols-12 border-b border-gray-300 min-h-[42px] items-center px-3 py-1.5">
+            <span className="col-span-3 text-gray-600 font-medium">3. Complete Address</span>
+            <span className="col-span-5 text-center font-medium text-gray-900" dir="auto">
+              {doc.recipientAddress || ""}
+            </span>
+            <span className="col-span-4 urdu-text text-sm font-bold text-gray-900">
+              3. مکمل پتہ
+            </span>
+          </div>
+
+          <div className="p-3">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-gray-600 font-medium">4. Ration Details (Items &amp; Quantities)</span>
+              <span className="urdu-text text-sm font-bold text-gray-900">4. راشن کی تفصیلات</span>
+            </div>
+            <div
+              className="rich-doc-content min-h-[76px] border border-dashed border-gray-300 rounded p-2 text-xs text-gray-900"
+              dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
+            />
+          </div>
+        </div>
+
+        {/* Confirmation Statement */}
+        <div className="border border-[#065F46]/40 rounded px-3 py-2 text-center">
+          <p className="urdu-text text-sm font-bold text-[#065F46] text-center" style={{ textAlign: "center" }}>
+            &ldquo;میں تصدیق کرتا/کرتی ہوں کہ مجھے دستِ امید ویلفیئر کی جانب سے راشن مکمل اور باعزت طریقے سے موصول ہو گیا ہے۔&rdquo;
           </p>
         </div>
 
-        <div className="signature-block pt-4 space-y-5">
+        {/* Signatures Section */}
+        <div className="signature-block grid grid-cols-2 gap-6 pt-2">
           <div className="border border-gray-400 rounded p-3 h-28 flex flex-col justify-between">
-            <div className="flex justify-between text-xs font-semibold text-gray-700">
-              <span>6. Recipient Signature / Thumb Impression</span>
-              <span className="urdu-text text-sm">6. دستخط / انگوٹھے کے لیے واضح جگہ</span>
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-[11px] font-semibold text-gray-700 leading-tight">
+                Recipient Signature /<br />Thumb Impression
+              </span>
+              <span className="urdu-text text-xs font-bold text-gray-900 leading-snug">
+                وصول کنندہ کے دستخط / انگوٹھے کا نشان
+              </span>
             </div>
-            <div className="flex justify-between text-[11px] text-gray-500">
-              <span>Thumb Impression Box</span>
-              <span>Date: {doc.date || "____/____/2026"}</span>
+            <div className="border-t border-dotted border-gray-400 pt-1 text-[10px] text-gray-500 flex justify-between">
+              <span>Signature / Thumb</span>
+              <span>Date: {doc.date || "____/____/2027"}</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-6 pt-4">
-            <div className="border-t border-gray-700 pt-2 text-center text-xs">
-              <p className="font-semibold">Recipient Signature / Thumb</p>
-              <p className="urdu-text text-xs text-gray-600">وصول کنندہ کے دستخط / انگوٹھا</p>
+          <div className="border border-gray-400 rounded p-3 h-28 flex flex-col justify-between">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-[11px] font-semibold text-gray-700 leading-tight">
+                Authorized Representative /<br />Delivery Person Signature
+              </span>
+              <span className="urdu-text text-xs font-bold text-gray-900 leading-snug">
+                نمائندہ / راشن پہنچانے والے کے دستخط
+              </span>
             </div>
-            <div className="border-t border-gray-700 pt-2 text-center text-xs">
-              <p className="font-semibold">{doc.representativeName || "Authorized Representative"}</p>
-              <p className="urdu-text text-xs text-gray-600">مجاز نمائندہ کے دستخط</p>
+            <div className="border-t border-dotted border-gray-400 pt-1 text-[10px] text-gray-600 flex justify-between">
+              <span className="font-semibold">{doc.representativeName || "Authorized Representative"}</span>
+              <span>Signature</span>
             </div>
           </div>
         </div>
@@ -103,69 +130,173 @@ export const DocumentBodyView: React.FC<{
     );
   }
 
-  return (
-    <div className="space-y-3">
-      {pageIndex === 0 && (
-        <div className="border-b border-gray-200 pb-2.5 mb-3">
-          <h2 className={`text-lg font-bold text-[#065F46] ${hasUrdu(doc.title) ? "urdu-text text-xl" : ""}`}>
-            {doc.title || (doc.templateId === "meeting_minutes" ? "Minutes of Meeting" : "Official Note")}
-          </h2>
-          {doc.templateId === "meeting_minutes" && (
-            <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs text-gray-700 mt-2">
-              <div><strong>Date / Time:</strong> {doc.date} {doc.meetingTime ? `| ${doc.meetingTime}` : ""}</div>
-              <div><strong>Venue / Platform:</strong> {doc.meetingLocation || "—"}</div>
-              <div className="col-span-2"><strong>Participants:</strong> {doc.participants || "—"}</div>
-              {doc.agenda && <div className="col-span-2"><strong>Agenda:</strong> {doc.agenda}</div>}
-            </div>
-          )}
-          {doc.templateId === "official_notes" && (
-            <div className="text-xs text-gray-700 mt-2 space-y-1">
-              <div><strong>Subject:</strong> {doc.subject || "—"}</div>
-              {doc.instructions && <div><strong>Additional Instructions:</strong> {doc.instructions}</div>}
-            </div>
-          )}
-        </div>
-      )}
+  // 2. MINUTES OF MEETING
+  if (doc.templateId === "meeting_minutes") {
+    const participantsList = [
+      ...(doc.selectedParticipants || []),
+      ...(doc.customParticipants
+        ? doc.customParticipants.split(",").map((s) => s.trim()).filter(Boolean)
+        : []),
+    ];
+    const cleanAgenda = (doc.agendaItems || []).map((a) => a.trim()).filter(Boolean);
 
-      <div>
-        {blocks.map((b, i) => (
-          <BlockView key={i} block={b} />
-        ))}
+    return (
+      <div className="space-y-4">
+        <div className="border-b border-gray-300 pb-2">
+          <h2
+            className={`text-lg font-bold text-[#065F46] ${hasUrdu(doc.title) ? "urdu-text text-xl" : ""}`}
+            dir="auto"
+          >
+            {doc.title || "Minutes of Meeting"}
+          </h2>
+        </div>
+
+        {/* Meeting Information Table */}
+        <div className="border border-gray-300 rounded overflow-hidden text-xs">
+          <div className="bg-gray-100 px-3 py-1.5 font-bold text-[#065F46] uppercase tracking-wider text-[11px] border-b border-gray-300">
+            Meeting Information
+          </div>
+          <div className="grid grid-cols-2 divide-x divide-gray-200 border-b border-gray-200">
+            <div className="px-3 py-1.5">
+              <span className="text-gray-500">Meeting Date: </span>
+              <span className="font-semibold text-gray-900">{doc.date || "—"}</span>
+            </div>
+            <div className="px-3 py-1.5">
+              <span className="text-gray-500">Meeting Time: </span>
+              <span className="font-semibold text-gray-900">{doc.meetingTime || "—"}</span>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 divide-x divide-gray-200 border-b border-gray-200">
+            <div className="px-3 py-1.5">
+              <span className="text-gray-500">Reference No.: </span>
+              <span className="font-semibold text-gray-900">{doc.referenceNo || "—"}</span>
+            </div>
+            <div className="px-3 py-1.5">
+              <span className="text-gray-500">Venue / Platform: </span>
+              <span className="font-semibold text-gray-900" dir="auto">{doc.meetingLocation || "—"}</span>
+            </div>
+          </div>
+          <div className="px-3 py-1.5">
+            <span className="text-gray-500">Participants: </span>
+            <span className="font-semibold text-gray-900" dir="auto">
+              {participantsList.length > 0 ? participantsList.join(", ") : "—"}
+            </span>
+          </div>
+        </div>
+
+        {/* Meeting Agenda */}
+        {cleanAgenda.length > 0 && (
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#065F46] border-b border-gray-200 pb-1 mb-2">
+              Meeting Agenda
+            </h3>
+            <ol className="list-decimal pl-5 space-y-1 text-xs text-gray-800">
+              {cleanAgenda.map((item, idx) => (
+                <li key={idx} dir="auto" className={hasUrdu(item) ? "urdu-text text-sm" : ""}>
+                  {item}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        {/* Discussion & Decisions (Rich Text) */}
+        <div>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#065F46] border-b border-gray-200 pb-1 mb-2">
+            Discussion &amp; Decisions
+          </h3>
+          <div
+            className="rich-doc-content text-xs text-gray-900"
+            dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
+          />
+        </div>
+
+        {/* Structured Decisions / Action Items */}
+        {(doc.decisions || doc.actionItems || doc.nextMeeting) && (
+          <div className="border border-gray-300 rounded p-3 space-y-1.5 text-xs bg-gray-50/50">
+            {doc.decisions && (
+              <p dir="auto">
+                <strong className="text-[#065F46]">Key Decisions:</strong> {doc.decisions}
+              </p>
+            )}
+            {doc.actionItems && (
+              <p dir="auto">
+                <strong className="text-[#065F46]">Action Items &amp; Responsibilities:</strong> {doc.actionItems}
+              </p>
+            )}
+            {doc.nextMeeting && (
+              <p dir="auto">
+                <strong className="text-[#065F46]">Next Meeting:</strong> {doc.nextMeeting}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Approval / Signatures */}
+        <div className="signature-block grid grid-cols-2 gap-12 pt-10">
+          <div className="border-t border-gray-700 pt-2 text-center text-xs">
+            <p className="font-bold text-gray-900">{doc.presidentName || "President"}</p>
+            <p className="text-[11px] text-gray-500">President&apos;s Signature</p>
+          </div>
+          <div className="border-t border-gray-700 pt-2 text-center text-xs">
+            <p className="font-bold text-gray-900">{doc.secretaryName || "Secretary / Authorized Person"}</p>
+            <p className="text-[11px] text-gray-500">Secretary / Authorized Signature</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 3. OFFICIAL NOTES
+  return (
+    <div className="space-y-4">
+      {/* Document Information */}
+      <div className="border border-gray-300 rounded overflow-hidden text-xs">
+        <div className="grid grid-cols-2 divide-x divide-gray-200 border-b border-gray-200 bg-gray-50/60">
+          <div className="px-3 py-1.5">
+            <span className="text-gray-500">Date: </span>
+            <span className="font-semibold text-gray-900">{doc.date || "—"}</span>
+          </div>
+          <div className="px-3 py-1.5">
+            <span className="text-gray-500">Reference No.: </span>
+            <span className="font-semibold text-gray-900">{doc.referenceNo || "—"}</span>
+          </div>
+        </div>
+        <div className="px-3 py-2 flex items-baseline justify-between gap-3">
+          <div className="flex-1" dir="auto">
+            <span className="text-gray-500 font-medium">Subject: </span>
+            <span className={`font-bold text-[#065F46] ${hasUrdu(doc.subject || "") ? "urdu-text text-base" : "text-sm"}`}>
+              {doc.subject || doc.title || "—"}
+            </span>
+          </div>
+          <span className="urdu-text text-sm font-bold text-gray-600 shrink-0">موضوع</span>
+        </div>
       </div>
 
-      {pageIndex === totalPages - 1 && (
-        <div className="signature-block pt-6 mt-6">
-          {doc.templateId === "meeting_minutes" ? (
-            <>
-              {(doc.decisions || doc.actionItems || doc.nextMeeting) && (
-                <div className="text-xs bg-gray-50 border border-gray-200 rounded p-3 mb-6 space-y-1">
-                  {doc.decisions && <p><strong>Decisions &amp; Resolutions:</strong> {doc.decisions}</p>}
-                  {doc.actionItems && <p><strong>Action Items:</strong> {doc.actionItems}</p>}
-                  {doc.nextMeeting && <p><strong>Next Meeting:</strong> {doc.nextMeeting}</p>}
-                </div>
-              )}
-              <div className="grid grid-cols-2 gap-10 pt-8">
-                <div className="border-t border-gray-700 pt-2 text-center text-xs">
-                  <p className="font-semibold">{doc.presidentName || "President"}</p>
-                  <p className="text-gray-500">President Signature</p>
-                </div>
-                <div className="border-t border-gray-700 pt-2 text-center text-xs">
-                  <p className="font-semibold">{doc.secretaryName || "Secretary"}</p>
-                  <p className="text-gray-500">Secretary Signature</p>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="flex justify-end pt-8">
-              <div className="w-64 border-t border-gray-700 pt-2 text-center text-xs">
-                <p className="font-semibold">{doc.authorizedName || "Authorized Signatory"}</p>
-                <p className="text-gray-500">{doc.designation || "Designation"}</p>
-              </div>
-            </div>
-          )}
+      {/* Main Content (Rich Text) */}
+      <div
+        className="rich-doc-content text-xs text-gray-900 min-h-[260px]"
+        dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
+      />
+
+      {/* Prepared By / Approved By */}
+      <div className="signature-block pt-10 grid grid-cols-2 gap-12">
+        <div className="border-t border-gray-700 pt-2 text-xs">
+          <p className="text-[11px] text-gray-500 uppercase tracking-wider">Prepared By</p>
+          <p className="font-bold text-gray-900 mt-0.5">{doc.preparedBy || "Authorized Officer"}</p>
+          <p className="text-[11px] text-gray-600">{doc.designation || "Designation"}</p>
         </div>
-      )}
+
+        {doc.approvedBy ? (
+          <div className="border-t border-gray-700 pt-2 text-xs">
+            <p className="text-[11px] text-gray-500 uppercase tracking-wider">Approved By</p>
+            <p className="font-bold text-gray-900 mt-0.5">{doc.approvedBy}</p>
+            <p className="text-[11px] text-gray-600">Signature &amp; Date</p>
+          </div>
+        ) : (
+          <div />
+        )}
+      </div>
     </div>
   );
 };
-

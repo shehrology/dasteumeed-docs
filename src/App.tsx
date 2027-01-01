@@ -1,40 +1,57 @@
 ﻿import { useState, useMemo, useEffect, useRef } from "react";
-import { Printer, ChevronLeft, ChevronRight, Sparkles, Download, ChevronDown, FileText } from "lucide-react";
+import { Printer, Sparkles, Download, ChevronDown, FileText, Plus, Trash2 } from "lucide-react";
 import "./styles/tokens.css";
 import "./styles/print-a4.css";
 import { LetterheadFrame } from "./components/letterhead/LetterheadFrame";
 import type { DocumentInput, TemplateId } from "./types/document";
 import { renderTemplatePages } from "./components/templates/registry";
 import { DocumentBodyView } from "./components/templates/DocumentBodyView";
+import { RichTextEditor } from "./components/editor/RichTextEditor";
 import { downloadBlankLetterheadDocx, type PaperSize } from "./utils/letterheadDocx";
 import { downloadBlankLetterheadPdf } from "./utils/letterheadPdf";
+import { downloadDocumentDocx } from "./utils/documentDocx";
+
+const PARTICIPANT_OPTIONS = [
+  "President",
+  "Finance Officer",
+  "Information Secretary",
+  "All Members",
+];
 
 const INITIAL_DOC: DocumentInput = {
   templateId: "meeting_minutes",
-  title: "Executive Committee Meeting — December 2026",
-  date: "2026-12-31",
-  referenceNo: "DEU-MOM-2026-01",
+  title: "Executive Committee Meeting — January 2027",
+  date: "2027-01-01",
+  referenceNo: "DEU-MOM-2027-01",
   meetingTime: "04:00 PM PKT",
-  meetingLocation: "Village Hund, Swabi / WhatsApp Audio",
-  participants: "President, Finance Officer, Information Secretary",
-  agenda: "Monthly ration distribution review and documentation standards",
-  rawText:
-    "- Reviewed November ration distribution across Hund village.\n- Approved standardized multi-page PDF letterhead.\n- Confirmed cashless digital record verification.",
-  decisions: "Adopt official letterhead for all minutes and official notes.",
-  actionItems: "Secretary to archive signed minutes; Finance to reconcile ledger.",
+  meetingLocation: "WhatsApp Call",
+  selectedParticipants: ["President", "Finance Officer", "Information Secretary"],
+  customParticipants: "",
+  agendaItems: [
+    "Review of monthly ration distribution in Village Hund",
+    "Verification of digital donation records and reference numbers",
+  ],
+  rawText: "",
+  contentHtml:
+    "<ul><li>Reviewed ration distribution records across Village Hund.</li><li>Confirmed 100% cashless digital donation verification.</li></ul>",
+  decisions: "Standardized templates adopted for all official records.",
+  actionItems: "Information Secretary to archive signed minutes.",
   nextMeeting: "January 15, 2027",
+  presidentName: "",
+  secretaryName: "",
+  subject: "Official Administrative Circular",
+  preparedBy: "",
+  designation: "",
+  approvedBy: "",
 };
 
 export default function App() {
   const [doc, setDoc] = useState<DocumentInput>(INITIAL_DOC);
-  const [pageIdx, setPageIdx] = useState(0);
   const [lhMenuOpen, setLhMenuOpen] = useState(false);
   const [downloadingType, setDownloadingType] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const rendered = useMemo(() => renderTemplatePages(doc), [doc]);
-  const totalPages = rendered.blocksList.length;
-  const safePageIdx = Math.min(pageIdx, Math.max(0, totalPages - 1));
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -47,8 +64,36 @@ export default function App() {
   }, []);
 
   const setTemplate = (templateId: TemplateId) => {
-    setPageIdx(0);
     setDoc((prev) => ({ ...prev, templateId }));
+  };
+
+  const toggleParticipant = (role: string) => {
+    setDoc((prev) => {
+      const current = prev.selectedParticipants || [];
+      const next = current.includes(role)
+        ? current.filter((r) => r !== role)
+        : [...current, role];
+      return { ...prev, selectedParticipants: next };
+    });
+  };
+
+  const updateAgendaItem = (idx: number, val: string) => {
+    setDoc((prev) => {
+      const items = [...(prev.agendaItems || [])];
+      items[idx] = val;
+      return { ...prev, agendaItems: items };
+    });
+  };
+
+  const addAgendaItem = () => {
+    setDoc((prev) => ({ ...prev, agendaItems: [...(prev.agendaItems || []), ""] }));
+  };
+
+  const removeAgendaItem = (idx: number) => {
+    setDoc((prev) => ({
+      ...prev,
+      agendaItems: (prev.agendaItems || []).filter((_, i) => i !== idx),
+    }));
   };
 
   const handleBlankPdf = async (size: PaperSize) => {
@@ -58,7 +103,7 @@ export default function App() {
       await downloadBlankLetterheadPdf(size);
     } catch (err) {
       console.error(err);
-      alert("PDF download mein masla aaya. Dobara koshish karein.");
+      alert("PDF download mein masla aaya.");
     } finally {
       setDownloadingType(null);
     }
@@ -71,7 +116,19 @@ export default function App() {
       await downloadBlankLetterheadDocx(size);
     } catch (err) {
       console.error(err);
-      alert("DOCX download mein masla aaya. Dobara koshish karein.");
+      alert("DOCX download mein masla aaya.");
+    } finally {
+      setDownloadingType(null);
+    }
+  };
+
+  const handleExportDocumentDocx = async () => {
+    try {
+      setDownloadingType("Document DOCX");
+      await downloadDocumentDocx(doc);
+    } catch (err) {
+      console.error(err);
+      alert("Document DOCX export mein masla aaya.");
     } finally {
       setDownloadingType(null);
     }
@@ -89,12 +146,12 @@ export default function App() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap">
           <select
             value={doc.templateId}
             onChange={(e) => setTemplate(e.target.value as TemplateId)}
             aria-label="Select Template"
-            className="bg-white text-[#065F46] px-3 py-1.5 rounded text-xs font-semibold border border-emerald-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-300"
+            className="bg-white text-[#065F46] px-3 py-1.5 rounded text-xs font-semibold border border-emerald-200 cursor-pointer"
           >
             <option value="meeting_minutes">Minutes of Meeting</option>
             <option value="official_notes">Official Notes</option>
@@ -110,7 +167,7 @@ export default function App() {
               className="flex items-center gap-1.5 bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-1.5 rounded text-xs font-semibold border border-emerald-500/40 cursor-pointer disabled:opacity-60"
             >
               <Download className="w-3.5 h-3.5" />
-              {downloadingType ? `Downloading ${downloadingType}...` : "Download Letterhead"}
+              {downloadingType ? `Exporting...` : "Download Letterhead"}
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
 
@@ -119,38 +176,20 @@ export default function App() {
                 <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
                   Simple Letterhead (PDF)
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleBlankPdf("A4")}
-                  className="w-full text-left px-3 py-2 hover:bg-[#ECFDF5] hover:text-[#065F46] flex items-center gap-2 cursor-pointer"
-                >
+                <button type="button" onClick={() => handleBlankPdf("A4")} className="w-full text-left px-3 py-2 hover:bg-[#ECFDF5] hover:text-[#065F46] flex items-center gap-2 cursor-pointer">
                   <Download className="w-3.5 h-3.5" /> PDF — A4 Size
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleBlankPdf("Legal")}
-                  className="w-full text-left px-3 py-2 hover:bg-[#ECFDF5] hover:text-[#065F46] flex items-center gap-2 cursor-pointer"
-                >
+                <button type="button" onClick={() => handleBlankPdf("Legal")} className="w-full text-left px-3 py-2 hover:bg-[#ECFDF5] hover:text-[#065F46] flex items-center gap-2 cursor-pointer">
                   <Download className="w-3.5 h-3.5" /> PDF — Legal Size
                 </button>
-
                 <div className="my-1 border-t border-gray-100" />
-
                 <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
                   MS Word (.docx)
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleBlankDocx("A4")}
-                  className="w-full text-left px-3 py-2 hover:bg-[#ECFDF5] hover:text-[#065F46] flex items-center gap-2 cursor-pointer"
-                >
+                <button type="button" onClick={() => handleBlankDocx("A4")} className="w-full text-left px-3 py-2 hover:bg-[#ECFDF5] hover:text-[#065F46] flex items-center gap-2 cursor-pointer">
                   <FileText className="w-3.5 h-3.5" /> Word (.docx) — A4 Size
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleBlankDocx("Legal")}
-                  className="w-full text-left px-3 py-2 hover:bg-[#ECFDF5] hover:text-[#065F46] flex items-center gap-2 cursor-pointer"
-                >
+                <button type="button" onClick={() => handleBlankDocx("Legal")} className="w-full text-left px-3 py-2 hover:bg-[#ECFDF5] hover:text-[#065F46] flex items-center gap-2 cursor-pointer">
                   <FileText className="w-3.5 h-3.5" /> Word (.docx) — Legal Size
                 </button>
               </div>
@@ -158,8 +197,19 @@ export default function App() {
           </div>
 
           <button
+            type="button"
+            onClick={handleExportDocumentDocx}
+            disabled={Boolean(downloadingType)}
+            className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer disabled:opacity-60"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            Export DOCX
+          </button>
+
+          <button
+            type="button"
             onClick={() => window.print()}
-            className="flex items-center gap-2 bg-white text-[#065F46] px-4 py-1.5 rounded text-xs font-bold hover:bg-emerald-50 cursor-pointer"
+            className="flex items-center gap-1.5 bg-white text-[#065F46] px-3.5 py-1.5 rounded text-xs font-bold hover:bg-emerald-50 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             Generate / Download PDF
@@ -171,70 +221,135 @@ export default function App() {
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4">
         {/* Left Editor */}
         <section className="no-print lg:col-span-5 bg-white rounded-lg border p-4 space-y-3 overflow-y-auto max-h-[calc(100vh-96px)]">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between border-b pb-2">
             <h2 className="text-sm font-bold text-[#065F46] flex items-center gap-1.5">
               <Sparkles className="w-4 h-4" /> {rendered.label}
             </h2>
           </div>
 
+          {/* Date & Reference No */}
           <div className="grid grid-cols-2 gap-2">
-            <input
-              type="date"
-              value={doc.date}
-              onChange={(e) => setDoc({ ...doc, date: e.target.value })}
-              className="border rounded px-2.5 py-1.5 text-xs"
-            />
-            <input
-              type="text"
-              placeholder="Reference No. (Optional)"
-              value={doc.referenceNo || ""}
-              onChange={(e) => setDoc({ ...doc, referenceNo: e.target.value })}
-              className="border rounded px-2.5 py-1.5 text-xs"
-            />
+            <div>
+              <label className="block text-[11px] font-medium text-gray-500 mb-0.5">
+                {doc.templateId === "ration_slip" ? "Receiving Date / تاریخ وصولی" : "Date"}
+              </label>
+              <input
+                type="date"
+                value={doc.date}
+                onChange={(e) => setDoc({ ...doc, date: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-medium text-gray-500 mb-0.5">
+                {doc.templateId === "ration_slip" ? "Slip Reference No. / رسید نمبر" : "Reference No."}
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. DEU-2027-01"
+                value={doc.referenceNo || ""}
+                onChange={(e) => setDoc({ ...doc, referenceNo: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
+            </div>
           </div>
 
-          {doc.templateId !== "ration_slip" && (
-            <input
-              type="text"
-              placeholder="Document Title"
-              value={doc.title}
-              onChange={(e) => setDoc({ ...doc, title: e.target.value })}
-              className="w-full border rounded px-2.5 py-1.5 text-xs"
-            />
-          )}
-
+          {/* MINUTES OF MEETING FIELDS */}
           {doc.templateId === "meeting_minutes" && (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
+              <input
+                type="text"
+                placeholder="Meeting Title"
+                value={doc.title}
+                onChange={(e) => setDoc({ ...doc, title: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
+
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
-                  placeholder="Meeting Time"
+                  placeholder="Meeting Time (e.g. 04:00 PM PKT)"
                   value={doc.meetingTime || ""}
                   onChange={(e) => setDoc({ ...doc, meetingTime: e.target.value })}
                   className="border rounded px-2.5 py-1.5 text-xs"
                 />
                 <input
                   type="text"
-                  placeholder="Location / Platform"
+                  list="venue-presets"
+                  placeholder="Venue / Platform (Physical, WhatsApp, Zoom...)"
                   value={doc.meetingLocation || ""}
                   onChange={(e) => setDoc({ ...doc, meetingLocation: e.target.value })}
                   className="border rounded px-2.5 py-1.5 text-xs"
                 />
+                <datalist id="venue-presets">
+                  <option value="WhatsApp Call" />
+                  <option value="Village Hund, Swabi" />
+                  <option value="Google Meet" />
+                  <option value="Zoom Meeting" />
+                </datalist>
               </div>
-              <input
-                type="text"
-                placeholder="Participants"
-                value={doc.participants || ""}
-                onChange={(e) => setDoc({ ...doc, participants: e.target.value })}
-                className="w-full border rounded px-2.5 py-1.5 text-xs"
-              />
-              <input
-                type="text"
-                placeholder="Agenda"
-                value={doc.agenda || ""}
-                onChange={(e) => setDoc({ ...doc, agenda: e.target.value })}
-                className="w-full border rounded px-2.5 py-1.5 text-xs"
-              />
+
+              {/* Flexible Participants */}
+              <div className="border rounded p-2.5 bg-gray-50/70 space-y-2">
+                <p className="text-[11px] font-semibold text-gray-700">Participants (Select one or more)</p>
+                <div className="flex flex-wrap gap-2">
+                  {PARTICIPANT_OPTIONS.map((role) => {
+                    const checked = (doc.selectedParticipants || []).includes(role);
+                    return (
+                      <label key={role} className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2 py-1 rounded border">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleParticipant(role)}
+                          className="accent-[#065F46]"
+                        />
+                        {role}
+                      </label>
+                    );
+                  })}
+                </div>
+                <input
+                  type="text"
+                  placeholder="Other / Custom Participants (comma separated)"
+                  value={doc.customParticipants || ""}
+                  onChange={(e) => setDoc({ ...doc, customParticipants: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs bg-white"
+                />
+              </div>
+
+              {/* Numbered Agenda Items */}
+              <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-semibold text-gray-700">Meeting Agenda Points</p>
+                  <button
+                    type="button"
+                    onClick={addAgendaItem}
+                    className="flex items-center gap-1 text-[11px] font-semibold text-[#065F46] hover:underline cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" /> Add Point
+                  </button>
+                </div>
+                {(doc.agendaItems || []).map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-gray-500 w-4">{idx + 1}.</span>
+                    <input
+                      type="text"
+                      value={item}
+                      onChange={(e) => updateAgendaItem(idx, e.target.value)}
+                      placeholder={`Agenda point ${idx + 1}`}
+                      className="flex-1 border rounded px-2 py-1 text-xs bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeAgendaItem(idx)}
+                      className="text-gray-400 hover:text-red-600 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
@@ -245,7 +360,7 @@ export default function App() {
                 />
                 <input
                   type="text"
-                  placeholder="Secretary Name"
+                  placeholder="Secretary / Authorized Person"
                   value={doc.secretaryName || ""}
                   onChange={(e) => setDoc({ ...doc, secretaryName: e.target.value })}
                   className="border rounded px-2.5 py-1.5 text-xs"
@@ -254,28 +369,22 @@ export default function App() {
             </div>
           )}
 
+          {/* OFFICIAL NOTES FIELDS */}
           {doc.templateId === "official_notes" && (
             <div className="space-y-2">
               <input
                 type="text"
-                placeholder="Subject"
+                placeholder="Subject / موضوع"
                 value={doc.subject || ""}
                 onChange={(e) => setDoc({ ...doc, subject: e.target.value })}
-                className="w-full border rounded px-2.5 py-1.5 text-xs"
-              />
-              <input
-                type="text"
-                placeholder="Additional Instructions"
-                value={doc.instructions || ""}
-                onChange={(e) => setDoc({ ...doc, instructions: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
-                  placeholder="Authorized Person Name"
-                  value={doc.authorizedName || ""}
-                  onChange={(e) => setDoc({ ...doc, authorizedName: e.target.value })}
+                  placeholder="Prepared By"
+                  value={doc.preparedBy || ""}
+                  onChange={(e) => setDoc({ ...doc, preparedBy: e.target.value })}
                   className="border rounded px-2.5 py-1.5 text-xs"
                 />
                 <input
@@ -286,35 +395,43 @@ export default function App() {
                   className="border rounded px-2.5 py-1.5 text-xs"
                 />
               </div>
+              <input
+                type="text"
+                placeholder="Approved By (Optional)"
+                value={doc.approvedBy || ""}
+                onChange={(e) => setDoc({ ...doc, approvedBy: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
             </div>
           )}
 
+          {/* RATION RECEIVING SLIP FIELDS */}
           {doc.templateId === "ration_slip" && (
             <div className="space-y-2">
               <input
                 type="text"
-                placeholder="راشن وصول کرنے والے کا نام / Beneficiary Name"
+                placeholder="Beneficiary Name / راشن وصول کرنے والے کا نام"
                 value={doc.recipientName || ""}
                 onChange={(e) => setDoc({ ...doc, recipientName: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
               <input
                 type="text"
-                placeholder="موبائل نمبر / Mobile Number"
+                placeholder="Mobile Number / موبائل نمبر"
                 value={doc.recipientPhone || ""}
                 onChange={(e) => setDoc({ ...doc, recipientPhone: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
               <input
                 type="text"
-                placeholder="مکمل پتہ / Complete Address"
+                placeholder="Complete Address / مکمل پتہ"
                 value={doc.recipientAddress || ""}
                 onChange={(e) => setDoc({ ...doc, recipientAddress: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
               <input
                 type="text"
-                placeholder="مجاز نمائندہ / Authorized Representative"
+                placeholder="Authorized Representative / Delivery Person"
                 value={doc.representativeName || ""}
                 onChange={(e) => setDoc({ ...doc, representativeName: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
@@ -322,63 +439,64 @@ export default function App() {
             </div>
           )}
 
+          {/* Rich Text Editor */}
           <div>
             <label className="block text-xs font-semibold text-gray-700 mb-1">
-              Paste / Type Content (Urdu &amp; English Auto-Formatted)
+              {doc.templateId === "ration_slip"
+                ? "Ration Details / راشن کی تفصیلات (Rich Text)"
+                : doc.templateId === "meeting_minutes"
+                ? "Discussion & Decisions (Rich Text — Urdu & English)"
+                : "Official Note Content (Rich Text — Urdu & English)"}
             </label>
-            <textarea
-              rows={10}
-              value={doc.rawText}
-              onChange={(e) => setDoc({ ...doc, rawText: e.target.value })}
-              placeholder="Write or paste Urdu / English text here..."
-              className="w-full border rounded p-2.5 text-xs leading-relaxed"
+            <RichTextEditor
+              value={doc.contentHtml}
+              onChange={(html) => setDoc((prev) => ({ ...prev, contentHtml: html }))}
             />
           </div>
 
-          <button
-            onClick={() => window.print()}
-            className="w-full py-2.5 rounded bg-[#065F46] text-white text-xs font-bold hover:bg-[#064E3B] cursor-pointer"
-          >
-            Generate PDF / Print Preview
-          </button>
+          {doc.templateId === "meeting_minutes" && (
+            <div className="space-y-2 pt-1">
+              <input
+                type="text"
+                placeholder="Key Decisions (Optional summary)"
+                value={doc.decisions || ""}
+                onChange={(e) => setDoc({ ...doc, decisions: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
+              <input
+                type="text"
+                placeholder="Action Items & Responsibilities (Optional)"
+                value={doc.actionItems || ""}
+                onChange={(e) => setDoc({ ...doc, actionItems: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
+              <input
+                type="text"
+                placeholder="Next Meeting Date / Note (Optional)"
+                value={doc.nextMeeting || ""}
+                onChange={(e) => setDoc({ ...doc, nextMeeting: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
+            </div>
+          )}
         </section>
 
         {/* Right Live Preview */}
         <section className="lg:col-span-7 flex flex-col items-center gap-3 overflow-auto max-h-[calc(100vh-96px)]">
-          {totalPages > 1 && (
-            <div className="no-print flex items-center gap-3 bg-white border rounded-full px-4 py-1.5 text-xs">
-              <button
-                disabled={safePageIdx === 0}
-                onClick={() => setPageIdx((p) => Math.max(0, p - 1))}
-                className="disabled:opacity-40 cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span>Page {safePageIdx + 1} of {totalPages}</span>
-              <button
-                disabled={safePageIdx >= totalPages - 1}
-                onClick={() => setPageIdx((p) => Math.min(totalPages - 1, p + 1))}
-                className="disabled:opacity-40 cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
           <div className="origin-top scale-[0.72] sm:scale-[0.82] print:scale-100">
             <LetterheadFrame
               documentLabel={rendered.label}
               referenceNo={doc.referenceNo}
               date={doc.date}
-              pageNumber={safePageIdx + 1}
-              totalPages={totalPages}
+              pageNumber={1}
+              totalPages={1}
               logoSrc="/assets/logo.png"
             >
               <DocumentBodyView
                 doc={doc}
-                blocks={rendered.blocksList[safePageIdx] || []}
-                pageIndex={safePageIdx}
-                totalPages={totalPages}
+                blocks={[]}
+                pageIndex={0}
+                totalPages={1}
               />
             </LetterheadFrame>
           </div>

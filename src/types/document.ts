@@ -6,11 +6,13 @@ export interface DocumentInput {
   date: string;
   referenceNo?: string;
   rawText: string;
-  // Meeting Minutes
+  contentHtml: string;
+  // Minutes of Meeting
   meetingTime?: string;
   meetingLocation?: string;
-  participants?: string;
-  agenda?: string;
+  selectedParticipants?: string[];
+  customParticipants?: string;
+  agendaItems?: string[];
   decisions?: string;
   actionItems?: string;
   nextMeeting?: string;
@@ -18,10 +20,10 @@ export interface DocumentInput {
   secretaryName?: string;
   // Official Notes
   subject?: string;
-  instructions?: string;
-  authorizedName?: string;
+  preparedBy?: string;
   designation?: string;
-  // Ration Receiving Slip (Urdu)
+  approvedBy?: string;
+  // Ration Receiving Slip
   recipientName?: string;
   recipientPhone?: string;
   recipientAddress?: string;
