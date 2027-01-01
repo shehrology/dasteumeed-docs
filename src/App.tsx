@@ -342,27 +342,27 @@ const NOTICE_TYPE_PRESETS: Record<
   { subject: string; contentHtml: string }
 > = {
   "General Notice": {
-    subject: "General Notice — Dast-e-Umeed Welfare",
+    subject: "General Notice",
     contentHtml:
       "<p>Respected Member,</p><p>This is a general notice from Dast-e-Umeed Welfare regarding organizational coordination and record accuracy. Please review the details noted above and share any relevant updates with the administration.</p><p>We appreciate your cooperation in upholding our shared welfare standards.</p>",
   },
   "Official Warning": {
-    subject: "Official Warning — Dast-e-Umeed Welfare",
+    subject: "Official Warning",
     contentHtml:
       "<p>Respected Member,</p><p>Please treat this letter as an official warning concerning the matter referenced above. Consistent adherence to Dast-e-Umeed Welfare guidelines, transparency rules, and assigned duties is essential for smooth operations.</p><p>No automatic penalty has been applied at this stage; please address the points noted below within the specified timeframe.</p>",
   },
   "Explanation Required": {
-    subject: "Explanation Required — Dast-e-Umeed Welfare",
+    subject: "Explanation Required",
     contentHtml:
       "<p>Respected Member,</p><p>Your written explanation is requested regarding the matter outlined above so that the committee can complete its review with full context.</p><p>Please submit your response along with any supporting details on or before the deadline mentioned above.</p>",
   },
   "Administrative Reminder": {
-    subject: "Administrative Reminder — Dast-e-Umeed Welfare",
+    subject: "Administrative Reminder",
     contentHtml:
       "<p>Respected Member,</p><p>This is a polite administrative reminder from Dast-e-Umeed Welfare to ensure timely completion of pending documentation, reporting, or handover items.</p><p>Thank you for your continued support and timely response.</p>",
   },
   "Final Warning": {
-    subject: "Final Warning — Dast-e-Umeed Welfare",
+    subject: "Final Warning",
     contentHtml:
       "<p>Respected Member,</p><p>This letter serves as a final warning regarding the unresolved matter referenced above. Please treat this communication with urgency and complete the required action before the stated deadline.</p><p>Any further review will follow formal organizational procedures and governance rules.</p>",
   },
@@ -1652,12 +1652,15 @@ export default function App() {
                   <option value="Administrative Reminder">Administrative Reminder</option>
                   <option value="Final Warning">Final Warning</option>
                 </select>
-                <input
-                  type="date"
-                  value={doc.responseDeadline || ""}
-                  onChange={(e) => updateCurrentDoc({ responseDeadline: e.target.value })}
-                  className="border rounded px-2.5 py-1.5 text-xs"
-                />
+                <div>
+                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Response Deadline</label>
+                  <input
+                    type="date"
+                    value={doc.responseDeadline || ""}
+                    onChange={(e) => updateCurrentDoc({ responseDeadline: e.target.value })}
+                    className="w-full border rounded px-2.5 py-1.5 text-xs"
+                  />
+                </div>
               </div>
               <input
                 type="text"
@@ -1997,6 +2000,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
