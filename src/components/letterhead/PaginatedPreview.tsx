@@ -104,11 +104,13 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
   const scaledW = Math.round(A4_WIDTH_PX * scale);
   const scaledH = Math.round(A4_HEIGHT_PX * scale);
 
-  const handleDownloadBlankRationPdf = async () => {
+    const handleDownloadBlankRationPdf = async () => {
     const sourceEl = exportSourceRef.current;
     if (!sourceEl || isDownloadingBlank) return;
 
     setIsDownloadingBlank(true);
+    const sheet = (sourceEl.querySelector(".a4-sheet") as HTMLElement | null) || sourceEl;
+
     const host = document.createElement("div");
     host.style.position = "fixed";
     host.style.left = "-99999px";
@@ -117,11 +119,13 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     host.style.background = "#ffffff";
     host.style.zIndex = "-1";
 
-    const clone = sourceEl.cloneNode(true) as HTMLElement;
+    const clone = sheet.cloneNode(true) as HTMLElement;
     clone.style.transform = "none";
     clone.style.width = `${A4_WIDTH_PX}px`;
+    clone.style.boxShadow = "none";
+    clone.style.border = "none";
+    clone.style.margin = "0";
 
-        // Clear Receiving Date, Slip Reference No., beneficiary/ration fields & any delivery signatures
     clone.querySelectorAll("div, span").forEach((el) => {
       const t = (el.textContent || "").trim();
       if (/^Receiving Date:/i.test(t)) {
@@ -143,7 +147,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
 
     try {
       const safeRef = (doc.referenceNo || "blank").replace(/[^a-zA-Z0-9-_]/g, "-");
-      await downloadDocumentPdf(host, `Dast-e-Umeed-ration_slip-blank-${safeRef}.pdf`, "ration_slip");
+      await downloadDocumentPdf(clone, `Dast-e-Umeed-ration_slip-blank-${safeRef}.pdf`, "ration_slip");
     } catch (err) {
       console.error("Blank Ration PDF download failed.", err);
       alert("Blank PDF download failed. Please try again. / خالی پی ڈی ایف ڈاؤن لوڈ میں مسئلہ آیا۔");
@@ -291,6 +295,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     </div>
   );
 };
+
 
 
 

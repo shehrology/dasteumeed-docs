@@ -8,20 +8,23 @@ const A4_WIDTH_MM = 210;
 const A4_HEIGHT_MM = 297;
 
 async function waitForAssets(root: HTMLElement): Promise<void> {
-  if (document.fonts && document.fonts.ready) {
-    await document.fonts.ready;
-  }
-  const images = Array.from(root.querySelectorAll("img"));
-  await Promise.all(
-    images.map((img) =>
-      img.complete
-        ? Promise.resolve()
-        : new Promise<void>((resolve) => {
-            img.onload = () => resolve();
-            img.onerror = () => resolve();
-          })
-    )
-  );
+  const work = (async () => {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+    const images = Array.from(root.querySelectorAll("img"));
+    await Promise.all(
+      images.map((img) =>
+        img.complete
+          ? Promise.resolve()
+          : new Promise<void>((resolve) => {
+              img.onload = () => resolve();
+              img.onerror = () => resolve();
+            })
+      )
+    );
+  })();
+  await Promise.race([work, new Promise<void>((resolve) => window.setTimeout(resolve, 3000))]);
 }
 
 function buildA4PageShell(
@@ -129,7 +132,7 @@ async function generateStrictSinglePageRationPdf(
     const dataUrl = await toPng(clone, {
       width: A4_WIDTH_PX,
       height: finalHeight,
-      pixelRatio: 2.5,
+      pixelRatio: 2,
       backgroundColor: "#ffffff",
       cacheBust: false,
     });
@@ -281,6 +284,7 @@ export async function downloadDocumentPdf(
     await generateMultiPageA4Pdf(sheet, fileName);
   }
 }
+
 
 
 
