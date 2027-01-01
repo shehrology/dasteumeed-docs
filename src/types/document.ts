@@ -3,7 +3,15 @@
   | "official_notes"
   | "ration_slip"
   | "resignation_letter"
-  | "welcome_letter";
+  | "welcome_letter"
+  | "membership_application"
+  | "appointment_letter"
+  | "membership_confirmation"
+  | "experience_certificate"
+  | "meeting_attendance"
+  | "warning_notice"
+  | "donation_receipt"
+  | "volunteer_certificate";
 
 export interface DeliveryPerson {
   id: string;
@@ -11,6 +19,27 @@ export interface DeliveryPerson {
   fatherName: string;
   mobile: string;
 }
+
+export type AttendanceStatus = "Present" | "Absent" | "Excused" | "Late";
+
+export interface AttendanceRow {
+  id: string;
+  name: string;
+  designation: string;
+  status: AttendanceStatus;
+  signatureNote?: string;
+}
+
+export type MembershipCategory = "General Member" | "Volunteer" | "Advisory Member" | "Other";
+export type ApplicationStatus = "Pending" | "Approved" | "Rejected";
+export type CertificateKind = "Experience Certificate" | "Appreciation Certificate";
+export type NoticeType =
+  | "General Notice"
+  | "Official Warning"
+  | "Explanation Required"
+  | "Administrative Reminder"
+  | "Final Warning";
+export type PaymentMethod = "JazzCash" | "Bank Transfer" | "Cash" | "Other";
 
 export interface DocumentInput {
   templateId: TemplateId;
@@ -57,7 +86,7 @@ export interface DocumentInput {
   rationDetails?: string;
   representativeName?: string;
   selectedDeliveryPersons?: DeliveryPerson[];
-  // Resignation Letter & Welcome Letter (shared member metadata fields)
+  // Resignation Letter & Welcome Letter
   memberName?: string;
   fatherName?: string;
   memberDesignation?: string;
@@ -73,6 +102,50 @@ export interface DocumentInput {
   includePresidentApprovalSignature?: boolean;
   useMemberDigitalSignature?: boolean;
   usePresidentApprovalDigitalSignature?: boolean;
+  // Membership Application Form
+  dateOfBirth?: string;
+  whatsappNumber?: string;
+  completeAddress?: string;
+  occupation?: string;
+  education?: string;
+  membershipCategory?: MembershipCategory;
+  joinReason?: string;
+  applicantDeclaration?: string;
+  applicationStatus?: ApplicationStatus;
+  // Appointment Letter
+  departmentCommittee?: string;
+  responsibilitiesText?: string;
+  additionalTerms?: string;
+  // Membership Confirmation Letter
+  approvalDate?: string;
+  // Experience / Appreciation Certificate
+  servicePeriod?: string;
+  certificateType?: CertificateKind;
+  serviceDescription?: string;
+  secondarySignatoryId?: string;
+  includeSecondarySignature?: boolean;
+  useSecondaryDigitalSignature?: boolean;
+  // Meeting Attendance Sheet
+  meetingTitle?: string;
+  meetingType?: string;
+  attendanceRows?: AttendanceRow[];
+  // Warning / Notice Letter
+  recipientDesignation?: string;
+  noticeType?: NoticeType;
+  noticeReason?: string;
+  requiredAction?: string;
+  responseDeadline?: string;
+  // Donation Acknowledgement Receipt
+  donorName?: string;
+  donationAmount?: string;
+  amountInWords?: string;
+  paymentMethod?: PaymentMethod;
+  transactionRef?: string;
+  donationPurpose?: string;
+  // Volunteer Certificate
+  volunteerRole?: string;
+  activityInitiative?: string;
+  contributionSummary?: string;
 }
 
 export interface ParsedBlock {
