@@ -377,11 +377,11 @@ export const DocumentBodyView: React.FC<{
       </div>
 
       {/* B. Subject */}
-      <div className="border-b border-gray-300 pb-2 text-[16pt] text-black" dir="auto">
-        <span className="font-bold uppercase tracking-wide text-[11pt] text-black mr-2">
+      <div className="border-b border-black pb-1.5 text-[12pt] text-black leading-snug" dir="auto">
+        <span className="font-bold uppercase tracking-wide text-black mr-1.5">
           Subject:
         </span>
-        <span className={`font-bold text-[#065F46] text-[16pt] ${hasUrdu(doc.subject || "") ? "urdu-text" : ""}`}>
+        <span className={`font-bold text-black ${hasUrdu(doc.subject || "") ? "urdu-text text-[14pt]" : ""}`}>
           {doc.subject || doc.title || "—"}
         </span>
       </div>
@@ -401,7 +401,7 @@ export const DocumentBodyView: React.FC<{
         >
           {showPrepared && (
             <div className="space-y-1">
-              <p className="font-bold uppercase tracking-wider text-[10pt] text-[#065F46] border-b border-gray-400 pb-1">
+              <p className="font-bold uppercase tracking-wider text-[10pt] text-black border-b border-black pb-1">
                 Prepared By
               </p>
               <p className="pt-1">
@@ -433,7 +433,7 @@ export const DocumentBodyView: React.FC<{
 
           {showApproved && (
             <div className="space-y-1">
-              <p className="font-bold uppercase tracking-wider text-[10pt] text-[#065F46] border-b border-gray-400 pb-1">
+              <p className="font-bold uppercase tracking-wider text-[10pt] text-black border-b border-black pb-1">
                 Approved By
               </p>
               <p className="pt-1">
@@ -467,3 +467,4 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
