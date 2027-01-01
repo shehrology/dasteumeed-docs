@@ -434,7 +434,7 @@ export const DocumentBodyView: React.FC<{
               <div className="pt-2">
                 <div className="flex items-end gap-2">
                   <span className="font-semibold shrink-0 pb-0.5">Signature:</span>
-                  <div className="w-48 border-b border-black pb-1 min-h-[62px] flex items-end justify-center">
+                  <div className="w-60 border-b border-black pb-1 min-h-[84px] flex items-end justify-center">
                     {preparedSig && (
                       <SignatureImage
                         src={preparedSig}
@@ -466,7 +466,7 @@ export const DocumentBodyView: React.FC<{
               <div className="pt-2">
                 <div className="flex items-end gap-2">
                   <span className="font-semibold shrink-0 pb-0.5">Signature:</span>
-                  <div className="w-48 border-b border-black pb-1 min-h-[62px] flex items-end justify-center">
+                  <div className="w-60 border-b border-black pb-1 min-h-[84px] flex items-end justify-center">
                     {approvedSig && (
                       <SignatureImage
                         src={approvedSig}
@@ -502,7 +502,7 @@ export const DocumentBodyView: React.FC<{
                 <div className="pt-2">
                   <div className="flex items-end gap-2">
                     <span className="font-semibold shrink-0 pb-0.5">Signature:</span>
-                    <div className="w-48 border-b border-black pb-1 min-h-[62px] flex items-end justify-center">
+                    <div className="w-60 border-b border-black pb-1 min-h-[84px] flex items-end justify-center">
                       {extraSigImg && (
                         <SignatureImage
                           src={extraSigImg}
@@ -524,6 +524,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 

@@ -278,11 +278,19 @@ export async function readAndPrepareSignatureImage(
     const b = px[p + 2];
     const brightness = (r + g + b) / 3;
     const sat = Math.max(r, g, b) - Math.min(r, g, b);
+    let nextAlpha = alpha;
     if (brightness >= 232 && sat <= 22) {
-      px[p + 3] = Math.min(alpha, 35);
+      nextAlpha = Math.min(alpha, 35);
     }
 
-    if (px[p + 3] > 50) {
+    // Clean pen-blue tint preserving anti-aliased edges (no stroke blurring)
+    const darkness = Math.max(0.35, Math.min(1, (255 - brightness) / 170));
+    px[p] = 18;      // #122C6F R
+    px[p + 1] = 44;  // #122C6F G
+    px[p + 2] = 111; // #122C6F B
+    px[p + 3] = Math.min(255, Math.round(nextAlpha * Math.max(0.65, darkness)));
+
+    if (px[p + 3] > 45) {
       inkMask[i] = 1;
     }
   }
@@ -375,3 +383,4 @@ export function findSignatoryByIdOrName(
   }
   return undefined;
 }
+
