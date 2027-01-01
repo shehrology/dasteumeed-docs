@@ -459,3 +459,4 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
     </div>
   );
 };
+

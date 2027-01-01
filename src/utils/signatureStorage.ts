@@ -2,7 +2,6 @@
 
 const STORAGE_KEY = "dasteumeed_digital_signatures_v1";
 const AUDIT_KEY = "dasteumeed_signature_audit_v1";
-export const MAX_PNG_BYTES = 2 * 1024 * 1024; // 2 MB
 
 const nowIso = () => new Date().toISOString();
 
@@ -51,7 +50,7 @@ export function saveSignatureProfiles(profiles: SignatureProfile[]): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
   } catch {
     throw new Error(
-      "Browser storage limit reached. Please use smaller PNG files (under 500 KB) or remove unused signatures. / براؤزر کی اسٹوریج حد پوری ہو گئی ہے۔ براہ کرم چھوٹی PNG فائل استعمال کریں۔"
+      "Browser storage limit reached. Please remove unused signatures or use a slightly smaller image. / براؤزر کی اسٹوریج حد پوری ہو گئی ہے۔"
     );
   }
 }
@@ -71,44 +70,152 @@ export function recordSignatureAudit(
   }
 }
 
-export async function readAndValidatePngFile(
+/**
+ * Converts any uploaded image (JPG, JPEG, PNG, WEBP) to a normalized PNG
+ * and removes outer/light white background automatically.
+ */
+export async function readAndPrepareSignatureImage(
   file: File
 ): Promise<{ dataUrl: string; width: number; height: number }> {
-  const isPng = file.type === "image/png" || file.name.toLowerCase().endsWith(".png");
-  if (!isPng) {
+  if (!file.type.startsWith("image/") && !/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)) {
     throw new Error(
-      "Only transparent PNG (.png) images are allowed. / صرف شفاف PNG (.png) تصویر ہی اپ لوڈ کی جا سکتی ہے۔"
-    );
-  }
-  if (file.size > MAX_PNG_BYTES) {
-    throw new Error(
-      "PNG file size must be 2 MB or smaller. / تصویر کا سائز زیادہ سے زیادہ 2 MB ہونا چاہیے۔"
+      "Please select a valid image file. / براہ کرم درست تصویر منتخب کریں۔"
     );
   }
 
-  const dataUrl = await new Promise<string>((resolve, reject) => {
+  const rawDataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ""));
     reader.onerror = () =>
-      reject(new Error("Failed to read PNG file. / PNG فائل پڑھنے میں مسئلہ آیا۔"));
+      reject(new Error("Failed to read image file. / تصویر پڑھنے میں مسئلہ آیا۔"));
     reader.readAsDataURL(file);
   });
 
-  const dims = await new Promise<{ width: number; height: number }>((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      if (!img.naturalWidth || !img.naturalHeight) {
-        reject(new Error("Invalid or unreadable PNG image. / تصویر درست نہیں ہے۔"));
-        return;
-      }
-      resolve({ width: img.naturalWidth, height: img.naturalHeight });
-    };
-    img.onerror = () =>
-      reject(new Error("Invalid or corrupted PNG image. / یہ PNG تصویر خراب یا ناقابلِ استعمال ہے۔"));
-    img.src = dataUrl;
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = () =>
+      reject(new Error("Unsupported or corrupted image file. / یہ تصویر خراب یا ناقابلِ استعمال ہے۔"));
+    el.src = rawDataUrl;
   });
 
-  return { dataUrl, ...dims };
+  // Cap very large phone camera photos so localStorage stays reliable while preserving ink clarity
+  const maxSide = 1200;
+  let w = img.naturalWidth || 600;
+  let h = img.naturalHeight || 300;
+  if (Math.max(w, h) > maxSide) {
+    const ratio = maxSide / Math.max(w, h);
+    w = Math.max(1, Math.round(w * ratio));
+    h = Math.max(1, Math.round(h * ratio));
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    return { dataUrl: rawDataUrl, width: w, height: h };
+  }
+
+  ctx.drawImage(img, 0, 0, w, h);
+  const imageData = ctx.getImageData(0, 0, w, h);
+  const px = imageData.data;
+
+  // Flood-fill from borders to remove white/off-white background without erasing enclosed ink loops
+  const visited = new Uint8Array(w * h);
+  const queue = new Int32Array(w * h);
+  let head = 0;
+  let tail = 0;
+
+  const isBgCandidate = (idx: number) => {
+    const p = idx * 4;
+    if (px[p + 3] < 20) return true;
+    const r = px[p];
+    const g = px[p + 1];
+    const b = px[p + 2];
+    const maxC = Math.max(r, g, b);
+    const minC = Math.min(r, g, b);
+    const brightness = (r + g + b) / 3;
+    return brightness >= 210 && maxC - minC <= 32;
+  };
+
+  const enqueue = (idx: number) => {
+    if (visited[idx]) return;
+    if (!isBgCandidate(idx)) return;
+    visited[idx] = 1;
+    queue[tail++] = idx;
+  };
+
+  for (let x = 0; x < w; x++) {
+    enqueue(x);
+    enqueue((h - 1) * w + x);
+  }
+  for (let y = 0; y < h; y++) {
+    enqueue(y * w);
+    enqueue(y * w + (w - 1));
+  }
+
+  while (head < tail) {
+    const idx = queue[head++];
+    const x = idx % w;
+    const y = (idx - x) / w;
+
+    if (x > 0) enqueue(idx - 1);
+    if (x < w - 1) enqueue(idx + 1);
+    if (y > 0) enqueue(idx - w);
+    if (y < h - 1) enqueue(idx + w);
+  }
+
+  // Erase exterior background & soften near-white edge halo
+  for (let i = 0; i < w * h; i++) {
+    if (visited[i]) {
+      px[i * 4 + 3] = 0;
+    } else {
+      const p = i * 4;
+      const r = px[p];
+      const g = px[p + 1];
+      const b = px[p + 2];
+      const brightness = (r + g + b) / 3;
+      const saturation = Math.max(r, g, b) - Math.min(r, g, b);
+      if (brightness > 238 && saturation < 18) {
+        px[p + 3] = Math.min(px[p + 3], 35);
+      }
+    }
+  }
+
+  ctx.putImageData(imageData, 0, 0);
+
+  // Trim extra transparent padding automatically
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (px[(y * w + x) * 4 + 3] > 24) {
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX >= minX && maxY >= minY) {
+    const pad = 8;
+    const sx = Math.max(0, minX - pad);
+    const sy = Math.max(0, minY - pad);
+    const sw = Math.min(w - sx, maxX - minX + 1 + pad * 2);
+    const sh = Math.min(h - sy, maxY - minY + 1 + pad * 2);
+
+    const out = document.createElement("canvas");
+    out.width = sw;
+    out.height = sh;
+    const outCtx = out.getContext("2d");
+    if (outCtx) {
+      outCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+      return { dataUrl: out.toDataURL("image/png"), width: sw, height: sh };
+    }
+  }
+
+  return { dataUrl: canvas.toDataURL("image/png"), width: w, height: h };
 }
 
 /**
@@ -135,15 +242,10 @@ export async function autoTrimTransparentPng(
   ctx.drawImage(img, 0, 0);
   const { data } = ctx.getImageData(0, 0, w, h);
 
-  let minX = w;
-  let minY = h;
-  let maxX = -1;
-  let maxY = -1;
-
+  let minX = w, minY = h, maxX = -1, maxY = -1;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const alpha = data[(y * w + x) * 4 + 3];
-      if (alpha > 12) {
+      if (data[(y * w + x) * 4 + 3] > 12) {
         if (x < minX) minX = x;
         if (y < minY) minY = y;
         if (x > maxX) maxX = x;
@@ -169,11 +271,7 @@ export async function autoTrimTransparentPng(
   if (!outCtx) return { dataUrl, width: w, height: h };
 
   outCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
-  return {
-    dataUrl: out.toDataURL("image/png"),
-    width: sw,
-    height: sh,
-  };
+  return { dataUrl: out.toDataURL("image/png"), width: sw, height: sh };
 }
 
 export function findActiveSignatureByName(

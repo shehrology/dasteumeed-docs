@@ -733,6 +733,88 @@ export default function App() {
                   </>
                 )}
               </div>
+              {/* Additional Signatories (Unchecked by default; shown in Official Notes only when checked) */}
+              {signatureProfiles.some(
+                (p) =>
+                  p.id !== "sig-danyal-siraj" &&
+                  p.id !== "sig-komail-ali-khan" &&
+                  (p.isActive || (doc.extraSignatoryIds || []).includes(p.id))
+              ) && (
+                <div className="border rounded p-2.5 bg-gray-50/70 space-y-2">
+                  <p className="text-[11px] font-semibold text-gray-700">
+                    Signatures to Include
+                  </p>
+                  {signatureProfiles
+                    .filter(
+                      (p) =>
+                        p.id !== "sig-danyal-siraj" &&
+                        p.id !== "sig-komail-ali-khan" &&
+                        (p.isActive || (doc.extraSignatoryIds || []).includes(p.id))
+                    )
+                    .map((extra) => {
+                      const isSelected = (doc.extraSignatoryIds || []).includes(extra.id);
+                      const useDigital = doc.extraSignatoryDigitalMap?.[extra.id] !== false;
+                      return (
+                        <div key={extra.id} className="bg-white rounded border p-2 space-y-1.5">
+                          <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={(e) => {
+                                const prev = doc.extraSignatoryIds || [];
+                                const nextIds = e.target.checked
+                                  ? [...prev, extra.id]
+                                  : prev.filter((id) => id !== extra.id);
+                                updateCurrentDoc({ extraSignatoryIds: nextIds });
+                              }}
+                              className="accent-[#065F46]"
+                            />
+                            {extra.designation ? `${extra.designation} – ` : ""}
+                            {extra.fullName}
+                          </label>
+                          {isSelected && (
+                            <div className="flex flex-wrap gap-3 pl-5 text-[11px] text-gray-700">
+                              <label className="flex items-center gap-1 cursor-pointer">
+                                <input
+                                  type="radio"
+                                  name={`off-extra-${extra.id}`}
+                                  checked={useDigital}
+                                  onChange={() =>
+                                    updateCurrentDoc({
+                                      extraSignatoryDigitalMap: {
+                                        ...(doc.extraSignatoryDigitalMap || {}),
+                                        [extra.id]: true,
+                                      },
+                                    })
+                                  }
+                                  className="accent-[#065F46]"
+                                />
+                                Include Digital Signature
+                              </label>
+                              <label className="flex items-center gap-1 cursor-pointer">
+                                <input
+                                  type="radio"
+                                  name={`off-extra-${extra.id}`}
+                                  checked={!useDigital}
+                                  onChange={() =>
+                                    updateCurrentDoc({
+                                      extraSignatoryDigitalMap: {
+                                        ...(doc.extraSignatoryDigitalMap || {}),
+                                        [extra.id]: false,
+                                      },
+                                    })
+                                  }
+                                  className="accent-[#065F46]"
+                                />
+                                Without Digital Signature
+                              </label>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
             </div>
           )}
 
@@ -1039,6 +1121,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

@@ -376,6 +376,13 @@ export const DocumentBodyView: React.FC<{
   const approvedSig =
     useApprovedSig && approvedProfile?.isActive ? approvedProfile.imageDataUrl : null;
 
+  const officialExtraSignatories = (doc.extraSignatoryIds || [])
+    .map((id) => signatureProfiles.find((p) => p.id === id))
+    .filter((p): p is SignatureProfile => Boolean(p));
+
+  const totalOfficialSigs =
+    (showPrepared ? 1 : 0) + (showApproved ? 1 : 0) + officialExtraSignatories.length;
+
   return (
     <div className="doc-standard-body space-y-4 text-black bg-white text-[11pt]">
       {/* A. Reference Number & Date */}
@@ -407,11 +414,9 @@ export const DocumentBodyView: React.FC<{
       />
 
       {/* D. Signature / Approval Section (Balanced 2-Column, Signature Directly Above Its Line) */}
-      {(showPrepared || showApproved) && (
+      {totalOfficialSigs > 0 && (
         <div
-          className={`signature-block grid ${
-            showPrepared && showApproved ? "grid-cols-2 gap-12" : "grid-cols-1 max-w-xs"
-          } pt-8 text-[11pt] text-black items-start`}
+          className={`signature-block grid ${totalOfficialSigs > 1 ? "grid-cols-2 gap-x-12 gap-y-8" : "grid-cols-1 max-w-xs"} pt-8 text-[11pt] text-black items-start`}
         >
           {showPrepared && (
             <div className="space-y-1">
@@ -476,11 +481,51 @@ export const DocumentBodyView: React.FC<{
               </div>
             </div>
           )}
+          {officialExtraSignatories.map((extra) => {
+            const useExtraSig = embedSigs && doc.extraSignatoryDigitalMap?.[extra.id] !== false;
+            const extraSigImg = useExtraSig && extra.isActive ? extra.imageDataUrl : null;
+            return (
+              <div key={extra.id} className="space-y-1">
+                <p className="font-bold uppercase tracking-wider text-[10pt] text-black border-b border-black pb-1">
+                  {extra.designation || "Authorized Signatory"}
+                </p>
+                <p className="pt-1">
+                  <span className="font-semibold">Name: </span>
+                  <span>{extra.fullName}</span>
+                </p>
+                {extra.designation && (
+                  <p>
+                    <span className="font-semibold">Designation: </span>
+                    <span>{extra.designation}</span>
+                  </p>
+                )}
+                <div className="pt-2">
+                  <div className="flex items-end gap-2">
+                    <span className="font-semibold shrink-0 pb-0.5">Signature:</span>
+                    <div className="w-48 border-b border-black pb-1 min-h-[62px] flex items-end justify-center">
+                      {extraSigImg && (
+                        <SignatureImage
+                          src={extraSigImg}
+                          alt={`${extra.fullName} Signature`}
+                          maxHeightPx={60}
+                          maxWidthPx={180}
+                          scale={extra.scale}
+                          align="center"
+                        />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
   );
 };
+
+
 
 
 
