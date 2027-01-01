@@ -6,6 +6,19 @@ export function hasUrdu(text: string): boolean {
   return URDU_REGEX.test(text);
 }
 
+export function formatMeetingTime(timeValue?: string): string {
+  if (!timeValue) return "—";
+  const trimmed = timeValue.trim();
+  const match = trimmed.match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return trimmed;
+  let hours = parseInt(match[1], 10);
+  const minutes = match[2];
+  const period = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12 || 12;
+  const hh = String(hours).padStart(2, "0");
+  return `${hh}:${minutes} ${period} PKT`;
+}
+
 export function parseRawText(raw: string): ParsedBlock[] {
   return raw
     .split(/\r?\n/)

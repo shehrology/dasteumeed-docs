@@ -10,12 +10,16 @@ import { RichTextEditor } from "./components/editor/RichTextEditor";
 import { downloadBlankLetterheadDocx, type PaperSize } from "./utils/letterheadDocx";
 import { downloadBlankLetterheadPdf } from "./utils/letterheadPdf";
 import { downloadDocumentDocx } from "./utils/documentDocx";
+import { formatMeetingTime } from "./utils/formatter";
 
 const PARTICIPANT_OPTIONS = [
   "President",
   "Finance Officer",
   "Information Secretary",
-  "All Members",
+  "Social Media Manager",
+  "Advisor",
+  "Chairman Committee",
+  "General Members",
 ];
 
 const INITIAL_DOC: DocumentInput = {
@@ -23,9 +27,9 @@ const INITIAL_DOC: DocumentInput = {
   title: "Executive Committee Meeting — January 2027",
   date: "2027-01-01",
   referenceNo: "DEU-MOM-2027-01",
-  meetingTime: "04:00 PM PKT",
+  meetingTime: "16:00",
   meetingLocation: "WhatsApp Call",
-  selectedParticipants: ["President", "Finance Officer", "Information Secretary"],
+  selectedParticipants: [...PARTICIPANT_OPTIONS],
   customParticipants: "",
   agendaItems: [
     "Review of monthly ration distribution in Village Hund",
@@ -37,8 +41,8 @@ const INITIAL_DOC: DocumentInput = {
   decisions: "Standardized templates adopted for all official records.",
   actionItems: "Information Secretary to archive signed minutes.",
   nextMeeting: "January 15, 2027",
-  presidentName: "",
-  secretaryName: "",
+  presidentName: "Komail Ali Khan",
+  secretaryName: "Danyal Siraj",
   subject: "Official Administrative Circular",
   preparedBy: "",
   designation: "",
@@ -158,7 +162,6 @@ export default function App() {
             <option value="ration_slip">Ration Receiving Slip</option>
           </select>
 
-          {/* Blank Letterhead Download Menu */}
           <div className="relative" ref={menuRef}>
             <button
               type="button"
@@ -266,33 +269,44 @@ export default function App() {
               />
 
               <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  placeholder="Meeting Time (e.g. 04:00 PM PKT)"
-                  value={doc.meetingTime || ""}
-                  onChange={(e) => setDoc({ ...doc, meetingTime: e.target.value })}
-                  className="border rounded px-2.5 py-1.5 text-xs"
-                />
-                <input
-                  type="text"
-                  list="venue-presets"
-                  placeholder="Venue / Platform (Physical, WhatsApp, Zoom...)"
-                  value={doc.meetingLocation || ""}
-                  onChange={(e) => setDoc({ ...doc, meetingLocation: e.target.value })}
-                  className="border rounded px-2.5 py-1.5 text-xs"
-                />
-                <datalist id="venue-presets">
-                  <option value="WhatsApp Call" />
-                  <option value="Village Hund, Swabi" />
-                  <option value="Google Meet" />
-                  <option value="Zoom Meeting" />
-                </datalist>
+                <div>
+                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">
+                    Meeting Time ({formatMeetingTime(doc.meetingTime)})
+                  </label>
+                  <input
+                    type="time"
+                    value={doc.meetingTime || "16:00"}
+                    onChange={(e) => setDoc({ ...doc, meetingTime: e.target.value })}
+                    className="w-full border rounded px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">
+                    Venue / Platform
+                  </label>
+                  <input
+                    type="text"
+                    list="venue-presets"
+                    placeholder="Physical, WhatsApp, Zoom..."
+                    value={doc.meetingLocation || ""}
+                    onChange={(e) => setDoc({ ...doc, meetingLocation: e.target.value })}
+                    className="w-full border rounded px-2.5 py-1.5 text-xs"
+                  />
+                  <datalist id="venue-presets">
+                    <option value="WhatsApp Call" />
+                    <option value="Village Hund, Swabi" />
+                    <option value="Google Meet" />
+                    <option value="Zoom Meeting" />
+                  </datalist>
+                </div>
               </div>
 
-              {/* Flexible Participants */}
+              {/* 7 Individual Participants (All Checked by Default) */}
               <div className="border rounded p-2.5 bg-gray-50/70 space-y-2">
-                <p className="text-[11px] font-semibold text-gray-700">Participants (Select one or more)</p>
-                <div className="flex flex-wrap gap-2">
+                <p className="text-[11px] font-semibold text-gray-700">
+                  Participants (Uncheck anyone who did not attend)
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
                   {PARTICIPANT_OPTIONS.map((role) => {
                     const checked = (doc.selectedParticipants || []).includes(role);
                     return (
@@ -351,20 +365,24 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  placeholder="President Name"
-                  value={doc.presidentName || ""}
-                  onChange={(e) => setDoc({ ...doc, presidentName: e.target.value })}
-                  className="border rounded px-2.5 py-1.5 text-xs"
-                />
-                <input
-                  type="text"
-                  placeholder="Secretary / Authorized Person"
-                  value={doc.secretaryName || ""}
-                  onChange={(e) => setDoc({ ...doc, secretaryName: e.target.value })}
-                  className="border rounded px-2.5 py-1.5 text-xs"
-                />
+                <div>
+                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">President Name</label>
+                  <input
+                    type="text"
+                    value={doc.presidentName || ""}
+                    onChange={(e) => setDoc({ ...doc, presidentName: e.target.value })}
+                    className="w-full border rounded px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Information Secretary</label>
+                  <input
+                    type="text"
+                    value={doc.secretaryName || ""}
+                    onChange={(e) => setDoc({ ...doc, secretaryName: e.target.value })}
+                    className="w-full border rounded px-2.5 py-1.5 text-xs"
+                  />
+                </div>
               </div>
             </div>
           )}

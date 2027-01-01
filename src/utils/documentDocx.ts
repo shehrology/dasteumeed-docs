@@ -20,7 +20,7 @@
   convertMillimetersToTwip,
 } from "docx";
 import type { DocumentInput } from "../types/document";
-import { hasUrdu } from "./formatter";
+import { hasUrdu, formatMeetingTime } from "./formatter";
 
 type DocxBlock = Paragraph | Table;
 
@@ -102,7 +102,7 @@ function extractInlineRuns(node: Node, style: RunStyle = {}): (TextRun | Externa
         italics: style.italics,
         underline: style.underline ? { type: UnderlineType.SINGLE } : undefined,
         strike: style.strike,
-        color: style.color || "111827",
+        color: style.color || "000000",
         shading: style.highlight
           ? { type: ShadingType.CLEAR, fill: style.highlight, color: "auto" }
           : undefined,
@@ -180,7 +180,7 @@ function htmlToDocxBlocks(html: string): DocxBlock[] {
       const isRtl = dirAttr === "rtl" || (dirAttr !== "ltr" && hasUrdu(textContent));
       const indentLevel = parseInt(el.getAttribute("data-indent") || "0", 10) || 0;
       const baseStyle: RunStyle = /^h[1-6]$/.test(tag)
-        ? { bold: true, color: "065F46", size: 24 }
+        ? { bold: true, color: "000000", size: 24 }
         : {};
       const children = extractInlineRuns(el, baseStyle);
 
@@ -203,7 +203,7 @@ function htmlToDocxBlocks(html: string): DocxBlock[] {
         const isRtl = hasUrdu(textContent);
         const prefix = tag === "ol" ? `${idx + 1}. ` : "• ";
         const children = [
-          new TextRun({ text: prefix, bold: true, color: "065F46", size: 21 }),
+          new TextRun({ text: prefix, bold: true, color: "000000", size: 21 }),
           ...extractInlineRuns(li),
         ];
         blocks.push(
@@ -275,7 +275,8 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
 
   const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
   const greenBorder = { style: BorderStyle.SINGLE, size: 12, color: "065F46" };
-  const subtleBorder = { style: BorderStyle.SINGLE, size: 4, color: "D1D5DB" };
+  const subtleBorder = { style: BorderStyle.SINGLE, size: 4, color: "9CA3AF" };
+  const blackBorder = { style: BorderStyle.SINGLE, size: 6, color: "000000" };
 
   // EXACT APPROVED LETTERHEAD HEADER (UNCHANGED)
   const headerTable = new Table({
@@ -476,45 +477,95 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
       })
     );
   } else if (docInput.templateId === "meeting_minutes") {
+    // MINUTES OF MEETING (Black & White Professional Corporate Style)
     const participants = [
       ...(docInput.selectedParticipants || []),
       ...(docInput.customParticipants ? docInput.customParticipants.split(",").map((s) => s.trim()).filter(Boolean) : []),
     ].join(", ");
     const agenda = (docInput.agendaItems || []).map((a) => a.trim()).filter(Boolean);
+    const formattedTime = formatMeetingTime(docInput.meetingTime);
 
     bodyBlocks.push(
       new Paragraph({
-        spacing: { after: 140 },
-        children: [new TextRun({ text: docInput.title || "Minutes of Meeting", bold: true, size: 28, color: "065F46" })],
+        border: { bottom: blackBorder },
+        spacing: { after: 160 },
+        children: [new TextRun({ text: docInput.title || "Minutes of Meeting", bold: true, size: 28, color: "000000", font: "Calibri" })],
       }),
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
         rows: [
-          [`Meeting Date: ${docInput.date || "—"}`, `Meeting Time: ${docInput.meetingTime || "—"}`],
-          [`Reference No.: ${docInput.referenceNo || "—"}`, `Venue / Platform: ${docInput.meetingLocation || "—"}`],
-        ].map(
-          ([left, right]) =>
-            new TableRow({
-              children: [
-                new TableCell({
-                  width: { size: 50, type: WidthType.PERCENTAGE },
-                  margins: { top: 60, bottom: 60, left: 100, right: 100 },
-                  children: [new Paragraph({ children: [new TextRun({ text: left, size: 20 })] })],
-                }),
-                new TableCell({
-                  width: { size: 50, type: WidthType.PERCENTAGE },
-                  margins: { top: 60, bottom: 60, left: 100, right: 100 },
-                  children: [new Paragraph({ children: [new TextRun({ text: right, size: 20 })] })],
-                }),
-              ],
-            })
-        ),
-      }),
-      new Paragraph({
-        spacing: { before: 100, after: 140 },
-        children: [
-          new TextRun({ text: "Participants: ", bold: true, size: 20, color: "065F46" }),
-          new TextRun({ text: participants || "—", size: 20 }),
+          new TableRow({
+            children: [
+              new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                margins: { top: 70, bottom: 70, left: 100, right: 100 },
+                children: [
+                  new Paragraph({
+                    children: [
+                      new TextRun({ text: "Meeting Date: ", bold: true, size: 20, color: "000000" }),
+                      new TextRun({ text: docInput.date || "—", size: 20, color: "000000" }),
+                    ],
+                  }),
+                ],
+              }),
+              new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                margins: { top: 70, bottom: 70, left: 100, right: 100 },
+                children: [
+                  new Paragraph({
+                    children: [
+                      new TextRun({ text: "Meeting Time: ", bold: true, size: 20, color: "000000" }),
+                      new TextRun({ text: formattedTime, size: 20, color: "000000" }),
+                    ],
+                  }),
+                ],
+              }),
+            ],
+          }),
+          new TableRow({
+            children: [
+              new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                margins: { top: 70, bottom: 70, left: 100, right: 100 },
+                children: [
+                  new Paragraph({
+                    children: [
+                      new TextRun({ text: "Reference No.: ", bold: true, size: 20, color: "000000" }),
+                      new TextRun({ text: docInput.referenceNo || "—", size: 20, color: "000000" }),
+                    ],
+                  }),
+                ],
+              }),
+              new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                margins: { top: 70, bottom: 70, left: 100, right: 100 },
+                children: [
+                  new Paragraph({
+                    children: [
+                      new TextRun({ text: "Venue / Platform: ", bold: true, size: 20, color: "000000" }),
+                      new TextRun({ text: docInput.meetingLocation || "—", size: 20, color: "000000" }),
+                    ],
+                  }),
+                ],
+              }),
+            ],
+          }),
+          new TableRow({
+            children: [
+              new TableCell({
+                columnSpan: 2,
+                margins: { top: 70, bottom: 70, left: 100, right: 100 },
+                children: [
+                  new Paragraph({
+                    children: [
+                      new TextRun({ text: "Participants: ", bold: true, size: 20, color: "000000" }),
+                      new TextRun({ text: participants || "—", size: 20, color: "000000" }),
+                    ],
+                  }),
+                ],
+              }),
+            ],
+          }),
         ],
       })
     );
@@ -522,15 +573,16 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
     if (agenda.length > 0) {
       bodyBlocks.push(
         new Paragraph({
-          spacing: { before: 80, after: 60 },
-          children: [new TextRun({ text: "MEETING AGENDA", bold: true, size: 21, color: "065F46" })],
+          border: { bottom: subtleBorder },
+          spacing: { before: 180, after: 80 },
+          children: [new TextRun({ text: "MEETING AGENDA", bold: true, size: 21, color: "000000" })],
         }),
         ...agenda.map(
           (item, idx) =>
             new Paragraph({
               indent: { left: 300 },
               spacing: { after: 60 },
-              children: [new TextRun({ text: `${idx + 1}. ${item}`, size: 20 })],
+              children: [new TextRun({ text: `${idx + 1}. ${item}`, size: 20, color: "000000" })],
             })
         )
       );
@@ -538,8 +590,9 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
 
     bodyBlocks.push(
       new Paragraph({
-        spacing: { before: 140, after: 80 },
-        children: [new TextRun({ text: "DISCUSSION & DECISIONS", bold: true, size: 21, color: "065F46" })],
+        border: { bottom: subtleBorder },
+        spacing: { before: 180, after: 80 },
+        children: [new TextRun({ text: "DISCUSSION & DECISIONS", bold: true, size: 21, color: "000000" })],
       }),
       ...richBlocks
     );
@@ -548,10 +601,10 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
       if (docInput.decisions) {
         bodyBlocks.push(
           new Paragraph({
-            spacing: { before: 100, after: 60 },
+            spacing: { before: 120, after: 60 },
             children: [
-              new TextRun({ text: "Key Decisions: ", bold: true, size: 20, color: "065F46" }),
-              new TextRun({ text: docInput.decisions, size: 20 }),
+              new TextRun({ text: "Key Decisions: ", bold: true, size: 20, color: "000000" }),
+              new TextRun({ text: docInput.decisions, size: 20, color: "000000" }),
             ],
           })
         );
@@ -561,8 +614,8 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
           new Paragraph({
             spacing: { after: 60 },
             children: [
-              new TextRun({ text: "Action Items: ", bold: true, size: 20, color: "065F46" }),
-              new TextRun({ text: docInput.actionItems, size: 20 }),
+              new TextRun({ text: "Action Items & Responsibilities: ", bold: true, size: 20, color: "000000" }),
+              new TextRun({ text: docInput.actionItems, size: 20, color: "000000" }),
             ],
           })
         );
@@ -572,8 +625,8 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
           new Paragraph({
             spacing: { after: 100 },
             children: [
-              new TextRun({ text: "Next Meeting: ", bold: true, size: 20, color: "065F46" }),
-              new TextRun({ text: docInput.nextMeeting, size: 20 }),
+              new TextRun({ text: "Next Meeting: ", bold: true, size: 20, color: "000000" }),
+              new TextRun({ text: docInput.nextMeeting, size: 20, color: "000000" }),
             ],
           })
         );
@@ -581,7 +634,7 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
     }
 
     bodyBlocks.push(
-      new Paragraph({ text: "", spacing: { after: 360 } }),
+      new Paragraph({ text: "", spacing: { after: 320 } }),
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
         borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder },
@@ -589,20 +642,54 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
           new TableRow({
             children: [
               new TableCell({
-                width: { size: 45, type: WidthType.PERCENTAGE },
-                borders: { top: subtleBorder, bottom: noBorder, left: noBorder, right: noBorder },
+                width: { size: 46, type: WidthType.PERCENTAGE },
+                borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
                 children: [
-                  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 80 }, children: [new TextRun({ text: docInput.presidentName || "President", bold: true, size: 20 })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "President's Signature", size: 18, color: "6B7280" })] }),
+                  new Paragraph({
+                    border: { bottom: subtleBorder },
+                    spacing: { after: 80 },
+                    children: [new TextRun({ text: "PRESIDENT", bold: true, size: 20, color: "000000" })],
+                  }),
+                  new Paragraph({
+                    spacing: { after: 200 },
+                    children: [
+                      new TextRun({ text: "Name: ", bold: true, size: 20, color: "000000" }),
+                      new TextRun({ text: docInput.presidentName || "Komail Ali Khan", size: 20, color: "000000" }),
+                    ],
+                  }),
+                  new Paragraph({
+                    children: [
+                      new TextRun({ text: "Signature: ________________________", size: 20, color: "000000" }),
+                    ],
+                  }),
                 ],
               }),
-              new TableCell({ width: { size: 10, type: WidthType.PERCENTAGE }, borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder }, children: [new Paragraph("")] }),
               new TableCell({
-                width: { size: 45, type: WidthType.PERCENTAGE },
-                borders: { top: subtleBorder, bottom: noBorder, left: noBorder, right: noBorder },
+                width: { size: 8, type: WidthType.PERCENTAGE },
+                borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+                children: [new Paragraph("")],
+              }),
+              new TableCell({
+                width: { size: 46, type: WidthType.PERCENTAGE },
+                borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
                 children: [
-                  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 80 }, children: [new TextRun({ text: docInput.secretaryName || "Secretary / Authorized Person", bold: true, size: 20 })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Secretary / Authorized Signature", size: 18, color: "6B7280" })] }),
+                  new Paragraph({
+                    border: { bottom: subtleBorder },
+                    spacing: { after: 80 },
+                    children: [new TextRun({ text: "INFORMATION SECRETARY", bold: true, size: 20, color: "000000" })],
+                  }),
+                  new Paragraph({
+                    spacing: { after: 200 },
+                    children: [
+                      new TextRun({ text: "Name: ", bold: true, size: 20, color: "000000" }),
+                      new TextRun({ text: docInput.secretaryName || "Danyal Siraj", size: 20, color: "000000" }),
+                    ],
+                  }),
+                  new Paragraph({
+                    children: [
+                      new TextRun({ text: "Signature: ________________________", size: 20, color: "000000" }),
+                    ],
+                  }),
                 ],
               }),
             ],
@@ -611,7 +698,7 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
       })
     );
   } else {
-    // OFFICIAL NOTES
+    // OFFICIAL NOTES (Unchanged)
     bodyBlocks.push(
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
