@@ -95,6 +95,7 @@ interface RichTextEditorProps {
 export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   value,
   onChange,
+  contentClassName = "text-xs",
 }) => {
   const editor = useEditor({
     extensions: [
@@ -330,4 +331,5 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     </div>
   );
 };
+
 
