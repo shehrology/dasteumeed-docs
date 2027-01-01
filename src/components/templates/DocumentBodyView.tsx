@@ -939,7 +939,7 @@ export const DocumentBodyView: React.FC<{
           <div><strong>Date:</strong> {formatOfficialDate(doc.date)}</div>
         </div>
         <div className="border-b border-black pb-1.5 text-[12pt] font-bold text-[#065F46]">
-          Meeting Attendance Sheet — {doc.meetingTitle || "Organizational Meeting"}
+          Meeting Attendance Sheet
         </div>
         <div className="grid grid-cols-3 gap-2 text-xs border border-gray-300 p-2">
           <div><strong>Venue / Platform:</strong> {doc.meetingLocation || "—"}</div>
@@ -953,7 +953,7 @@ export const DocumentBodyView: React.FC<{
               <th className="border border-black px-2 py-1 text-left">Member Name</th>
               <th className="border border-black px-2 py-1 text-left">Designation</th>
               <th className="border border-black px-2 py-1 text-center">Status</th>
-              <th className="border border-black px-2 py-1 text-left">Signature</th>
+              
             </tr>
           </thead>
           <tbody>
@@ -963,7 +963,6 @@ export const DocumentBodyView: React.FC<{
                 <td className="border border-black px-2 py-1" dir="auto">{r.name || "—"}</td>
                 <td className="border border-black px-2 py-1" dir="auto">{r.designation || "—"}</td>
                 <td className="border border-black px-2 py-1 text-center">{r.status}</td>
-                <td className="border border-black px-2 py-1">{r.signatureNote || "_________"}</td>
               </tr>
             ))}
           </tbody>
@@ -976,7 +975,7 @@ export const DocumentBodyView: React.FC<{
           <span>Late: {lateCount}</span>
         </div>
         {doc.includePresidentApprovalSignature !== false && (
-          <div className="signature-block grid grid-cols-1 max-w-xs pt-4 text-[11pt]">
+          <div className="signature-block grid grid-cols-1 max-w-xs pt-12 text-[11pt]">
             <div className="space-y-1">
               <p className="font-bold uppercase text-[10pt] border-b border-black pb-1">Verified By (President)</p>
               <p className="pt-1">{presidentProfile?.fullName || doc.presidentName || "Komail Ali Khan"}</p>
@@ -1306,6 +1305,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 

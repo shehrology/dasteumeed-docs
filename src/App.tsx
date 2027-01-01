@@ -243,15 +243,24 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     date: "2027-01-01",
     referenceNo: "DEU-ATT-2027-001",
     rawText: "",
-    meetingTitle: "Executive & Volunteer Review Meeting",
-    meetingLocation: "Hund, Swabi",
+    meetingTitle: "Meeting Attendance Sheet",
+    meetingLocation: "Via WhatsApp",
     meetingTime: "04:00 PM",
     meetingType: "General Meeting",
     presidentName: "Komail Ali Khan",
     presidentSignatoryId: "sig-komail-ali-khan",
     attendanceRows: [
-      { id: "att-1", name: "Komail Ali Khan", designation: "President", status: "Present", signatureNote: "" },
-      { id: "att-2", name: "Danyal Siraj", designation: "Information Secretary", status: "Present", signatureNote: "" },
+      { id: "att-1", name: "Tabassam Ji", designation: "Member", status: "Present", signatureNote: "" },
+      { id: "att-2", name: "Hasnain", designation: "Finance Officer", status: "Present", signatureNote: "" },
+      { id: "att-3", name: "Hammad Azhar", designation: "Social Media Manager", status: "Present", signatureNote: "" },
+      { id: "att-4", name: "Ahmar Noor", designation: "Member", status: "Present", signatureNote: "" },
+      { id: "att-5", name: "Faisal Khan", designation: "Advisor", status: "Present", signatureNote: "" },
+      { id: "att-6", name: "Danyal Khan", designation: "Member", status: "Present", signatureNote: "" },
+      { id: "att-7", name: "Shehryar Khan", designation: "Member", status: "Present", signatureNote: "" },
+      { id: "att-8", name: "Danyal Siraj", designation: "Information Secretary", status: "Present", signatureNote: "" },
+      { id: "att-9", name: "Komail Ali Khan", designation: "President", status: "Present", signatureNote: "" },
+      { id: "att-10", name: "Shahbaz Yousafzai", designation: "Member", status: "Present", signatureNote: "" },
+      { id: "att-11", name: "Shayan Ali Khan", designation: "Chairman Committee", status: "Present", signatureNote: "" },
     ],
     contentHtml: "<p>Official attendance record for Dast-e-Umeed Welfare.</p>",
   },
@@ -1457,6 +1466,11 @@ export default function App() {
           )}
           {activeTemplate === "meeting_attendance" && (
             <div className="space-y-2 border rounded p-2.5 bg-gray-50/70">
+              <div className="grid grid-cols-3 gap-1.5">
+                <input type="text" placeholder="Venue / Platform" value={doc.meetingLocation || ""} onChange={(e) => updateCurrentDoc({ meetingLocation: e.target.value })} className="border rounded px-2 py-1 text-xs bg-white" />
+                <input type="text" placeholder="Time" value={doc.meetingTime || ""} onChange={(e) => updateCurrentDoc({ meetingTime: e.target.value })} className="border rounded px-2 py-1 text-xs bg-white" />
+                <input type="text" placeholder="Type" value={doc.meetingType || ""} onChange={(e) => updateCurrentDoc({ meetingType: e.target.value })} className="border rounded px-2 py-1 text-xs bg-white" />
+              </div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">Attendance Rows ({(doc.attendanceRows || []).length})</span>
                 <button
@@ -1844,6 +1858,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
