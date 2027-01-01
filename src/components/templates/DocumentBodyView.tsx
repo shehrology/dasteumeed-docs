@@ -27,11 +27,11 @@ export const DocumentBodyView: React.FC<{
         <div className="grid grid-cols-2 border border-gray-500 text-[13px] bg-white">
           <div data-ration-date="true" className="px-3 py-2 border-r border-gray-500 flex items-center justify-between gap-2 whitespace-nowrap">
             <span className="font-bold text-black">Receiving Date:</span>
-            <span data-ration-val="true" className="font-medium text-black">{doc.date || "____ / ____ / 2027"}</span>
+            <span data-ration-val="true" className="font-medium text-black">{doc.date || ""}</span>
           </div>
           <div data-ration-ref="true" className="px-3 py-2 flex items-center justify-between gap-2 whitespace-nowrap">
             <span className="font-bold text-black">Slip Reference No.:</span>
-            <span data-ration-val="true" className="font-medium text-black">{doc.referenceNo || "___________"}</span>
+            <span data-ration-val="true" className="font-medium text-black">{doc.referenceNo || ""}</span>
           </div>
         </div>
 
@@ -151,7 +151,7 @@ export const DocumentBodyView: React.FC<{
                       </div>
                       <div className="flex items-end gap-2 pl-5">
                         <span className="text-[12.5px] font-semibold text-black shrink-0">Signature:</span>
-                        <div className="flex-1 border-b border-black pb-0.5 min-h-[24px]" />
+                        <div className="flex-1 border-b border-black pb-0.5 min-h-[48px] pt-2" />
                       </div>
                     </div>
                   );
@@ -1324,6 +1324,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 

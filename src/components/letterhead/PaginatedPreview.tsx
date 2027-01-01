@@ -127,9 +127,9 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     clone.style.margin = "0";
 
         const dateVal = clone.querySelector('[data-ration-date="true"] [data-ration-val="true"]');
-    if (dateVal) dateVal.textContent = "____ / ____ / 2027";
+    if (dateVal) dateVal.textContent = "";
     const refVal = clone.querySelector('[data-ration-ref="true"] [data-ration-val="true"]');
-    if (refVal) refVal.textContent = "___________";
+    if (refVal) refVal.textContent = "";
 
     clone.querySelectorAll("tbody tr").forEach((tr, rowIdx) => {
       const cells = tr.querySelectorAll("td");
@@ -304,6 +304,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     </div>
   );
 };
+
 
 
 
