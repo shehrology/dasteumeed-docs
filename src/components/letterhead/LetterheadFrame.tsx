@@ -22,28 +22,32 @@ export const LetterheadFrame: React.FC<LetterheadFrameProps> = ({
   return (
     <article className="a4-sheet print-only-sheet shadow-lg border border-gray-200 p-8">
       <div>
-        <header className="pb-4 border-b-2 border-[#065F46]">
-          <div className="flex flex-col items-center text-center">
+        <header>
+          <div className="flex items-center gap-4 pb-4 border-b-2 border-[#065F46]">
             <img
               src={logoSrc}
               alt="Dast-e-Umeed Welfare Official Logo"
-              className="w-24 h-24 object-contain mb-2"
+              className="w-24 h-24 object-contain shrink-0 mix-blend-multiply brightness-[1.03] contrast-[1.06]"
             />
-            <h1 className="text-2xl font-bold tracking-tight text-[#065F46] leading-tight">
-              Dast-e-Umeed Welfare
-            </h1>
-            <span className="urdu-text text-xl font-bold text-[#065F46] mt-0.5 text-center" style={{ textAlign: "center" }}>
-              دستِ امید ویلفیئر
-            </span>
-            <p className="text-xs text-gray-600 mt-1">
-              Village Hund, Swabi, Khyber Pakhtunkhwa, Pakistan
-            </p>
-            <p className="text-xs text-gray-600">
-              WhatsApp: 03401820187 &nbsp;|&nbsp; Email: dasteumeedofficial@gmail.com
-            </p>
+            <div className="flex-1 text-center">
+              <div className="flex items-baseline justify-center gap-3 whitespace-nowrap">
+                <h1 className="text-2xl font-bold tracking-tight text-[#065F46] leading-tight">
+                  Dast-e-Umeed Welfare
+                </h1>
+                <span className="urdu-text text-xl font-bold text-[#065F46]">
+                  دستِ امید ویلفیئر
+                </span>
+              </div>
+              <p className="text-xs text-gray-600 mt-1">
+                Village Hund, Swabi, Khyber Pakhtunkhwa, Pakistan
+              </p>
+              <p className="text-xs text-gray-600">
+                WhatsApp: 03401820187 &nbsp;|&nbsp; Email: dasteumeedofficial@gmail.com
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4 mt-4 pt-3 border-t border-gray-200 text-xs">
+          <div className="flex items-center justify-between gap-4 pt-3 text-xs">
             <span className="inline-block px-2.5 py-1 rounded bg-[#ECFDF5] text-[#065F46] font-semibold border border-[#065F46]/20">
               {documentLabel}
             </span>
