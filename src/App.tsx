@@ -466,6 +466,7 @@ function isDigitalSignaturePath(): boolean {
 
 export default function App() {
   const [activeTemplate, setActiveTemplate] = useState<TemplateId>(() => getTemplateFromPath());
+  const [blankRationMode, setBlankRationMode] = useState(false);
   const [docsByTemplate, setDocsByTemplate] = useState<Record<TemplateId, DocumentInput>>(DEFAULT_DOCS);
   const [lhMenuOpen, setLhMenuOpen] = useState(false);
   const [downloadingType, setDownloadingType] = useState<string | null>(null);
@@ -644,7 +645,7 @@ export default function App() {
           </select>
 
           <div className="relative" ref={menuRef}>
-            <button
+            {activeTemplate === "ration_slip" && (<button type="button" onClick={() => setBlankRationMode((v) => !v)} className="px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-800 hover:bg-gray-50 cursor-pointer">{blankRationMode ? "Use Filled Slip" : "Blank Slip (Manual)"}</button>)}<button
               type="button"
               onClick={() => setLhMenuOpen((o) => !o)}
               disabled={Boolean(downloadingType)}
@@ -2019,7 +2020,7 @@ export default function App() {
             documentLabel={rendered.label}
             activeTemplate={activeTemplate}
             exportSourceRef={previewRef}
-            signatureProfiles={signatureProfiles}
+            signatureProfiles={blankRationMode && activeTemplate === "ration_slip" ? [] : signatureProfiles}
           />
         </section>
       </div>
@@ -2115,6 +2116,9 @@ export default function App() {
     </div>
   );
 }
+
+
+
 
 
 
