@@ -570,10 +570,6 @@ export default function App() {
                 onChange={(e) => updateCurrentDoc({ recipientAddress: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
-              <DeliveryPersonnelSelect
-                selected={doc.selectedDeliveryPersons || []}
-                onChange={(selectedDeliveryPersons) => updateCurrentDoc({ selectedDeliveryPersons })}
-              />
             </div>
           )}
 
@@ -593,6 +589,15 @@ export default function App() {
               contentClassName={activeTemplate === "official_notes" ? "text-[16px]" : "text-xs"}
             />
           </div>
+
+          {activeTemplate === "ration_slip" && (
+            <div className="pt-1">
+              <DeliveryPersonnelSelect
+                selected={doc.selectedDeliveryPersons || []}
+                onChange={(selectedDeliveryPersons) => updateCurrentDoc({ selectedDeliveryPersons })}
+              />
+            </div>
+          )}
 
           {activeTemplate === "meeting_minutes" && (
             <div className="space-y-2 pt-1">
@@ -643,6 +648,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
