@@ -24,14 +24,14 @@ export const DocumentBodyView: React.FC<{
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 border border-gray-400 text-xs">
-          <div className="px-3 py-1.5 border-r border-gray-400 flex items-center justify-between gap-2">
-            <span className="font-semibold text-black">Receiving Date:</span>
-            <span className="font-normal text-black">{doc.date || "____ / ____ / 2027"}</span>
+        <div className="grid grid-cols-2 border border-gray-500 text-[13px] bg-white">
+          <div data-ration-date="true" className="px-3 py-2 border-r border-gray-500 flex items-center justify-between gap-2 whitespace-nowrap">
+            <span className="font-bold text-black">Receiving Date:</span>
+            <span data-ration-val="true" className="font-medium text-black">{doc.date || "____ / ____ / 2027"}</span>
           </div>
-          <div className="px-3 py-1.5 flex items-center justify-between gap-2">
-            <span className="font-semibold text-black">Slip Reference No.:</span>
-            <span className="font-normal text-black">{doc.referenceNo || "___________"}</span>
+          <div data-ration-ref="true" className="px-3 py-2 flex items-center justify-between gap-2 whitespace-nowrap">
+            <span className="font-bold text-black">Slip Reference No.:</span>
+            <span data-ration-val="true" className="font-medium text-black">{doc.referenceNo || "___________"}</span>
           </div>
         </div>
 
@@ -45,7 +45,7 @@ export const DocumentBodyView: React.FC<{
                   <span className="urdu-text text-[10.5px] font-bold text-black leading-snug bidi-auto" dir="rtl">راشن وصول کرنے والے کا نام</span>
                 </div>
               </td>
-              <td className="w-[60%] px-3 py-2 align-middle font-medium text-black bg-white" dir="auto">
+              <td className="w-[60%] px-3 py-3 align-middle font-medium text-[13.5px] text-black bg-white min-h-[36px]" dir="auto">
                 {doc.recipientName || ""}
               </td>
             </tr>
@@ -58,7 +58,7 @@ export const DocumentBodyView: React.FC<{
                   <span className="urdu-text text-[10.5px] font-bold text-black leading-snug bidi-auto" dir="rtl">موبائل نمبر</span>
                 </div>
               </td>
-              <td className="px-3 py-2 align-middle font-medium text-black bg-white" dir="ltr">
+              <td className="px-3 py-3 align-middle font-medium text-[13.5px] text-black bg-white min-h-[36px]" dir="ltr">
                 {doc.recipientPhone || ""}
               </td>
             </tr>
@@ -71,7 +71,7 @@ export const DocumentBodyView: React.FC<{
                   <span className="urdu-text text-[10.5px] font-bold text-black leading-snug bidi-auto" dir="rtl">مکمل پتہ</span>
                 </div>
               </td>
-              <td className="px-3 py-2 align-middle font-medium text-black bg-white" dir="auto">
+              <td className="px-3 py-3 align-middle font-medium text-[13.5px] text-black bg-white min-h-[36px]" dir="auto">
                 {doc.recipientAddress || ""}
               </td>
             </tr>
@@ -86,7 +86,7 @@ export const DocumentBodyView: React.FC<{
               </td>
               <td className="px-3 py-2 align-top bg-white break-words">
                 <div
-                  className="rich-doc-content text-[13.5px] text-black leading-relaxed min-h-[72px]"
+                  className="rich-doc-content text-[13.5px] text-black leading-[1.7] min-h-[96px]"
                   dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
                 />
               </td>
@@ -128,32 +128,30 @@ export const DocumentBodyView: React.FC<{
               </div>
             </div>
 
-                        <div className="divide-y divide-gray-300 text-right">
+                                    <div className="divide-y divide-gray-400 text-right">
               {(() => {
                 const selected = doc.selectedDeliveryPersons || [];
-                const minSlots = 3;
-                const slotCount = Math.max(minSlots, selected.length);
+                const slotCount = Math.max(3, selected.length);
                 return Array.from({ length: slotCount }, (_, idx) => {
                   const person = selected[idx];
                   return (
-                    <div key={person?.id || `slot-${idx}`} className="py-2.5 text-[13px] text-black leading-snug text-right">
-                      <div className="flex items-baseline justify-between gap-2">
+                    <div key={person?.id || `slot-${idx}`} className="py-3 text-[13px] text-black leading-snug text-right space-y-2.5">
+                      <div className="flex items-end gap-2">
                         <span className="font-bold shrink-0">{idx + 1}.</span>
-                        <div className="flex-1 text-right" dir="auto">
+                        <span className="text-[12.5px] font-semibold text-black shrink-0">Name / Mobile:</span>
+                        <div className="flex-1 border-b border-black pb-0.5 text-right min-h-[20px]" dir="auto">
                           {person ? (
                             <>
                               <strong className="font-bold">{person.name}</strong>
                               {person.fatherName ? <span> | S/O {person.fatherName}</span> : null}
                               {person.mobile ? <span dir="ltr"> | {person.mobile}</span> : null}
                             </>
-                          ) : (
-                            <span className="text-gray-400">Name / Father&apos;s Name / Mobile</span>
-                          )}
+                          ) : null}
                         </div>
                       </div>
-                      <div className="pt-5 pb-1 flex items-end justify-between gap-2">
+                      <div className="flex items-end gap-2 pl-5">
                         <span className="text-[12.5px] font-semibold text-black shrink-0">Signature:</span>
-                        <div className="border-b border-black flex-1" />
+                        <div className="flex-1 border-b border-black pb-0.5 min-h-[24px]" />
                       </div>
                     </div>
                   );
@@ -1326,6 +1324,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 

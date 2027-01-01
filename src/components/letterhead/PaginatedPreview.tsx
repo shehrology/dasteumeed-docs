@@ -126,21 +126,30 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     clone.style.border = "none";
     clone.style.margin = "0";
 
-    clone.querySelectorAll("div, span").forEach((el) => {
-      const t = (el.textContent || "").trim();
-      if (/^Receiving Date:/i.test(t)) {
-        el.innerHTML = '<span class="font-semibold text-black">Receiving Date:</span><span class="font-normal text-black">____ / ____ / 2027</span>';
-      } else if (/^Slip Reference No\.:/i.test(t)) {
-        el.innerHTML = '<span class="font-semibold text-black">Slip Reference No.:</span><span class="font-normal text-black">___________</span>';
+        const dateVal = clone.querySelector('[data-ration-date="true"] [data-ration-val="true"]');
+    if (dateVal) dateVal.textContent = "____ / ____ / 2027";
+    const refVal = clone.querySelector('[data-ration-ref="true"] [data-ration-val="true"]');
+    if (refVal) refVal.textContent = "___________";
+
+    clone.querySelectorAll("tbody tr").forEach((tr, rowIdx) => {
+      const cells = tr.querySelectorAll("td");
+      if (cells.length >= 2) {
+        const valCell = cells[1] as HTMLElement;
+        if (rowIdx < 3) {
+          valCell.innerHTML = '<div class="min-h-[24px]">&nbsp;</div>';
+        } else {
+          valCell.innerHTML = '<div class="min-h-[104px]">&nbsp;</div>';
+        }
       }
     });
-    clone.querySelectorAll('td[dir="auto"], td[dir="ltr"]').forEach((td) => {
-      if (!td.querySelector(".rich-doc-content")) td.textContent = "";
-    });
-    clone.querySelectorAll(".rich-doc-content").forEach((el) => {
-      el.innerHTML = "<p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p>";
-    });
+
     clone.querySelectorAll(".signature-block img").forEach((img) => img.remove());
+    clone.querySelectorAll(".signature-block strong, .signature-block span").forEach((el) => {
+      const txt = (el.textContent || "").trim();
+      if (txt.includes("| S/O") || txt.includes("03")) {
+        el.textContent = "";
+      }
+    });
 
     host.appendChild(clone);
     document.body.appendChild(host);
@@ -295,6 +304,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     </div>
   );
 };
+
 
 
 
