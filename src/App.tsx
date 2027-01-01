@@ -112,18 +112,66 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     usePreparedByDigitalSignature: true,
     useApprovedByDigitalSignature: true,
   },
+  resignation_letter: {
+    templateId: "resignation_letter",
+    title: "Resignation Letter",
+    date: "2027-01-01",
+    referenceNo: "DEU-RSG-2027-01",
+    rawText: "",
+    subject: "Resignation from Organizational Position / Membership",
+    memberName: "",
+    fatherName: "",
+    memberDesignation: "General Member",
+    memberPhone: "",
+    effectiveDate: "2027-01-31",
+    resignationReason: "",
+    additionalRemarks: "Submitted for record; formal acceptance remains subject to executive review.",
+    presidentName: "Komail Ali Khan",
+    presidentSignatoryId: "sig-komail-ali-khan",
+    includeMemberSignature: true,
+    includePresidentApprovalSignature: true,
+    useMemberDigitalSignature: true,
+    usePresidentApprovalDigitalSignature: true,
+    contentHtml:
+      "<p>Respected President and Executive Committee,</p><p>Please accept this letter as formal submission of my resignation from my position/membership with Dast-e-Umeed Welfare Association, effective from the date noted above.</p><p>I am grateful for the opportunity to contribute to the organization&apos;s welfare work and remain available to assist with a smooth handover of any pending responsibilities.</p><p>Sincerely,</p>",
+  },
+  welcome_letter: {
+    templateId: "welcome_letter",
+    title: "Welcome Letter – New Member",
+    date: "2027-01-01",
+    referenceNo: "DEU-WLC-2027-01",
+    rawText: "",
+    subject: "Welcome to Dast-e-Umeed Welfare Association",
+    memberName: "",
+    fatherName: "",
+    memberDesignation: "General Member",
+    memberPhone: "",
+    membershipId: "",
+    joiningDate: "2027-01-01",
+    additionalRemarks: "",
+    presidentName: "Komail Ali Khan",
+    presidentSignatoryId: "sig-komail-ali-khan",
+    includePresidentApprovalSignature: true,
+    usePresidentApprovalDigitalSignature: true,
+    contentHtml:
+      "<p>Dear Member,</p><p>On behalf of Dast-e-Umeed Welfare Association, we are pleased to welcome you as a member of our organization.</p><p>We appreciate your willingness to become part of our mission of serving humanity and supporting deserving individuals and families through our welfare initiatives.</p><p>We look forward to your cooperation, dedication and positive contribution towards our shared goals. Welcome to Dast-e-Umeed Welfare Association.</p><p>Regards,<br/>Komail Ali Khan<br/>President<br/>Dast-e-Umeed Welfare Association</p>",
+  },
 };
 
 const TEMPLATE_SLUGS: Record<TemplateId, string> = {
   official_notes: "official-notes",
   meeting_minutes: "minutes-of-meeting",
   ration_slip: "ration-receiving-slip",
+  resignation_letter: "resignation-letter",
+  welcome_letter: "welcome-letter",
 };
 
 const TEMPLATE_TITLES: Record<TemplateId, string> = {
   official_notes: "Official Notes — Dast-e-Umeed Welfare",
   meeting_minutes: "Minutes of Meeting — Dast-e-Umeed Welfare",
   ration_slip: "Ration Receiving Slip — Dast-e-Umeed Welfare",
+  resignation_letter: "Resignation Letter — Dast-e-Umeed Welfare",
+  welcome_letter: "Welcome Letter – New Member — Dast-e-Umeed Welfare",
 };
 
 function getCleanPath(): string {
@@ -134,6 +182,8 @@ function getTemplateFromPath(): TemplateId {
   const path = getCleanPath();
   if (path === "minutes-of-meeting") return "meeting_minutes";
   if (path === "ration-receiving-slip") return "ration_slip";
+  if (path === "resignation-letter") return "resignation_letter";
+  if (path === "welcome-letter") return "welcome_letter";
   return "official_notes";
 }
 
@@ -308,6 +358,8 @@ export default function App() {
             <option value="official_notes">Official Notes</option>
             <option value="meeting_minutes">Minutes of Meeting</option>
             <option value="ration_slip">Ration Receiving Slip</option>
+            <option value="resignation_letter">Resignation Letter</option>
+            <option value="welcome_letter">Welcome Letter – New Member</option>
           </select>
 
           <div className="relative" ref={menuRef}>
@@ -585,6 +637,149 @@ export default function App() {
             </div>
           )}
 
+          {/* RESIGNATION LETTER FIELDS */}
+          {activeTemplate === "resignation_letter" && (
+            <div className="space-y-2">
+              <input
+                type="text"
+                placeholder="Subject"
+                value={doc.subject || ""}
+                onChange={(e) => updateCurrentDoc({ subject: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  placeholder="Member Full Name *"
+                  value={doc.memberName || ""}
+                  onChange={(e) => updateCurrentDoc({ memberName: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Father's Name (optional)"
+                  value={doc.fatherName || ""}
+                  onChange={(e) => updateCurrentDoc({ fatherName: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  placeholder="Designation"
+                  value={doc.memberDesignation || ""}
+                  onChange={(e) => updateCurrentDoc({ memberDesignation: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Mobile Number (optional)"
+                  value={doc.memberPhone || ""}
+                  onChange={(e) => updateCurrentDoc({ memberPhone: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Effective Resignation Date</label>
+                  <input
+                    type="date"
+                    value={doc.effectiveDate || ""}
+                    onChange={(e) => updateCurrentDoc({ effectiveDate: e.target.value })}
+                    className="w-full border rounded px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Reason (optional)</label>
+                  <input
+                    type="text"
+                    placeholder="Reason for Resignation"
+                    value={doc.resignationReason || ""}
+                    onChange={(e) => updateCurrentDoc({ resignationReason: e.target.value })}
+                    className="w-full border rounded px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+              <input
+                type="text"
+                placeholder="Additional Remarks (optional)"
+                value={doc.additionalRemarks || ""}
+                onChange={(e) => updateCurrentDoc({ additionalRemarks: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
+            </div>
+          )}
+
+          {/* WELCOME LETTER – NEW MEMBER FIELDS */}
+          {activeTemplate === "welcome_letter" && (
+            <div className="space-y-2">
+              <input
+                type="text"
+                placeholder="Subject"
+                value={doc.subject || ""}
+                onChange={(e) => updateCurrentDoc({ subject: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  placeholder="Member Full Name *"
+                  value={doc.memberName || ""}
+                  onChange={(e) => updateCurrentDoc({ memberName: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Father's Name (optional)"
+                  value={doc.fatherName || ""}
+                  onChange={(e) => updateCurrentDoc({ fatherName: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  placeholder="Designation / Membership Category"
+                  value={doc.memberDesignation || ""}
+                  onChange={(e) => updateCurrentDoc({ memberDesignation: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Mobile Number (optional)"
+                  value={doc.memberPhone || ""}
+                  onChange={(e) => updateCurrentDoc({ memberPhone: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  placeholder="Membership ID (optional)"
+                  value={doc.membershipId || ""}
+                  onChange={(e) => updateCurrentDoc({ membershipId: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
+                />
+                <div>
+                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Joining Date</label>
+                  <input
+                    type="date"
+                    value={doc.joiningDate || ""}
+                    onChange={(e) => updateCurrentDoc({ joiningDate: e.target.value })}
+                    className="w-full border rounded px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+              <input
+                type="text"
+                placeholder="Additional Remarks (optional)"
+                value={doc.additionalRemarks || ""}
+                onChange={(e) => updateCurrentDoc({ additionalRemarks: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
+            </div>
+          )}
+
           {/* Rich Text Editor (Keyed by activeTemplate so each template stays independent) */}
           <div>
             <label className="block text-xs font-semibold text-gray-700 mb-1">
@@ -814,6 +1009,168 @@ export default function App() {
                       );
                     })}
                 </div>
+              )}
+            </div>
+          )}
+
+          {/* RESIGNATION LETTER SIGNATURES */}
+          {activeTemplate === "resignation_letter" && (
+            <div className="space-y-2.5 pt-1">
+              <div className="border rounded p-2.5 bg-gray-50/70 space-y-2">
+                <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={doc.includeMemberSignature !== false}
+                    onChange={(e) => updateCurrentDoc({ includeMemberSignature: e.target.checked })}
+                    className="accent-[#065F46]"
+                  />
+                  Resigning Member Signature
+                </label>
+                {doc.includeMemberSignature !== false && (
+                  <>
+                    <select
+                      value={doc.memberSignatoryId || ""}
+                      onChange={(e) => updateCurrentDoc({ memberSignatoryId: e.target.value })}
+                      className="w-full border rounded px-2.5 py-1.5 text-xs bg-white"
+                    >
+                      <option value="">Match by Member Name (Manual / Optional)</option>
+                      {signatureProfiles.filter((p) => p.isActive).map((p) => (
+                        <option key={p.id} value={p.id}>{p.fullName} – {p.designation}</option>
+                      ))}
+                    </select>
+                    <div className="flex gap-3 text-[11px]">
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="rsg-mem-sig"
+                          checked={doc.useMemberDigitalSignature !== false}
+                          onChange={() => updateCurrentDoc({ useMemberDigitalSignature: true })}
+                          className="accent-[#065F46]"
+                        />
+                        Include Digital Signature
+                      </label>
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="rsg-mem-sig"
+                          checked={doc.useMemberDigitalSignature === false}
+                          onChange={() => updateCurrentDoc({ useMemberDigitalSignature: false })}
+                          className="accent-[#065F46]"
+                        />
+                        Without Digital Signature
+                      </label>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="border rounded p-2.5 bg-gray-50/70 space-y-2">
+                <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={doc.includePresidentApprovalSignature !== false}
+                    onChange={(e) => updateCurrentDoc({ includePresidentApprovalSignature: e.target.checked })}
+                    className="accent-[#065F46]"
+                  />
+                  President / Authorized Representative Acknowledgement
+                </label>
+                {doc.includePresidentApprovalSignature !== false && (
+                  <>
+                    <select
+                      value={doc.presidentSignatoryId || "sig-komail-ali-khan"}
+                      onChange={(e) => {
+                        const chosen = signatureProfiles.find((p) => p.id === e.target.value);
+                        updateCurrentDoc({
+                          presidentSignatoryId: e.target.value,
+                          presidentName: chosen?.fullName || doc.presidentName,
+                        });
+                      }}
+                      className="w-full border rounded px-2.5 py-1.5 text-xs bg-white"
+                    >
+                      {signatureProfiles.filter((p) => p.isActive).map((p) => (
+                        <option key={p.id} value={p.id}>{p.fullName} – {p.designation}</option>
+                      ))}
+                    </select>
+                    <div className="flex gap-3 text-[11px]">
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="rsg-pres-sig"
+                          checked={doc.usePresidentApprovalDigitalSignature !== false}
+                          onChange={() => updateCurrentDoc({ usePresidentApprovalDigitalSignature: true })}
+                          className="accent-[#065F46]"
+                        />
+                        Include Digital Signature
+                      </label>
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="rsg-pres-sig"
+                          checked={doc.usePresidentApprovalDigitalSignature === false}
+                          onChange={() => updateCurrentDoc({ usePresidentApprovalDigitalSignature: false })}
+                          className="accent-[#065F46]"
+                        />
+                        Without Digital Signature
+                      </label>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* WELCOME LETTER SIGNATURES */}
+          {activeTemplate === "welcome_letter" && (
+            <div className="border rounded p-2.5 bg-gray-50/70 space-y-2 mt-1">
+              <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={doc.includePresidentApprovalSignature !== false}
+                  onChange={(e) => updateCurrentDoc({ includePresidentApprovalSignature: e.target.checked })}
+                  className="accent-[#065F46]"
+                />
+                President Signature
+              </label>
+              {doc.includePresidentApprovalSignature !== false && (
+                <>
+                  <select
+                    value={doc.presidentSignatoryId || "sig-komail-ali-khan"}
+                    onChange={(e) => {
+                      const chosen = signatureProfiles.find((p) => p.id === e.target.value);
+                      updateCurrentDoc({
+                        presidentSignatoryId: e.target.value,
+                        presidentName: chosen?.fullName || doc.presidentName,
+                      });
+                    }}
+                    className="w-full border rounded px-2.5 py-1.5 text-xs bg-white"
+                  >
+                    {signatureProfiles.filter((p) => p.isActive).map((p) => (
+                      <option key={p.id} value={p.id}>{p.fullName} – {p.designation}</option>
+                    ))}
+                  </select>
+                  <div className="flex gap-3 text-[11px]">
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="wlc-pres-sig"
+                        checked={doc.usePresidentApprovalDigitalSignature !== false}
+                        onChange={() => updateCurrentDoc({ usePresidentApprovalDigitalSignature: true })}
+                        className="accent-[#065F46]"
+                      />
+                      Include Digital Signature
+                    </label>
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="wlc-pres-sig"
+                        checked={doc.usePresidentApprovalDigitalSignature === false}
+                        onChange={() => updateCurrentDoc({ usePresidentApprovalDigitalSignature: false })}
+                        className="accent-[#065F46]"
+                      />
+                      Without Digital Signature
+                    </label>
+                  </div>
+                </>
               )}
             </div>
           )}
@@ -1121,6 +1478,8 @@ export default function App() {
     </div>
   );
 }
+
+
 
 
 

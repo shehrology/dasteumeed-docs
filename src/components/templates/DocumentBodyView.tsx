@@ -347,6 +347,304 @@ export const DocumentBodyView: React.FC<{
     );
   }
 
+  // 4. RESIGNATION LETTER (Submission distinct from formal acceptance)
+  if (doc.templateId === "resignation_letter") {
+    const presidentProfile = findSignatoryByIdOrName(
+      signatureProfiles,
+      doc.presidentSignatoryId,
+      doc.presidentName || "Komail Ali Khan"
+    );
+    const memberProfile = findSignatoryByIdOrName(
+      signatureProfiles,
+      doc.memberSignatoryId,
+      doc.memberName
+    );
+
+    const presidentName = presidentProfile?.fullName || doc.presidentName || "Komail Ali Khan";
+    const presidentDesig = presidentProfile?.designation || "President";
+    const memberName = doc.memberName || memberProfile?.fullName || "Member";
+    const memberDesig = doc.memberDesignation || memberProfile?.designation || "Member";
+
+    const showMember = doc.includeMemberSignature !== false;
+    const showPresident = doc.includePresidentApprovalSignature !== false;
+
+    const memberSig =
+      embedSigs && doc.useMemberDigitalSignature !== false && memberProfile?.isActive
+        ? memberProfile.imageDataUrl
+        : null;
+    const presidentSig =
+      embedSigs && doc.usePresidentApprovalDigitalSignature !== false && presidentProfile?.isActive
+        ? presidentProfile.imageDataUrl
+        : null;
+
+    return (
+      <div className="doc-standard-body space-y-4 text-black bg-white text-[11pt]">
+        <div className="flex items-center justify-between border-b border-gray-400 pb-1.5 text-[10pt] text-black">
+          <div>
+            <span className="font-bold">Ref. No.: </span>
+            <span>{doc.referenceNo || "—"}</span>
+          </div>
+          <div>
+            <span className="font-bold">Date: </span>
+            <span>{formatOfficialDate(doc.date)}</span>
+          </div>
+        </div>
+
+        <div className="border-b border-black pb-1.5 text-[12pt] text-black leading-snug" dir="auto">
+          <span className="font-bold uppercase tracking-wide text-black mr-1.5">Subject:</span>
+          <span className="font-bold text-black">
+            {doc.subject || "Resignation from Organizational Position / Membership"}
+          </span>
+        </div>
+
+        <table className="w-full border-collapse border border-gray-400 text-xs text-black">
+          <tbody>
+            <tr className="border-b border-gray-300">
+              <td className="w-1/2 px-3 py-1.5 border-r border-gray-300">
+                <span className="font-semibold">Member Name: </span>
+                <span dir="auto">{doc.memberName || "—"}</span>
+              </td>
+              <td className="w-1/2 px-3 py-1.5">
+                <span className="font-semibold">Father&apos;s Name: </span>
+                <span dir="auto">{doc.fatherName || "—"}</span>
+              </td>
+            </tr>
+            <tr className="border-b border-gray-300">
+              <td className="px-3 py-1.5 border-r border-gray-300">
+                <span className="font-semibold">Designation: </span>
+                <span dir="auto">{doc.memberDesignation || "—"}</span>
+              </td>
+              <td className="px-3 py-1.5">
+                <span className="font-semibold">Mobile Number: </span>
+                <span dir="ltr">{doc.memberPhone || "—"}</span>
+              </td>
+            </tr>
+            <tr>
+              <td className="px-3 py-1.5 border-r border-gray-300">
+                <span className="font-semibold">Effective Resignation Date: </span>
+                <span>{formatOfficialDate(doc.effectiveDate)}</span>
+              </td>
+              <td className="px-3 py-1.5">
+                <span className="font-semibold">Status: </span>
+                <span>Submitted (Pending Formal Acceptance)</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div
+          className="rich-doc-content text-[11pt] text-black leading-[1.2] text-justify min-h-[160px]"
+          dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
+        />
+
+        {doc.resignationReason && (
+          <p className="text-xs text-black" dir="auto">
+            <strong className="font-bold">Reason for Resignation:</strong> {doc.resignationReason}
+          </p>
+        )}
+
+        {doc.additionalRemarks && (
+          <p className="text-xs text-black" dir="auto">
+            <strong className="font-bold">Additional Remarks:</strong> {doc.additionalRemarks}
+          </p>
+        )}
+
+        {(showMember || showPresident) && (
+          <div
+            className={`signature-block grid ${
+              showMember && showPresident ? "grid-cols-2 gap-12" : "grid-cols-1 max-w-xs"
+            } pt-8 text-[11pt] text-black items-start`}
+          >
+            {showMember && (
+              <div className="space-y-1">
+                <p className="font-bold uppercase tracking-wider text-[10pt] text-black border-b border-black pb-1">
+                  Submitted By (Resigning Member)
+                </p>
+                <p className="pt-1">
+                  <span className="font-semibold">Name: </span>
+                  <span>{memberName}</span>
+                </p>
+                <p>
+                  <span className="font-semibold">Designation: </span>
+                  <span>{memberDesig}</span>
+                </p>
+                <div className="pt-2">
+                  <div className="flex items-end gap-2">
+                    <span className="font-semibold shrink-0 pb-0.5">Signature:</span>
+                    <div className="w-60 border-b border-black pb-1 min-h-[84px] flex items-end justify-center">
+                      {memberSig && (
+                        <SignatureImage
+                          src={memberSig}
+                          alt={`${memberName} Signature`}
+                          maxHeightPx={64}
+                          maxWidthPx={200}
+                          scale={memberProfile?.scale}
+                          align="center"
+                        />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {showPresident && (
+              <div className="space-y-1">
+                <p className="font-bold uppercase tracking-wider text-[10pt] text-black border-b border-black pb-1">
+                  Acknowledged / Reviewed By
+                </p>
+                <p className="pt-1">
+                  <span className="font-semibold">Name: </span>
+                  <span>{presidentName}</span>
+                </p>
+                <p>
+                  <span className="font-semibold">Designation: </span>
+                  <span>{presidentDesig}</span>
+                </p>
+                <div className="pt-2">
+                  <div className="flex items-end gap-2">
+                    <span className="font-semibold shrink-0 pb-0.5">Signature:</span>
+                    <div className="w-60 border-b border-black pb-1 min-h-[84px] flex items-end justify-center">
+                      {presidentSig && (
+                        <SignatureImage
+                          src={presidentSig}
+                          alt={`${presidentName} Signature`}
+                          maxHeightPx={64}
+                          maxWidthPx={200}
+                          scale={presidentProfile?.scale}
+                          align="center"
+                        />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // 5. WELCOME LETTER – NEW MEMBER
+  if (doc.templateId === "welcome_letter") {
+    const presidentProfile = findSignatoryByIdOrName(
+      signatureProfiles,
+      doc.presidentSignatoryId,
+      doc.presidentName || "Komail Ali Khan"
+    );
+    const presidentName = presidentProfile?.fullName || doc.presidentName || "Komail Ali Khan";
+    const presidentDesig = presidentProfile?.designation || "President";
+    const showPresident = doc.includePresidentApprovalSignature !== false;
+    const presidentSig =
+      embedSigs && doc.usePresidentApprovalDigitalSignature !== false && presidentProfile?.isActive
+        ? presidentProfile.imageDataUrl
+        : null;
+
+    return (
+      <div className="doc-standard-body space-y-4 text-black bg-white text-[11pt]">
+        <div className="flex items-center justify-between border-b border-gray-400 pb-1.5 text-[10pt] text-black">
+          <div>
+            <span className="font-bold">Ref. No.: </span>
+            <span>{doc.referenceNo || "—"}</span>
+          </div>
+          <div>
+            <span className="font-bold">Date: </span>
+            <span>{formatOfficialDate(doc.date)}</span>
+          </div>
+        </div>
+
+        <div className="border-b border-black pb-1.5 text-[12pt] text-black leading-snug" dir="auto">
+          <span className="font-bold uppercase tracking-wide text-black mr-1.5">Subject:</span>
+          <span className="font-bold text-black">
+            {doc.subject || "Welcome to Dast-e-Umeed Welfare Association"}
+          </span>
+        </div>
+
+        <table className="w-full border-collapse border border-gray-400 text-xs text-black">
+          <tbody>
+            <tr className="border-b border-gray-300">
+              <td className="w-1/2 px-3 py-1.5 border-r border-gray-300">
+                <span className="font-semibold">Member Name: </span>
+                <span dir="auto">{doc.memberName || "—"}</span>
+              </td>
+              <td className="w-1/2 px-3 py-1.5">
+                <span className="font-semibold">Father&apos;s Name: </span>
+                <span dir="auto">{doc.fatherName || "—"}</span>
+              </td>
+            </tr>
+            <tr className="border-b border-gray-300">
+              <td className="px-3 py-1.5 border-r border-gray-300">
+                <span className="font-semibold">Designation / Category: </span>
+                <span dir="auto">{doc.memberDesignation || "—"}</span>
+              </td>
+              <td className="px-3 py-1.5">
+                <span className="font-semibold">Mobile Number: </span>
+                <span dir="ltr">{doc.memberPhone || "—"}</span>
+              </td>
+            </tr>
+            <tr>
+              <td className="px-3 py-1.5 border-r border-gray-300">
+                <span className="font-semibold">Membership ID: </span>
+                <span>{doc.membershipId || "—"}</span>
+              </td>
+              <td className="px-3 py-1.5">
+                <span className="font-semibold">Joining Date: </span>
+                <span>{formatOfficialDate(doc.joiningDate)}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div
+          className="rich-doc-content text-[11pt] text-black leading-[1.2] text-justify min-h-[180px]"
+          dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
+        />
+
+        {doc.additionalRemarks && (
+          <p className="text-xs text-black" dir="auto">
+            <strong className="font-bold">Remarks:</strong> {doc.additionalRemarks}
+          </p>
+        )}
+
+        {showPresident && (
+          <div className="signature-block grid grid-cols-1 max-w-xs pt-8 text-[11pt] text-black items-start">
+            <div className="space-y-1">
+              <p className="font-bold uppercase tracking-wider text-[10pt] text-black border-b border-black pb-1">
+                President
+              </p>
+              <p className="pt-1">
+                <span className="font-semibold">Name: </span>
+                <span>{presidentName}</span>
+              </p>
+              <p>
+                <span className="font-semibold">Designation: </span>
+                <span>{presidentDesig}</span>
+              </p>
+              <div className="pt-2">
+                <div className="flex items-end gap-2">
+                  <span className="font-semibold shrink-0 pb-0.5">Signature:</span>
+                  <div className="w-60 border-b border-black pb-1 min-h-[84px] flex items-end justify-center">
+                    {presidentSig && (
+                      <SignatureImage
+                        src={presidentSig}
+                        alt={`${presidentName} Signature`}
+                        maxHeightPx={64}
+                        maxWidthPx={200}
+                        scale={presidentProfile?.scale}
+                        align="center"
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   // 3. OFFICIAL NOTES (Multi-Page A4, Per-Signatory Independent Controls & Corrected Positioning)
   const showPrepared = doc.includePreparedBy !== false;
   const showApproved = doc.includeApprovedBy !== false;
@@ -523,6 +821,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 

@@ -1,4 +1,9 @@
-﻿export type TemplateId = "meeting_minutes" | "official_notes" | "ration_slip";
+﻿export type TemplateId =
+  | "meeting_minutes"
+  | "official_notes"
+  | "ration_slip"
+  | "resignation_letter"
+  | "welcome_letter";
 
 export interface DeliveryPerson {
   id: string;
@@ -52,6 +57,22 @@ export interface DocumentInput {
   rationDetails?: string;
   representativeName?: string;
   selectedDeliveryPersons?: DeliveryPerson[];
+  // Resignation Letter & Welcome Letter (shared member metadata fields)
+  memberName?: string;
+  fatherName?: string;
+  memberDesignation?: string;
+  memberPhone?: string;
+  effectiveDate?: string;
+  resignationReason?: string;
+  membershipId?: string;
+  joiningDate?: string;
+  additionalRemarks?: string;
+  presidentSignatoryId?: string;
+  memberSignatoryId?: string;
+  includeMemberSignature?: boolean;
+  includePresidentApprovalSignature?: boolean;
+  useMemberDigitalSignature?: boolean;
+  usePresidentApprovalDigitalSignature?: boolean;
 }
 
 export interface ParsedBlock {
@@ -59,7 +80,3 @@ export interface ParsedBlock {
   text: string;
   isUrdu: boolean;
 }
-
-
-
-
