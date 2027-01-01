@@ -42,7 +42,7 @@ export const DocumentBodyView: React.FC<{
                 <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
                   <span className="font-semibold text-xs text-black" dir="ltr">1. Beneficiary Name</span>
                   <span className="text-gray-400">/</span>
-                  <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.8" }} dir="rtl">راشن وصول کرنے والے کا نام</span>
+                  <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.9" }} dir="rtl">راشن وصول کرنے والے کا نام</span>
                 </div>
               </td>
               <td className="w-[60%] px-3 py-3 align-middle font-medium text-[13.5px] text-black bg-white min-h-[36px]" dir="auto">
@@ -55,7 +55,7 @@ export const DocumentBodyView: React.FC<{
                 <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
                   <span className="font-semibold text-xs text-black" dir="ltr">2. Mobile Number</span>
                   <span className="text-gray-400">/</span>
-                  <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.8" }} dir="rtl">موبائل نمبر</span>
+                  <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.9" }} dir="rtl">موبائل نمبر</span>
                 </div>
               </td>
               <td className="px-3 py-3 align-middle font-medium text-[13.5px] text-black bg-white min-h-[36px]" dir="ltr">
@@ -68,7 +68,7 @@ export const DocumentBodyView: React.FC<{
                 <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
                   <span className="font-semibold text-xs text-black" dir="ltr">3. Complete Address</span>
                   <span className="text-gray-400">/</span>
-                  <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.8" }} dir="rtl">مکمل پتہ</span>
+                  <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.9" }} dir="rtl">مکمل پتہ</span>
                 </div>
               </td>
               <td className="px-3 py-3 align-middle font-medium text-[13.5px] text-black bg-white min-h-[36px]" dir="auto">
@@ -81,7 +81,7 @@ export const DocumentBodyView: React.FC<{
                 <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
                   <span className="font-semibold text-xs text-black" dir="ltr">4. Ration Details</span>
                   <span className="text-gray-400">/</span>
-                  <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.8" }} dir="rtl">راشن کی تفصیلات</span>
+                  <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.9" }} dir="rtl">راشن کی تفصیلات</span>
                 </div>
               </td>
               <td className="px-3 py-2 align-top bg-white break-words">
@@ -123,35 +123,23 @@ export const DocumentBodyView: React.FC<{
               <div className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "18px", lineHeight: "1.9" }} dir="rtl">نمائندہ / راشن پہنچانے والے کے دستخط</div>
             </div>
 
-                                    <div className="divide-y divide-gray-400 text-right">
-              {(() => {
-                const selected = doc.selectedDeliveryPersons || [];
-                const slotCount = Math.max(3, selected.length);
-                return Array.from({ length: slotCount }, (_, idx) => {
-                  const person = selected[idx];
-                  return (
-                    <div key={person?.id || `slot-${idx}`} className="py-3 text-[13px] text-black leading-snug text-right space-y-2.5">
-                      <div className="flex items-end gap-2">
-                        <span className="font-bold shrink-0">{idx + 1}.</span>
-                        <span className="text-[12.5px] font-semibold text-black shrink-0">Name / Mobile:</span>
-                        <div className="flex-1 border-b border-black pb-0.5 text-right min-h-[20px]" dir="auto">
-                          {person ? (
-                            <>
-                              <strong className="font-bold">{person.name}</strong>
-                              {person.fatherName ? <span> | S/O {person.fatherName}</span> : null}
-                              {person.mobile ? <span dir="ltr"> | {person.mobile}</span> : null}
-                            </>
-                          ) : null}
-                        </div>
-                      </div>
-                      <div className="flex items-end gap-2 pl-5">
-                        <span className="text-[12.5px] font-semibold text-black shrink-0">Signature:</span>
-                        <div className="flex-1 border-b border-black pb-0.5 min-h-[48px] pt-2" />
-                      </div>
+                                                <div data-ration-delivery-list="true" className="divide-y divide-gray-300 text-right">
+              {(doc.selectedDeliveryPersons || []).map((person, idx) => (
+                <div key={person.id} className="py-2.5 text-[13px] text-black leading-snug text-right space-y-2">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-bold shrink-0">{idx + 1}.</span>
+                    <div className="flex-1 text-right whitespace-normal" dir="auto">
+                      <strong className="font-bold">{person.name}</strong>
+                      {person.fatherName ? <span> | S/O {person.fatherName}</span> : null}
+                      {person.mobile ? <span dir="ltr" className="whitespace-nowrap"> | {person.mobile}</span> : null}
                     </div>
-                  );
-                });
-              })()}
+                  </div>
+                  <div className="flex items-end gap-2 pl-5 pt-1">
+                    <span className="text-[12.5px] font-semibold text-black shrink-0">Signature:</span>
+                    <div className="flex-1 border-b border-black pb-0.5 min-h-[42px]" />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -1319,6 +1307,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 

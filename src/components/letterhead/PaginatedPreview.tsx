@@ -144,13 +144,25 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     });
 
     clone.querySelectorAll(".signature-block img").forEach((img) => img.remove());
-    clone.querySelectorAll(".signature-block strong, .signature-block span").forEach((el) => {
-      const txt = (el.textContent || "").trim();
-      if (txt.includes("| S/O") || txt.includes("03")) {
-        el.textContent = "";
-      }
-    });
-
+    const deliveryList = clone.querySelector('[data-ration-delivery-list="true"]');
+    if (deliveryList) {
+      deliveryList.innerHTML = [1, 2, 3]
+        .map(
+          (n) => `
+          <div class="py-3 text-[13px] text-black leading-snug text-right space-y-2.5">
+            <div class="flex items-end gap-2">
+              <span class="font-bold shrink-0">${n}.</span>
+              <span class="text-[12.5px] font-semibold text-black shrink-0">Name / Mobile:</span>
+              <div class="flex-1 border-b border-black pb-0.5 min-h-[20px]"></div>
+            </div>
+            <div class="flex items-end gap-2 pl-5 pt-2">
+              <span class="text-[12.5px] font-semibold text-black shrink-0">Signature:</span>
+              <div class="flex-1 border-b border-black pb-0.5 min-h-[48px]"></div>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
     host.appendChild(clone);
     document.body.appendChild(host);
 
@@ -304,6 +316,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     </div>
   );
 };
+
 
 
 
