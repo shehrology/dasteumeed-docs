@@ -10,7 +10,6 @@ import { DeliveryPersonnelSelect } from "./components/ration/DeliveryPersonnelSe
 import { downloadBlankLetterheadDocx, type PaperSize } from "./utils/letterheadDocx";
 import { downloadBlankLetterheadPdf } from "./utils/letterheadPdf";
 import { downloadDocumentPdf } from "./utils/documentPdf";
-import { downloadDocumentDocx } from "./utils/documentDocx";
 import type { SignatureProfile } from "./types/signature";
 import { loadSignatureProfiles, saveSignatureProfiles } from "./utils/signatureStorage";
 import { SignatureManagerModal } from "./components/signatures/SignatureManagerModal";
@@ -127,21 +126,29 @@ const TEMPLATE_TITLES: Record<TemplateId, string> = {
   ration_slip: "Ration Receiving Slip — Dast-e-Umeed Welfare",
 };
 
-function getTemplateFromHash(): TemplateId {
-  const hash = window.location.hash.replace(/^#\/?/, "").trim().toLowerCase();
-  if (hash === "minutes-of-meeting") return "meeting_minutes";
-  if (hash === "ration-receiving-slip") return "ration_slip";
+function getCleanPath(): string {
+  return window.location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
+}
+
+function getTemplateFromPath(): TemplateId {
+  const path = getCleanPath();
+  if (path === "minutes-of-meeting") return "meeting_minutes";
+  if (path === "ration-receiving-slip") return "ration_slip";
   return "official_notes";
 }
 
+function isDigitalSignaturePath(): boolean {
+  return getCleanPath() === "digital-signatures";
+}
+
 export default function App() {
-  const [activeTemplate, setActiveTemplate] = useState<TemplateId>(() => getTemplateFromHash());
+  const [activeTemplate, setActiveTemplate] = useState<TemplateId>(() => getTemplateFromPath());
   const [docsByTemplate, setDocsByTemplate] = useState<Record<TemplateId, DocumentInput>>(DEFAULT_DOCS);
   const [lhMenuOpen, setLhMenuOpen] = useState(false);
   const [downloadingType, setDownloadingType] = useState<string | null>(null);
   const [signatureProfiles, setSignatureProfiles] = useState<SignatureProfile[]>(() => loadSignatureProfiles());
-  const [sigModalOpen, setSigModalOpen] = useState(false);
-  const [exportChoiceMode, setExportChoiceMode] = useState<"PDF" | "DOCX" | null>(null);
+  const [sigModalOpen, setSigModalOpen] = useState<boolean>(() => isDigitalSignaturePath());
+  const [pdfChoiceOpen, setPdfChoiceOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
 
@@ -160,17 +167,26 @@ export default function App() {
   const rendered = useMemo(() => renderTemplatePages(doc), [doc]);
 
   useEffect(() => {
-    const targetHash = `#${TEMPLATE_SLUGS[activeTemplate]}`;
-    if (window.location.hash !== targetHash) {
-      window.history.replaceState(null, "", targetHash);
+    const targetPath = sigModalOpen ? "/digital-signatures" : `/${TEMPLATE_SLUGS[activeTemplate]}`;
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.replaceState(null, "", targetPath);
     }
-    document.title = TEMPLATE_TITLES[activeTemplate];
-  }, [activeTemplate]);
+    document.title = sigModalOpen
+      ? "Digital Signatures — Dast-e-Umeed Welfare"
+      : TEMPLATE_TITLES[activeTemplate];
+  }, [activeTemplate, sigModalOpen]);
 
   useEffect(() => {
-    const onHashChange = () => setActiveTemplate(getTemplateFromHash());
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    const onPopState = () => {
+      if (isDigitalSignaturePath()) {
+        setSigModalOpen(true);
+      } else {
+        setSigModalOpen(false);
+        setActiveTemplate(getTemplateFromPath());
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   useEffect(() => {
@@ -215,18 +231,6 @@ export default function App() {
   const handleSaveSignatureProfiles = (next: SignatureProfile[]) => {
     setSignatureProfiles(next);
     saveSignatureProfiles(next);
-  };
-
-  const executeExportDocx = async (includeSigs: boolean) => {
-    try {
-      setDownloadingType("DOCX");
-      await downloadDocumentDocx(doc, signatureProfiles, includeSigs);
-    } catch (err) {
-      console.error(err);
-      alert("DOCX export mein masla aaya.");
-    } finally {
-      setDownloadingType(null);
-    }
   };
 
   const executeDownloadPdf = async (includeSigs: boolean) => {
@@ -348,19 +352,9 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setExportChoiceMode("DOCX")}
+            onClick={() => setPdfChoiceOpen(true)}
             disabled={Boolean(downloadingType)}
-            className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer disabled:opacity-60"
-          >
-            <FileText className="w-3.5 h-3.5" />
-            {downloadingType === "DOCX" ? "Exporting..." : "Export DOCX"}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setExportChoiceMode("PDF")}
-            disabled={Boolean(downloadingType)}
-            className="flex items-center gap-1.5 bg-white text-[#065F46] px-3.5 py-1.5 rounded text-xs font-bold hover:bg-emerald-50 cursor-pointer disabled:opacity-60"
+            className="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 px-3.5 py-1.5 rounded text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
           >
             <FileDown className="w-4 h-4" />
             {downloadingType === "PDF" ? "Generating PDF..." : "Generate / Download PDF"}
@@ -892,12 +886,12 @@ export default function App() {
         onSaveProfiles={handleSaveSignatureProfiles}
       />
 
-      {exportChoiceMode && (
+      {pdfChoiceOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-md border border-gray-200 overflow-hidden">
             <div className="px-5 py-3 bg-[#065F46] text-white">
               <h3 className="text-sm font-bold">
-                Include Digital Signatures in {exportChoiceMode}?
+                Include Digital Signatures in PDF?
               </h3>
             </div>
             <div className="p-5 space-y-3 text-xs text-gray-700">
@@ -906,10 +900,8 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    const mode = exportChoiceMode;
-                    setExportChoiceMode(null);
-                    if (mode === "PDF") executeDownloadPdf(true);
-                    else executeExportDocx(true);
+                    setPdfChoiceOpen(false);
+                    executeDownloadPdf(true);
                   }}
                   className="w-full text-left px-3.5 py-2.5 rounded border border-[#065F46] bg-emerald-50 hover:bg-emerald-100 font-semibold text-[#065F46] cursor-pointer"
                 >
@@ -918,10 +910,8 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    const mode = exportChoiceMode;
-                    setExportChoiceMode(null);
-                    if (mode === "PDF") executeDownloadPdf(false);
-                    else executeExportDocx(false);
+                    setPdfChoiceOpen(false);
+                    executeDownloadPdf(false);
                   }}
                   className="w-full text-left px-3.5 py-2.5 rounded border border-gray-300 bg-white hover:bg-gray-50 font-semibold text-gray-800 cursor-pointer"
                 >
@@ -931,7 +921,7 @@ export default function App() {
               <div className="flex justify-end pt-2">
                 <button
                   type="button"
-                  onClick={() => setExportChoiceMode(null)}
+                  onClick={() => setPdfChoiceOpen(false)}
                   className="text-xs text-gray-500 hover:underline cursor-pointer"
                 >
                   Cancel
@@ -944,4 +934,5 @@ export default function App() {
     </div>
   );
 }
+
 
