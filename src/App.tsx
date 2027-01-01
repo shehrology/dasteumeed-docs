@@ -115,8 +115,27 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
   },
 };
 
+const TEMPLATE_SLUGS: Record<TemplateId, string> = {
+  official_notes: "official-notes",
+  meeting_minutes: "minutes-of-meeting",
+  ration_slip: "ration-receiving-slip",
+};
+
+const TEMPLATE_TITLES: Record<TemplateId, string> = {
+  official_notes: "Official Notes — Dast-e-Umeed Welfare",
+  meeting_minutes: "Minutes of Meeting — Dast-e-Umeed Welfare",
+  ration_slip: "Ration Receiving Slip — Dast-e-Umeed Welfare",
+};
+
+function getTemplateFromHash(): TemplateId {
+  const hash = window.location.hash.replace(/^#\/?/, "").trim().toLowerCase();
+  if (hash === "minutes-of-meeting") return "meeting_minutes";
+  if (hash === "ration-receiving-slip") return "ration_slip";
+  return "official_notes";
+}
+
 export default function App() {
-  const [activeTemplate, setActiveTemplate] = useState<TemplateId>("meeting_minutes");
+  const [activeTemplate, setActiveTemplate] = useState<TemplateId>(() => getTemplateFromHash());
   const [docsByTemplate, setDocsByTemplate] = useState<Record<TemplateId, DocumentInput>>(DEFAULT_DOCS);
   const [lhMenuOpen, setLhMenuOpen] = useState(false);
   const [downloadingType, setDownloadingType] = useState<string | null>(null);
@@ -139,6 +158,20 @@ export default function App() {
   };
 
   const rendered = useMemo(() => renderTemplatePages(doc), [doc]);
+
+  useEffect(() => {
+    const targetHash = `#${TEMPLATE_SLUGS[activeTemplate]}`;
+    if (window.location.hash !== targetHash) {
+      window.history.replaceState(null, "", targetHash);
+    }
+    document.title = TEMPLATE_TITLES[activeTemplate];
+  }, [activeTemplate]);
+
+  useEffect(() => {
+    const onHashChange = () => setActiveTemplate(getTemplateFromHash());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -262,8 +295,8 @@ export default function App() {
             aria-label="Select Template"
             className="bg-white text-[#065F46] px-3 py-1.5 rounded text-xs font-semibold border border-emerald-200 cursor-pointer"
           >
-            <option value="meeting_minutes">Minutes of Meeting</option>
             <option value="official_notes">Official Notes</option>
+            <option value="meeting_minutes">Minutes of Meeting</option>
             <option value="ration_slip">Ration Receiving Slip</option>
           </select>
 
@@ -911,3 +944,4 @@ export default function App() {
     </div>
   );
 }
+
