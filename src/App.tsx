@@ -1,5 +1,5 @@
 ﻿import { useState, useMemo, useEffect, useRef } from "react";
-import { Printer, Sparkles, Download, ChevronDown, FileText, Plus, Trash2 } from "lucide-react";
+import { FileDown, Sparkles, Download, ChevronDown, FileText, Plus, Trash2 } from "lucide-react";
 import "./styles/tokens.css";
 import "./styles/print-a4.css";
 import { LetterheadFrame } from "./components/letterhead/LetterheadFrame";
@@ -10,6 +10,7 @@ import { RichTextEditor } from "./components/editor/RichTextEditor";
 import { DeliveryPersonnelSelect } from "./components/ration/DeliveryPersonnelSelect";
 import { downloadBlankLetterheadDocx, type PaperSize } from "./utils/letterheadDocx";
 import { downloadBlankLetterheadPdf } from "./utils/letterheadPdf";
+import { downloadDocumentPdf } from "./utils/documentPdf";
 import { formatMeetingTime } from "./utils/formatter";
 
 const PARTICIPANT_OPTIONS = [
@@ -86,6 +87,7 @@ export default function App() {
   const [lhMenuOpen, setLhMenuOpen] = useState(false);
   const [downloadingType, setDownloadingType] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
 
   const doc = docsByTemplate[activeTemplate];
 
@@ -140,6 +142,19 @@ export default function App() {
     }));
   };
 
+  const handleDownloadDocumentPdf = async () => {
+    if (!previewRef.current) return;
+    try {
+      setDownloadingType("PDF");
+      const safeRef = (doc.referenceNo || doc.date || "document").replace(/[^a-zA-Z0-9-_]/g, "-");
+      await downloadDocumentPdf(previewRef.current, `Dast-e-Umeed-${activeTemplate}-${safeRef}.pdf`);
+    } catch (err) {
+      console.error(err);
+      alert("PDF generate karne mein masla aaya. Dobara koshish karein.");
+    } finally {
+      setDownloadingType(null);
+    }
+  };
   const handleBlankPdf = async (size: PaperSize) => {
     setLhMenuOpen(false);
     try {
@@ -229,11 +244,12 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => window.print()}
-            className="flex items-center gap-1.5 bg-white text-[#065F46] px-3.5 py-1.5 rounded text-xs font-bold hover:bg-emerald-50 cursor-pointer"
+            onClick={handleDownloadDocumentPdf}
+            disabled={Boolean(downloadingType)}
+            className="flex items-center gap-1.5 bg-white text-[#065F46] px-3.5 py-1.5 rounded text-xs font-bold hover:bg-emerald-50 cursor-pointer disabled:opacity-60"
           >
-            <Printer className="w-4 h-4" />
-            Generate / Download PDF
+            <FileDown className="w-4 h-4" />
+            {downloadingType === "PDF" ? "Generating PDF..." : "Generate / Download PDF"}
           </button>
         </div>
       </header>
@@ -533,7 +549,7 @@ export default function App() {
 
         {/* Right Live Preview */}
         <section className="lg:col-span-7 flex flex-col items-center gap-3 overflow-auto max-h-[calc(100vh-96px)]">
-          <div className="origin-top scale-[0.72] sm:scale-[0.82] print:scale-100">
+          <div ref={previewRef} className="origin-top scale-[0.72] sm:scale-[0.82] print:scale-100">
             <LetterheadFrame
               documentLabel={rendered.label}
               referenceNo={doc.referenceNo}
@@ -556,6 +572,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
