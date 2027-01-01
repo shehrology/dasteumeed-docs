@@ -70,9 +70,110 @@ export function recordSignatureAudit(
   }
 }
 
+function findSignatureCropBounds(
+  alphaOrMask: Uint8Array,
+  w: number,
+  h: number
+): { minX: number; minY: number; maxX: number; maxY: number } | null {
+  const visited = new Uint8Array(w * h);
+  const components: {
+    area: number;
+    minX: number;
+    minY: number;
+    maxX: number;
+    maxY: number;
+  }[] = [];
+
+  const dirs = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ];
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const start = y * w + x;
+      if (visited[start] || !alphaOrMask[start]) continue;
+
+      const stack = [start];
+      visited[start] = 1;
+      let area = 0;
+      let minX = x;
+      let maxX = x;
+      let minY = y;
+      let maxY = y;
+
+      while (stack.length > 0) {
+        const cur = stack.pop()!;
+        const cx = cur % w;
+        const cy = (cur - cx) / w;
+        area++;
+        if (cx < minX) minX = cx;
+        if (cx > maxX) maxX = cx;
+        if (cy < minY) minY = cy;
+        if (cy > maxY) maxY = cy;
+
+        for (let d = 0; d < 4; d++) {
+          const nx = cx + dirs[d][0];
+          const ny = cy + dirs[d][1];
+          if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+          const nIdx = ny * w + nx;
+          if (!visited[nIdx] && alphaOrMask[nIdx]) {
+            visited[nIdx] = 1;
+            stack.push(nIdx);
+          }
+        }
+      }
+
+      const compW = maxX - minX + 1;
+      const compH = maxY - minY + 1;
+      const isBottomBanner =
+        minY > h * 0.72 && compW > w * 0.35 && compH < h * 0.22;
+
+      if (!isBottomBanner && area >= 12) {
+        components.push({ area, minX, minY, maxX, maxY });
+      }
+    }
+  }
+
+  if (components.length === 0) return null;
+
+  components.sort((a, b) => b.area - a.area);
+  const primary = components[0];
+
+  // Merge nearby signature strokes that belong to the same signature
+  let minX = primary.minX;
+  let minY = primary.minY;
+  let maxX = primary.maxX;
+  let maxY = primary.maxY;
+  const mergeGap = Math.max(24, Math.round(Math.min(w, h) * 0.08));
+
+  for (let i = 1; i < components.length; i++) {
+    const c = components[i];
+    const closeX = c.minX <= maxX + mergeGap && c.maxX >= minX - mergeGap;
+    const closeY = c.minY <= maxY + mergeGap && c.maxY >= minY - mergeGap;
+    if (closeX && closeY) {
+      minX = Math.min(minX, c.minX);
+      minY = Math.min(minY, c.minY);
+      maxX = Math.max(maxX, c.maxX);
+      maxY = Math.max(maxY, c.maxY);
+    }
+  }
+
+  const pad = 10;
+  return {
+    minX: Math.max(0, minX - pad),
+    minY: Math.max(0, minY - pad),
+    maxX: Math.min(w - 1, maxX + pad),
+    maxY: Math.min(h - 1, maxY + pad),
+  };
+}
+
 /**
- * Converts any uploaded image (JPG, JPEG, PNG, WEBP) to a normalized PNG
- * and removes outer/light white background automatically.
+ * Converts any uploaded image (JPG, JPEG, PNG, WEBP) to a transparent PNG,
+ * crops only the signature strokes (removing bottom watermark bars),
+ * and normalizes the ink to bold dark blue for clear PDF rendering.
  */
 export async function readAndPrepareSignatureImage(
   file: File
@@ -99,7 +200,6 @@ export async function readAndPrepareSignatureImage(
     el.src = rawDataUrl;
   });
 
-  // Cap very large phone camera photos so localStorage stays reliable while preserving ink clarity
   const maxSide = 1200;
   let w = img.naturalWidth || 600;
   let h = img.naturalHeight || 300;
@@ -121,7 +221,7 @@ export async function readAndPrepareSignatureImage(
   const imageData = ctx.getImageData(0, 0, w, h);
   const px = imageData.data;
 
-  // Flood-fill from borders to remove white/off-white background without erasing enclosed ink loops
+  // Flood-fill from borders to remove white/off-white background
   const visited = new Uint8Array(w * h);
   const queue = new Int32Array(w * h);
   let head = 0;
@@ -133,15 +233,13 @@ export async function readAndPrepareSignatureImage(
     const r = px[p];
     const g = px[p + 1];
     const b = px[p + 2];
-    const maxC = Math.max(r, g, b);
-    const minC = Math.min(r, g, b);
     const brightness = (r + g + b) / 3;
-    return brightness >= 210 && maxC - minC <= 32;
+    const sat = Math.max(r, g, b) - Math.min(r, g, b);
+    return brightness >= 205 && sat <= 36;
   };
 
   const enqueue = (idx: number) => {
-    if (visited[idx]) return;
-    if (!isBgCandidate(idx)) return;
+    if (visited[idx] || !isBgCandidate(idx)) return;
     visited[idx] = 1;
     queue[tail++] = idx;
   };
@@ -159,67 +257,81 @@ export async function readAndPrepareSignatureImage(
     const idx = queue[head++];
     const x = idx % w;
     const y = (idx - x) / w;
-
     if (x > 0) enqueue(idx - 1);
     if (x < w - 1) enqueue(idx + 1);
     if (y > 0) enqueue(idx - w);
     if (y < h - 1) enqueue(idx + w);
   }
 
-  // Erase exterior background & soften near-white edge halo
+  const inkMask = new Uint8Array(w * h);
+
+  // Convert remaining signature pixels to dark blue (#122C6F) with alpha preserved
   for (let i = 0; i < w * h; i++) {
-    if (visited[i]) {
-      px[i * 4 + 3] = 0;
-    } else {
-      const p = i * 4;
-      const r = px[p];
-      const g = px[p + 1];
-      const b = px[p + 2];
-      const brightness = (r + g + b) / 3;
-      const saturation = Math.max(r, g, b) - Math.min(r, g, b);
-      if (brightness > 238 && saturation < 18) {
-        px[p + 3] = Math.min(px[p + 3], 35);
-      }
+    const p = i * 4;
+    const alpha = px[p + 3];
+    if (visited[i] || alpha < 24) {
+      px[p + 3] = 0;
+      continue;
+    }
+
+    const r = px[p];
+    const g = px[p + 1];
+    const b = px[p + 2];
+    const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+    const darkness = Math.max(0.25, Math.min(1, (1 - luma) * 1.45));
+
+    px[p] = 18;     // Dark Blue R
+    px[p + 1] = 44; // Dark Blue G
+    px[p + 2] = 111;// Dark Blue B
+    px[p + 3] = Math.min(255, Math.round(Math.max(alpha, darkness * 255)));
+
+    if (px[p + 3] > 60) {
+      inkMask[i] = 1;
     }
   }
 
   ctx.putImageData(imageData, 0, 0);
 
-  // Trim extra transparent padding automatically
-  let minX = w, minY = h, maxX = -1, maxY = -1;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      if (px[(y * w + x) * 4 + 3] > 24) {
-        if (x < minX) minX = x;
-        if (y < minY) minY = y;
-        if (x > maxX) maxX = x;
-        if (y > maxY) maxY = y;
-      }
+  // Thicken/bolden faint ballpoint strokes so they stay crisp in PDFs
+  const boldCanvas = document.createElement("canvas");
+  boldCanvas.width = w;
+  boldCanvas.height = h;
+  const boldCtx = boldCanvas.getContext("2d");
+  if (boldCtx) {
+    boldCtx.drawImage(canvas, 0, 0);
+    boldCtx.globalAlpha = 0.55;
+    for (const [dx, dy] of [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ]) {
+      boldCtx.drawImage(canvas, dx, dy);
     }
+    boldCtx.globalAlpha = 1;
   }
 
-  if (maxX >= minX && maxY >= minY) {
-    const pad = 8;
-    const sx = Math.max(0, minX - pad);
-    const sy = Math.max(0, minY - pad);
-    const sw = Math.min(w - sx, maxX - minX + 1 + pad * 2);
-    const sh = Math.min(h - sy, maxY - minY + 1 + pad * 2);
+  const sourceCanvas = boldCanvas;
+  const bounds = findSignatureCropBounds(inkMask, w, h);
 
+  if (bounds) {
+    const cw = Math.max(1, bounds.maxX - bounds.minX + 1);
+    const ch = Math.max(1, bounds.maxY - bounds.minY + 1);
     const out = document.createElement("canvas");
-    out.width = sw;
-    out.height = sh;
+    out.width = cw;
+    out.height = ch;
     const outCtx = out.getContext("2d");
     if (outCtx) {
-      outCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
-      return { dataUrl: out.toDataURL("image/png"), width: sw, height: sh };
+      outCtx.drawImage(sourceCanvas, bounds.minX, bounds.minY, cw, ch, 0, 0, cw, ch);
+      return { dataUrl: out.toDataURL("image/png"), width: cw, height: ch };
     }
   }
 
-  return { dataUrl: canvas.toDataURL("image/png"), width: w, height: h };
+  return { dataUrl: sourceCanvas.toDataURL("image/png"), width: w, height: h };
 }
 
 /**
- * Trims empty transparent margins around a PNG signature while preserving transparency and proportions.
+ * Smart Auto-Crop: trims transparent margins and excludes bottom watermark bars.
  */
 export async function autoTrimTransparentPng(
   dataUrl: string
@@ -241,37 +353,24 @@ export async function autoTrimTransparentPng(
 
   ctx.drawImage(img, 0, 0);
   const { data } = ctx.getImageData(0, 0, w, h);
-
-  let minX = w, minY = h, maxX = -1, maxY = -1;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      if (data[(y * w + x) * 4 + 3] > 12) {
-        if (x < minX) minX = x;
-        if (y < minY) minY = y;
-        if (x > maxX) maxX = x;
-        if (y > maxY) maxY = y;
-      }
-    }
+  const mask = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    if (data[i * 4 + 3] > 24) mask[i] = 1;
   }
 
-  if (maxX < minX || maxY < minY) {
-    return { dataUrl, width: w, height: h };
-  }
+  const bounds = findSignatureCropBounds(mask, w, h);
+  if (!bounds) return { dataUrl, width: w, height: h };
 
-  const pad = 6;
-  const sx = Math.max(0, minX - pad);
-  const sy = Math.max(0, minY - pad);
-  const sw = Math.min(w - sx, maxX - minX + 1 + pad * 2);
-  const sh = Math.min(h - sy, maxY - minY + 1 + pad * 2);
-
+  const cw = Math.max(1, bounds.maxX - bounds.minX + 1);
+  const ch = Math.max(1, bounds.maxY - bounds.minY + 1);
   const out = document.createElement("canvas");
-  out.width = sw;
-  out.height = sh;
+  out.width = cw;
+  out.height = ch;
   const outCtx = out.getContext("2d");
   if (!outCtx) return { dataUrl, width: w, height: h };
 
-  outCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
-  return { dataUrl: out.toDataURL("image/png"), width: sw, height: sh };
+  outCtx.drawImage(canvas, bounds.minX, bounds.minY, cw, ch, 0, 0, cw, ch);
+  return { dataUrl: out.toDataURL("image/png"), width: cw, height: ch };
 }
 
 export function findActiveSignatureByName(
