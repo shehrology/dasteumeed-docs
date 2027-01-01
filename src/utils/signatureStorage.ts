@@ -142,7 +142,6 @@ function findSignatureCropBounds(
   components.sort((a, b) => b.area - a.area);
   const primary = components[0];
 
-  // Merge nearby signature strokes that belong to the same signature
   let minX = primary.minX;
   let minY = primary.minY;
   let maxX = primary.maxX;
@@ -172,8 +171,8 @@ function findSignatureCropBounds(
 
 /**
  * Converts any uploaded image (JPG, JPEG, PNG, WEBP) to a transparent PNG,
- * crops only the signature strokes (removing bottom watermark bars),
- * and normalizes the ink to bold dark blue for clear PDF rendering.
+ * preserves original signature strokes without smearing/blobbing,
+ * and crops tightly to the signature bounds.
  */
 export async function readAndPrepareSignatureImage(
   file: File
@@ -221,7 +220,7 @@ export async function readAndPrepareSignatureImage(
   const imageData = ctx.getImageData(0, 0, w, h);
   const px = imageData.data;
 
-  // Flood-fill from borders to remove white/off-white background
+  // Flood-fill from borders to remove white/off-white background while keeping loops intact
   const visited = new Uint8Array(w * h);
   const queue = new Int32Array(w * h);
   let head = 0;
@@ -265,11 +264,11 @@ export async function readAndPrepareSignatureImage(
 
   const inkMask = new Uint8Array(w * h);
 
-  // Convert remaining signature pixels to dark blue (#122C6F) with alpha preserved
+  // Erase exterior background and soften near-white edge halo without recoloring ink
   for (let i = 0; i < w * h; i++) {
     const p = i * 4;
     const alpha = px[p + 3];
-    if (visited[i] || alpha < 24) {
+    if (visited[i] || alpha < 20) {
       px[p + 3] = 0;
       continue;
     }
@@ -277,43 +276,20 @@ export async function readAndPrepareSignatureImage(
     const r = px[p];
     const g = px[p + 1];
     const b = px[p + 2];
-    const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-    const darkness = Math.max(0.25, Math.min(1, (1 - luma) * 1.45));
+    const brightness = (r + g + b) / 3;
+    const sat = Math.max(r, g, b) - Math.min(r, g, b);
+    if (brightness >= 232 && sat <= 22) {
+      px[p + 3] = Math.min(alpha, 35);
+    }
 
-    px[p] = 18;     // Dark Blue R
-    px[p + 1] = 44; // Dark Blue G
-    px[p + 2] = 111;// Dark Blue B
-    px[p + 3] = Math.min(255, Math.round(Math.max(alpha, darkness * 255)));
-
-    if (px[p + 3] > 60) {
+    if (px[p + 3] > 50) {
       inkMask[i] = 1;
     }
   }
 
   ctx.putImageData(imageData, 0, 0);
 
-  // Thicken/bolden faint ballpoint strokes so they stay crisp in PDFs
-  const boldCanvas = document.createElement("canvas");
-  boldCanvas.width = w;
-  boldCanvas.height = h;
-  const boldCtx = boldCanvas.getContext("2d");
-  if (boldCtx) {
-    boldCtx.drawImage(canvas, 0, 0);
-    boldCtx.globalAlpha = 0.55;
-    for (const [dx, dy] of [
-      [-1, 0],
-      [1, 0],
-      [0, -1],
-      [0, 1],
-    ]) {
-      boldCtx.drawImage(canvas, dx, dy);
-    }
-    boldCtx.globalAlpha = 1;
-  }
-
-  const sourceCanvas = boldCanvas;
   const bounds = findSignatureCropBounds(inkMask, w, h);
-
   if (bounds) {
     const cw = Math.max(1, bounds.maxX - bounds.minX + 1);
     const ch = Math.max(1, bounds.maxY - bounds.minY + 1);
@@ -322,12 +298,12 @@ export async function readAndPrepareSignatureImage(
     out.height = ch;
     const outCtx = out.getContext("2d");
     if (outCtx) {
-      outCtx.drawImage(sourceCanvas, bounds.minX, bounds.minY, cw, ch, 0, 0, cw, ch);
+      outCtx.drawImage(canvas, bounds.minX, bounds.minY, cw, ch, 0, 0, cw, ch);
       return { dataUrl: out.toDataURL("image/png"), width: cw, height: ch };
     }
   }
 
-  return { dataUrl: sourceCanvas.toDataURL("image/png"), width: w, height: h };
+  return { dataUrl: canvas.toDataURL("image/png"), width: w, height: h };
 }
 
 /**
