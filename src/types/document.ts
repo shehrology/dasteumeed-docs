@@ -36,6 +36,8 @@ export interface DocumentInput {
   closing?: string;
   includePreparedBy?: boolean;
   includeApprovedBy?: boolean;
+  preparedBySignatoryId?: string;
+  approvedBySignatoryId?: string;
   includeDigitalSignatures?: boolean;
   extraSignatoryIds?: string[];
   usePresidentDigitalSignature?: boolean;
@@ -57,6 +59,7 @@ export interface ParsedBlock {
   text: string;
   isUrdu: boolean;
 }
+
 
 
 

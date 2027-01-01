@@ -602,102 +602,135 @@ export default function App() {
             />
           </div>
 
-          {/* OFFICIAL NOTES: Prepared By & Approved By (Independent Digital Signature Controls) */}
+          {/* OFFICIAL NOTES: Prepared By & Approved By (Dynamic Active Signatories) */}
           {activeTemplate === "official_notes" && (
             <div className="space-y-2.5 pt-1">
               <div className="border rounded p-2.5 bg-gray-50/70 space-y-2">
-                <p className="text-[11px] font-semibold text-gray-700">Prepared By</p>
-                <div className="flex flex-wrap gap-2">
-                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
-                    <input
-                      type="checkbox"
-                      checked={doc.includePreparedBy !== false}
-                      onChange={(e) => updateCurrentDoc({ includePreparedBy: e.target.checked })}
-                      className="accent-[#065F46]"
-                    />
-                    Danyal Siraj – Information Secretary
-                  </label>
-                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-semibold text-gray-700">Prepared By</p>
+                  <label className="flex items-center gap-1.5 text-[11px] cursor-pointer text-gray-600">
                     <input
                       type="checkbox"
                       checked={doc.includePreparedBy === false}
                       onChange={(e) => updateCurrentDoc({ includePreparedBy: !e.target.checked })}
                       className="accent-[#065F46]"
                     />
-                    None
+                    None (Hide)
                   </label>
                 </div>
+
                 {doc.includePreparedBy !== false && (
-                  <div className="flex flex-wrap gap-3 pl-1 text-[11px] text-gray-700">
-                    <label className="flex items-center gap-1 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="off-prep-sig"
-                        checked={doc.usePreparedByDigitalSignature !== false}
-                        onChange={() => updateCurrentDoc({ usePreparedByDigitalSignature: true })}
-                        className="accent-[#065F46]"
-                      />
-                      Include Digital Signature
-                    </label>
-                    <label className="flex items-center gap-1 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="off-prep-sig"
-                        checked={doc.usePreparedByDigitalSignature === false}
-                        onChange={() => updateCurrentDoc({ usePreparedByDigitalSignature: false })}
-                        className="accent-[#065F46]"
-                      />
-                      Without Digital Signature
-                    </label>
-                  </div>
+                  <>
+                    <select
+                      aria-label="Select Prepared By Signatory"
+                      value={doc.preparedBySignatoryId || "sig-danyal-siraj"}
+                      onChange={(e) => {
+                        const chosen = signatureProfiles.find((p) => p.id === e.target.value);
+                        updateCurrentDoc({
+                          includePreparedBy: true,
+                          preparedBySignatoryId: e.target.value,
+                          preparedBy: chosen?.fullName || doc.preparedBy,
+                          designation: chosen?.designation || doc.designation,
+                        });
+                      }}
+                      className="w-full border rounded px-2.5 py-1.5 text-xs bg-white"
+                    >
+                      {signatureProfiles
+                        .filter((p) => p.isActive || p.id === (doc.preparedBySignatoryId || "sig-danyal-siraj"))
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.fullName}{p.designation ? ` – ${p.designation}` : ""}{!p.isActive ? " (Inactive)" : ""}
+                          </option>
+                        ))}
+                    </select>
+
+                    <div className="flex flex-wrap gap-3 pl-1 text-[11px] text-gray-700">
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="off-prep-sig"
+                          checked={doc.usePreparedByDigitalSignature !== false}
+                          onChange={() => updateCurrentDoc({ usePreparedByDigitalSignature: true })}
+                          className="accent-[#065F46]"
+                        />
+                        Include Digital Signature
+                      </label>
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="off-prep-sig"
+                          checked={doc.usePreparedByDigitalSignature === false}
+                          onChange={() => updateCurrentDoc({ usePreparedByDigitalSignature: false })}
+                          className="accent-[#065F46]"
+                        />
+                        Without Digital Signature
+                      </label>
+                    </div>
+                  </>
                 )}
               </div>
 
               <div className="border rounded p-2.5 bg-gray-50/70 space-y-2">
-                <p className="text-[11px] font-semibold text-gray-700">Approved By</p>
-                <div className="flex flex-wrap gap-2">
-                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
-                    <input
-                      type="checkbox"
-                      checked={doc.includeApprovedBy !== false}
-                      onChange={(e) => updateCurrentDoc({ includeApprovedBy: e.target.checked })}
-                      className="accent-[#065F46]"
-                    />
-                    Komail Ali Khan – President
-                  </label>
-                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-semibold text-gray-700">Approved By</p>
+                  <label className="flex items-center gap-1.5 text-[11px] cursor-pointer text-gray-600">
                     <input
                       type="checkbox"
                       checked={doc.includeApprovedBy === false}
                       onChange={(e) => updateCurrentDoc({ includeApprovedBy: !e.target.checked })}
                       className="accent-[#065F46]"
                     />
-                    None
+                    None (Hide)
                   </label>
                 </div>
+
                 {doc.includeApprovedBy !== false && (
-                  <div className="flex flex-wrap gap-3 pl-1 text-[11px] text-gray-700">
-                    <label className="flex items-center gap-1 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="off-app-sig"
-                        checked={doc.useApprovedByDigitalSignature !== false}
-                        onChange={() => updateCurrentDoc({ useApprovedByDigitalSignature: true })}
-                        className="accent-[#065F46]"
-                      />
-                      Include Digital Signature
-                    </label>
-                    <label className="flex items-center gap-1 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="off-app-sig"
-                        checked={doc.useApprovedByDigitalSignature === false}
-                        onChange={() => updateCurrentDoc({ useApprovedByDigitalSignature: false })}
-                        className="accent-[#065F46]"
-                      />
-                      Without Digital Signature
-                    </label>
-                  </div>
+                  <>
+                    <select
+                      aria-label="Select Approved By Signatory"
+                      value={doc.approvedBySignatoryId || "sig-komail-ali-khan"}
+                      onChange={(e) => {
+                        const chosen = signatureProfiles.find((p) => p.id === e.target.value);
+                        updateCurrentDoc({
+                          includeApprovedBy: true,
+                          approvedBySignatoryId: e.target.value,
+                          approvedBy: chosen?.fullName || doc.approvedBy,
+                        });
+                      }}
+                      className="w-full border rounded px-2.5 py-1.5 text-xs bg-white"
+                    >
+                      {signatureProfiles
+                        .filter((p) => p.isActive || p.id === (doc.approvedBySignatoryId || "sig-komail-ali-khan"))
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.fullName}{p.designation ? ` – ${p.designation}` : ""}{!p.isActive ? " (Inactive)" : ""}
+                          </option>
+                        ))}
+                    </select>
+
+                    <div className="flex flex-wrap gap-3 pl-1 text-[11px] text-gray-700">
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="off-app-sig"
+                          checked={doc.useApprovedByDigitalSignature !== false}
+                          onChange={() => updateCurrentDoc({ useApprovedByDigitalSignature: true })}
+                          className="accent-[#065F46]"
+                        />
+                        Include Digital Signature
+                      </label>
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="off-app-sig"
+                          checked={doc.useApprovedByDigitalSignature === false}
+                          onChange={() => updateCurrentDoc({ useApprovedByDigitalSignature: false })}
+                          className="accent-[#065F46]"
+                        />
+                        Without Digital Signature
+                      </label>
+                    </div>
+                  </>
                 )}
               </div>
             </div>
@@ -1006,6 +1039,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

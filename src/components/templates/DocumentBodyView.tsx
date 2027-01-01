@@ -2,7 +2,7 @@
 import type { DocumentInput, ParsedBlock } from "../../types/document";
 import type { SignatureProfile } from "../../types/signature";
 import { hasUrdu, formatMeetingTime, formatOfficialDate } from "../../utils/formatter";
-import { findActiveSignatureByName } from "../../utils/signatureStorage";
+import { findActiveSignatureByName, findSignatoryByIdOrName } from "../../utils/signatureStorage";
 import { SignatureImage } from "../signatures/SignatureImage";
 
 export const DocumentBodyView: React.FC<{
@@ -355,12 +355,26 @@ export const DocumentBodyView: React.FC<{
   const usePreparedSig = embedSigs && doc.usePreparedByDigitalSignature !== false;
   const useApprovedSig = embedSigs && doc.useApprovedByDigitalSignature !== false;
 
-  const preparedSig = usePreparedSig
-    ? findActiveSignatureByName(signatureProfiles, "Danyal Siraj")?.imageDataUrl
-    : null;
-  const approvedSig = useApprovedSig
-    ? findActiveSignatureByName(signatureProfiles, "Komail Ali Khan")?.imageDataUrl
-    : null;
+  const preparedProfile = findSignatoryByIdOrName(
+    signatureProfiles,
+    doc.preparedBySignatoryId,
+    doc.preparedBy || "Danyal Siraj"
+  );
+  const approvedProfile = findSignatoryByIdOrName(
+    signatureProfiles,
+    doc.approvedBySignatoryId,
+    doc.approvedBy || "Komail Ali Khan"
+  );
+
+  const preparedName = preparedProfile?.fullName || doc.preparedBy || "Danyal Siraj";
+  const preparedDesig = preparedProfile?.designation || doc.designation || "Information Secretary";
+  const approvedName = approvedProfile?.fullName || doc.approvedBy || "Komail Ali Khan";
+  const approvedDesig = approvedProfile?.designation || "President";
+
+  const preparedSig =
+    usePreparedSig && preparedProfile?.isActive ? preparedProfile.imageDataUrl : null;
+  const approvedSig =
+    useApprovedSig && approvedProfile?.isActive ? approvedProfile.imageDataUrl : null;
 
   return (
     <div className="doc-standard-body space-y-4 text-black bg-white text-[11pt]">
@@ -406,11 +420,11 @@ export const DocumentBodyView: React.FC<{
               </p>
               <p className="pt-1">
                 <span className="font-semibold">Name: </span>
-                <span>Danyal Siraj</span>
+                <span>{preparedName}</span>
               </p>
               <p>
                 <span className="font-semibold">Designation: </span>
-                <span>Information Secretary</span>
+                <span>{preparedDesig}</span>
               </p>
               <div className="pt-2">
                 <div className="flex items-end gap-2">
@@ -419,7 +433,7 @@ export const DocumentBodyView: React.FC<{
                     {preparedSig && (
                       <SignatureImage
                         src={preparedSig}
-                        alt="Danyal Siraj Signature"
+                        alt={`${preparedName} Signature`}
                         maxHeightPx={60}
                         maxWidthPx={180}
                         align="center"
@@ -438,11 +452,11 @@ export const DocumentBodyView: React.FC<{
               </p>
               <p className="pt-1">
                 <span className="font-semibold">Name: </span>
-                <span>Komail Ali Khan</span>
+                <span>{approvedName}</span>
               </p>
               <p>
                 <span className="font-semibold">Designation: </span>
-                <span>President</span>
+                <span>{approvedDesig}</span>
               </p>
               <div className="pt-2">
                 <div className="flex items-end gap-2">
@@ -451,7 +465,7 @@ export const DocumentBodyView: React.FC<{
                     {approvedSig && (
                       <SignatureImage
                         src={approvedSig}
-                        alt="Komail Ali Khan Signature"
+                        alt={`${approvedName} Signature`}
                         maxHeightPx={60}
                         maxWidthPx={180}
                         align="center"
@@ -467,4 +481,5 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
