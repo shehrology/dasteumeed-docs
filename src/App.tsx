@@ -1441,12 +1441,18 @@ export default function App() {
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <input type="text" placeholder="Recipient Full Name *" value={doc.memberName || ""} onChange={(e) => updateCurrentDoc({ memberName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
-                <select value={doc.certificateType || "Experience Certificate"} onChange={(e) => updateCurrentDoc({ certificateType: e.target.value as any })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
-                  <option value="Experience Certificate">Experience Certificate</option>
-                  <option value="Appreciation Certificate">Appreciation Certificate</option>
-                </select>
+                <input type="text" placeholder="Father's Name (optional)" value={doc.fatherName || ""} onChange={(e) => updateCurrentDoc({ fatherName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
               </div>
-              <input type="text" placeholder="Service Period (optional)" value={doc.servicePeriod || ""} onChange={(e) => updateCurrentDoc({ servicePeriod: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Designation / Role *" value={doc.memberDesignation || ""} onChange={(e) => updateCurrentDoc({ memberDesignation: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="text" placeholder="Service Period (optional)" value={doc.servicePeriod || ""} onChange={(e) => updateCurrentDoc({ servicePeriod: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+              <select value={doc.certificateType || "Experience Certificate"} onChange={(e) => updateCurrentDoc({ certificateType: e.target.value as any })} className="w-full border rounded px-2.5 py-1.5 text-xs bg-white">
+                <option value="Experience Certificate">Experience Certificate</option>
+                <option value="Appreciation Certificate">Appreciation Certificate</option>
+              </select>
+              <input type="text" placeholder="Description of Services (optional)" value={doc.serviceDescription || ""} onChange={(e) => updateCurrentDoc({ serviceDescription: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
+              <input type="text" placeholder="Additional Remarks (optional)" value={doc.additionalRemarks || ""} onChange={(e) => updateCurrentDoc({ additionalRemarks: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
             </div>
           )}
           {activeTemplate === "meeting_attendance" && (
@@ -1838,6 +1844,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
