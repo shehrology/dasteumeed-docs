@@ -1014,7 +1014,7 @@ export const DocumentBodyView: React.FC<{
         {doc.requiredAction && <p className="text-xs" dir="auto"><strong>Required Action:</strong> {doc.requiredAction}</p>}
         {doc.additionalRemarks && <p className="text-xs" dir="auto"><strong>Additional Remarks:</strong> {doc.additionalRemarks}</p>}
         {doc.includePresidentApprovalSignature !== false && (
-          <div className="signature-block grid grid-cols-1 max-w-xs pt-6 text-[11pt]">
+          <div className="signature-block grid grid-cols-1 max-w-xs pt-14 text-[11pt]">
             <div className="space-y-1">
               <p className="font-bold uppercase text-[10pt] border-b border-black pb-1">Authorized Signatory</p>
               <p className="pt-1">{presidentProfile?.fullName || doc.presidentName || "Komail Ali Khan"}</p>
@@ -1305,6 +1305,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 

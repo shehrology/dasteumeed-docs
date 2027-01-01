@@ -337,6 +337,37 @@ const TEMPLATE_SLUGS: Record<TemplateId, string> = {
   volunteer_certificate: "volunteer-certificate",
 };
 
+const NOTICE_TYPE_PRESETS: Record<
+  "General Notice" | "Official Warning" | "Explanation Required" | "Administrative Reminder" | "Final Warning",
+  { subject: string; contentHtml: string }
+> = {
+  "General Notice": {
+    subject: "General Notice — Dast-e-Umeed Welfare",
+    contentHtml:
+      "<p>Respected Member,</p><p>This is a general notice from Dast-e-Umeed Welfare regarding organizational coordination and record accuracy. Please review the details noted above and share any relevant updates with the administration.</p><p>We appreciate your cooperation in upholding our shared welfare standards.</p>",
+  },
+  "Official Warning": {
+    subject: "Official Warning — Dast-e-Umeed Welfare",
+    contentHtml:
+      "<p>Respected Member,</p><p>Please treat this letter as an official warning concerning the matter referenced above. Consistent adherence to Dast-e-Umeed Welfare guidelines, transparency rules, and assigned duties is essential for smooth operations.</p><p>No automatic penalty has been applied at this stage; please address the points noted below within the specified timeframe.</p>",
+  },
+  "Explanation Required": {
+    subject: "Explanation Required — Dast-e-Umeed Welfare",
+    contentHtml:
+      "<p>Respected Member,</p><p>Your written explanation is requested regarding the matter outlined above so that the committee can complete its review with full context.</p><p>Please submit your response along with any supporting details on or before the deadline mentioned above.</p>",
+  },
+  "Administrative Reminder": {
+    subject: "Administrative Reminder — Dast-e-Umeed Welfare",
+    contentHtml:
+      "<p>Respected Member,</p><p>This is a polite administrative reminder from Dast-e-Umeed Welfare to ensure timely completion of pending documentation, reporting, or handover items.</p><p>Thank you for your continued support and timely response.</p>",
+  },
+  "Final Warning": {
+    subject: "Final Warning — Dast-e-Umeed Welfare",
+    contentHtml:
+      "<p>Respected Member,</p><p>This letter serves as a final warning regarding the unresolved matter referenced above. Please treat this communication with urgency and complete the required action before the stated deadline.</p><p>Any further review will follow formal organizational procedures and governance rules.</p>",
+  },
+};
+
 const TEMPLATE_TITLES: Record<TemplateId, string> = {
   official_notes: "Official Notes — Dast-e-Umeed Welfare",
   meeting_minutes: "Minutes of Meeting — Dast-e-Umeed Welfare",
@@ -1586,16 +1617,55 @@ export default function App() {
           {activeTemplate === "warning_notice" && (
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
-                <input type="text" placeholder="Recipient Name *" value={doc.memberName || ""} onChange={(e) => updateCurrentDoc({ memberName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
-                <select value={doc.noticeType || "General Notice"} onChange={(e) => updateCurrentDoc({ noticeType: e.target.value as any })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                <input
+                  type="text"
+                  placeholder="Recipient Name *"
+                  value={doc.memberName || ""}
+                  onChange={(e) => updateCurrentDoc({ memberName: e.target.value })}
+                  className="border rounded px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Designation (optional)"
+                  value={doc.recipientDesignation || ""}
+                  onChange={(e) => updateCurrentDoc({ recipientDesignation: e.target.value })}
+                  className="border rounded px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  value={doc.noticeType || "General Notice"}
+                  onChange={(e) => {
+                    const nextType = e.target.value as keyof typeof NOTICE_TYPE_PRESETS;
+                    const preset = NOTICE_TYPE_PRESETS[nextType];
+                    updateCurrentDoc({
+                      noticeType: nextType,
+                      subject: preset?.subject || doc.subject,
+                      contentHtml: preset?.contentHtml || doc.contentHtml,
+                    });
+                  }}
+                  className="border rounded px-2.5 py-1.5 text-xs bg-white"
+                >
                   <option value="General Notice">General Notice</option>
                   <option value="Official Warning">Official Warning</option>
                   <option value="Explanation Required">Explanation Required</option>
                   <option value="Administrative Reminder">Administrative Reminder</option>
                   <option value="Final Warning">Final Warning</option>
                 </select>
+                <input
+                  type="date"
+                  value={doc.responseDeadline || ""}
+                  onChange={(e) => updateCurrentDoc({ responseDeadline: e.target.value })}
+                  className="border rounded px-2.5 py-1.5 text-xs"
+                />
               </div>
-              <input type="text" placeholder="Required Action" value={doc.requiredAction || ""} onChange={(e) => updateCurrentDoc({ requiredAction: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
+              <input
+                type="text"
+                placeholder="Required Action"
+                value={doc.requiredAction || ""}
+                onChange={(e) => updateCurrentDoc({ requiredAction: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
             </div>
           )}
           {activeTemplate === "donation_receipt" && (
@@ -1927,6 +1997,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
