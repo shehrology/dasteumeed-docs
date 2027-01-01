@@ -1,4 +1,5 @@
-﻿import {
+﻿import { saveBlobFile } from "./downloadHelper";
+import {
   AlignmentType,
   BorderStyle,
   Document,
@@ -1479,6 +1480,70 @@ function buildWelcomeLetterBody(
   return blocks;
 }
 
+function buildExtraMetadataTable(docInput: DocumentInput): Table | null {
+  const pairs: Array<[string, string]> = [];
+  if (docInput.templateId === "membership_application") {
+    pairs.push(
+      ["Applicant", docInput.memberName || "—"],
+      ["Father's Name", docInput.fatherName || "—"],
+      ["Category", docInput.membershipCategory || "General Member"],
+      ["Status", docInput.applicationStatus || "Pending"],
+      ["Mobile", docInput.memberPhone || "—"],
+      ["Address", docInput.completeAddress || "—"]
+    );
+  } else if (docInput.templateId === "appointment_letter") {
+    pairs.push(
+      ["Appointee", docInput.memberName || "—"],
+      ["Designation", docInput.memberDesignation || "—"],
+      ["Committee", docInput.departmentCommittee || "—"],
+      ["Effective Date", formatOfficialDate(docInput.effectiveDate)]
+    );
+  } else if (docInput.templateId === "membership_confirmation") {
+    pairs.push(
+      ["Member", docInput.memberName || "—"],
+      ["Membership ID", docInput.membershipId || "—"],
+      ["Category", docInput.membershipCategory || "General Member"],
+      ["Approval Date", formatOfficialDate(docInput.approvalDate)]
+    );
+  } else if (docInput.templateId === "donation_receipt") {
+    pairs.push(
+      ["Donor", docInput.donorName || "—"],
+      ["Amount", docInput.donationAmount || "—"],
+      ["Amount in Words", docInput.amountInWords || "—"],
+      ["Payment Method", docInput.paymentMethod || "Bank Transfer"],
+      ["Transaction Ref.", docInput.transactionRef || "—"],
+      ["Purpose", docInput.donationPurpose || "Ration & Welfare Support"]
+    );
+  } else if (docInput.templateId === "warning_notice") {
+    pairs.push(
+      ["Recipient", docInput.memberName || "—"],
+      ["Designation", docInput.recipientDesignation || docInput.memberDesignation || "—"],
+      ["Notice Type", docInput.noticeType || "General Notice"],
+      ["Response Deadline", docInput.responseDeadline ? formatOfficialDate(docInput.responseDeadline) : "As advised"]
+    );
+  } else if (docInput.templateId === "experience_certificate" || docInput.templateId === "volunteer_certificate") {
+    pairs.push(
+      ["Recipient", docInput.memberName || "—"],
+      ["Father's Name", docInput.fatherName || "—"],
+      ["Role / Designation", docInput.volunteerRole || docInput.memberDesignation || "—"],
+      ["Service Period", docInput.servicePeriod || "—"]
+    );
+  }
+  if (pairs.length === 0) return null;
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: pairs.map(
+      ([k, v]) =>
+        new TableRow({
+          children: [
+            new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: k, bold: true, size: 20, font: FONT_EN })] })] }),
+            new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: v, size: 20, font: FONT_EN })] })] }),
+          ],
+        })
+    ),
+  });
+}
+
 function buildExtraTemplateBody(
   docInput: DocumentInput,
   profiles: SignatureProfile[],
@@ -1513,6 +1578,7 @@ function buildExtraTemplateBody(
         new TextRun({ text: docInput.title, bold: true, size: 28, font: FONT_EN, color: COLOR_GREEN }),
       ],
     }),
+    ...(buildExtraMetadataTable(docInput) ? [buildExtraMetadataTable(docInput)!] : []),
     ...htmlToDocxBlocks(docInput.contentHtml, 22, false),
   ];
 
@@ -1629,15 +1695,11 @@ export async function downloadDocumentDocx(docInput: DocumentInput, profiles: Si
 
   const safeRef = (docInput.referenceNo || docInput.date || "document").replace(/[^a-zA-Z0-9-_]/g, "-");
   const blob = await Packer.toBlob(doc);
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Dast-e-Umeed-${docInput.templateId}-${safeRef}.docx`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  await saveBlobFile(blob, `Dast-e-Umeed-${docInput.templateId}-${safeRef}.docx`);
 }
+
+
+
 
 
 

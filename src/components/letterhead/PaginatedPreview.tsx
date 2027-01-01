@@ -136,7 +136,8 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     );
   }
 
-  const totalPages = Math.max(1, pageHtmls.length);
+  const effectivePageHtmls = isMultiPage ? pageHtmls : [];
+  const totalPages = Math.max(1, effectivePageHtmls.length);
 
   return (
     <div ref={viewportRef} className="flex flex-col items-center gap-3 w-full">
@@ -181,8 +182,8 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
 
       {/* Visible Paginated A4 Sheets (Exact scaled boxes — zero whitespace overflow) */}
       <div className="flex flex-col items-center gap-4">
-        {pageHtmls.length > 0 ? (
-          pageHtmls.map((html, idx) => (
+        {effectivePageHtmls.length > 0 ? (
+          effectivePageHtmls.map((html, idx) => (
             <div key={idx} style={{ width: `${scaledW}px`, height: `${scaledH}px`, overflow: "hidden" }}>
               <div
                 style={{
@@ -234,3 +235,4 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     </div>
   );
 };
+

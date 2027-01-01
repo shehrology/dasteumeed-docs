@@ -48,10 +48,10 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
   onClose,
   onSave,
 }) => {
-  const [fullName, setFullName] = useState("");
-  const [designation, setDesignation] = useState("");
-  const [notes, setNotes] = useState("");
-  const [isActive, setIsActive] = useState(true);
+  const [fullName, setFullName] = useState(editingProfile?.fullName ?? "");
+  const [designation, setDesignation] = useState(editingProfile?.designation ?? "");
+  const [notes, setNotes] = useState(editingProfile?.notes ?? "");
+  const [isActive, setIsActive] = useState(editingProfile?.isActive ?? true);
 
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
   const [originalDims, setOriginalDims] = useState<{ width?: number; height?: number }>({});
@@ -459,4 +459,5 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
     </div>
   );
 };
+
 
