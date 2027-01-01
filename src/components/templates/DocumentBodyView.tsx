@@ -292,9 +292,9 @@ export const DocumentBodyView: React.FC<{
   const formattedDate = formatOfficialDate(doc.date);
 
   return (
-    <div className="space-y-5 text-black bg-white text-[16px]">
+    <div className="doc-standard-body space-y-4 text-black bg-white text-[11pt]">
       {/* A. Reference Number & Date */}
-      <div className="flex items-center justify-between border-b border-gray-400 pb-2 text-[16px] text-black">
+      <div className="flex items-center justify-between border-b border-gray-400 pb-1.5 text-[10pt] text-black">
         <div>
           <span className="font-bold">Ref. No.: </span>
           <span>{doc.referenceNo || "—"}</span>
@@ -306,18 +306,18 @@ export const DocumentBodyView: React.FC<{
       </div>
 
       {/* B. Subject */}
-      <div className="border-b border-gray-300 pb-2 text-[16px] text-black" dir="auto">
-        <span className="font-bold uppercase tracking-wide text-[16px] text-black mr-2">
+      <div className="border-b border-gray-300 pb-2 text-[16pt] text-black" dir="auto">
+        <span className="font-bold uppercase tracking-wide text-[11pt] text-black mr-2">
           Subject:
         </span>
-        <span className={`font-bold text-black text-[16px] ${hasUrdu(doc.subject || "") ? "urdu-text" : ""}`}>
+        <span className={`font-bold text-[#065F46] text-[16pt] ${hasUrdu(doc.subject || "") ? "urdu-text" : ""}`}>
           {doc.subject || doc.title || "—"}
         </span>
       </div>
 
       {/* C. Main Official Content */}
       <div
-        className="rich-doc-content text-[16px] text-black leading-relaxed min-h-[220px]"
+        className="rich-doc-content text-[11pt] text-black leading-[1.15] text-justify min-h-[200px]"
         dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
       />
 
@@ -326,11 +326,11 @@ export const DocumentBodyView: React.FC<{
         <div
           className={`signature-block grid ${
             showPrepared && showApproved ? "grid-cols-2 gap-12" : "grid-cols-1 max-w-xs"
-          } pt-8 text-[16px] text-black`}
+          } pt-8 text-[11pt] text-black`}
         >
           {showPrepared && (
             <div className="space-y-1.5">
-              <p className="font-bold uppercase tracking-wider text-[16px] text-black border-b border-gray-400 pb-1">
+              <p className="font-bold uppercase tracking-wider text-[10pt] text-[#065F46] border-b border-gray-400 pb-1">
                 Prepared By
               </p>
               <p className="pt-1">
@@ -350,7 +350,7 @@ export const DocumentBodyView: React.FC<{
 
           {showApproved && (
             <div className="space-y-1.5">
-              <p className="font-bold uppercase tracking-wider text-[16px] text-black border-b border-gray-400 pb-1">
+              <p className="font-bold uppercase tracking-wider text-[10pt] text-[#065F46] border-b border-gray-400 pb-1">
                 Approved By
               </p>
               <p className="pt-1">
@@ -372,3 +372,4 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+

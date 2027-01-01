@@ -237,6 +237,42 @@ interface InlineStyle {
   bold?: boolean;
   italics?: boolean;
   underline?: boolean;
+  strike?: boolean;
+  color?: string;
+  font?: string;
+  sizeHalfPt?: number;
+}
+
+function parseHexColor(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const hex = raw.trim().match(/^#([0-9a-fA-F]{6})$/);
+  if (hex) return hex[1].toUpperCase();
+  const rgb = raw.trim().match(/^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/i);
+  if (rgb) {
+    return [rgb[1], rgb[2], rgb[3]]
+      .map((n) => Math.max(0, Math.min(255, parseInt(n, 10))).toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase();
+  }
+  return undefined;
+}
+
+function parseFontSizeHalfPt(raw?: string): number | undefined {
+  if (!raw) return undefined;
+  const pt = raw.trim().match(/^([\d.]+)pt$/i);
+  if (pt) return Math.round(parseFloat(pt[1]) * 2);
+  const px = raw.trim().match(/^([\d.]+)px$/i);
+  if (px) return Math.round(parseFloat(px[1]) * 0.75 * 2);
+  return undefined;
+}
+
+function parseAlignment(el: HTMLElement, isUr: boolean) {
+  const ta = (el.style?.textAlign || "").toLowerCase();
+  if (ta === "center") return AlignmentType.CENTER;
+  if (ta === "right") return AlignmentType.RIGHT;
+  if (ta === "left") return AlignmentType.LEFT;
+  if (ta === "justify") return AlignmentType.JUSTIFIED;
+  return isUr ? AlignmentType.RIGHT : AlignmentType.JUSTIFIED;
 }
 
 function extractRunsFromNode(
@@ -255,9 +291,10 @@ function extractRunsFromNode(
         bold: style.bold,
         italics: style.italics,
         underline: style.underline ? {} : undefined,
-        size: fontSizeHalfPt,
-        font: isUr ? FONT_UR : FONT_EN,
-        color: COLOR_BLACK,
+        strike: style.strike,
+        size: style.sizeHalfPt || fontSizeHalfPt,
+        font: isUr ? FONT_UR : (style.font || FONT_EN),
+        color: style.color || COLOR_BLACK,
         rightToLeft: isUr || undefined,
       }),
     ];
@@ -275,6 +312,10 @@ function extractRunsFromNode(
     bold: style.bold || tag === "strong" || tag === "b",
     italics: style.italics || tag === "em" || tag === "i",
     underline: style.underline || tag === "u",
+    strike: style.strike || tag === "s" || tag === "del" || tag === "strike",
+    color: parseHexColor(el.style?.color) || style.color,
+    font: el.style?.fontFamily ? el.style.fontFamily.replace(/["']/g, "").split(",")[0].trim() : style.font,
+    sizeHalfPt: parseFontSizeHalfPt(el.style?.fontSize) || style.sizeHalfPt,
   };
 
   const runs: TextRun[] = [];
@@ -318,8 +359,8 @@ function htmlToDocxBlocks(
         ];
         blocks.push(
           new Paragraph({
-            alignment: isUr ? AlignmentType.RIGHT : AlignmentType.JUSTIFIED,
-            bidirectional: isUr || undefined,
+            alignment: parseAlignment(el, isUr),
+        bidirectional: el.getAttribute("dir") === "rtl" || (el.getAttribute("dir") !== "ltr" && isUr) || undefined,
             indent: { left: convertInchesToTwip(0.3), hanging: convertInchesToTwip(0.2) },
             spacing,
             children: runs,
@@ -387,8 +428,8 @@ function htmlToDocxBlocks(
     const isUr = hasUrdu(plain);
     blocks.push(
       new Paragraph({
-        alignment: isUr ? AlignmentType.RIGHT : AlignmentType.JUSTIFIED,
-        bidirectional: isUr || undefined,
+        alignment: parseAlignment(el, isUr),
+        bidirectional: el.getAttribute("dir") === "rtl" || (el.getAttribute("dir") !== "ltr" && isUr) || undefined,
         spacing,
         children: runs,
       })
@@ -1202,3 +1243,6 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+
+
