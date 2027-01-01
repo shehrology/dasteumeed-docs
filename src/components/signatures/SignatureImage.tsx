@@ -12,14 +12,14 @@ interface SignatureImageProps {
 export const SignatureImage: React.FC<SignatureImageProps> = ({
   src,
   alt,
-  maxHeightPx = 60,
-  maxWidthPx = 180,
+  maxHeightPx = 64,
+  maxWidthPx = 200,
   scale = 1,
   align = "center",
 }) => {
   if (!src) return null;
 
-  const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+  const safeScale = Number.isFinite(scale) && scale > 0 ? Math.min(2.2, Math.max(0.5, scale)) : 1;
   const targetHeight = Math.round(maxHeightPx * safeScale);
   const targetMaxWidth = Math.round(maxWidthPx * safeScale);
 

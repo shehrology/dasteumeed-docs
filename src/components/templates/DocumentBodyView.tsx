@@ -441,6 +441,7 @@ export const DocumentBodyView: React.FC<{
                         alt={`${preparedName} Signature`}
                         maxHeightPx={60}
                         maxWidthPx={180}
+                        scale={preparedProfile?.scale}
                         align="center"
                       />
                     )}
@@ -473,6 +474,7 @@ export const DocumentBodyView: React.FC<{
                         alt={`${approvedName} Signature`}
                         maxHeightPx={60}
                         maxWidthPx={180}
+                        scale={approvedProfile?.scale}
                         align="center"
                       />
                     )}
@@ -485,10 +487,7 @@ export const DocumentBodyView: React.FC<{
             const useExtraSig = embedSigs && doc.extraSignatoryDigitalMap?.[extra.id] !== false;
             const extraSigImg = useExtraSig && extra.isActive ? extra.imageDataUrl : null;
             return (
-              <div key={extra.id} className="space-y-1">
-                <p className="font-bold uppercase tracking-wider text-[10pt] text-black border-b border-black pb-1">
-                  {extra.designation || "Authorized Signatory"}
-                </p>
+              <div key={extra.id} className="space-y-1 border-t border-gray-200 pt-2">
                 <p className="pt-1">
                   <span className="font-semibold">Name: </span>
                   <span>{extra.fullName}</span>
@@ -507,9 +506,9 @@ export const DocumentBodyView: React.FC<{
                         <SignatureImage
                           src={extraSigImg}
                           alt={`${extra.fullName} Signature`}
-                          maxHeightPx={60}
-                          maxWidthPx={180}
-                          scale={extra.scale}
+                          maxHeightPx={74}
+                          maxWidthPx={220}
+                          scale={(extra.scale ?? 1) * 1.15}
                           align="center"
                         />
                       )}
@@ -524,6 +523,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 
