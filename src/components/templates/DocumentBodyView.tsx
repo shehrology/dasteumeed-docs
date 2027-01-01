@@ -262,7 +262,7 @@ export const DocumentBodyView: React.FC<{
         )}
 
         {(showPresident || showSecretary) && (
-          <div className={`signature-block grid ${showPresident && showSecretary ? "grid-cols-2" : "grid-cols-1 max-w-xs"} gap-16 pt-16 text-xs text-black`}>
+          <div className={`signature-block grid ${showPresident && showSecretary ? "grid-cols-2" : "grid-cols-1 max-w-xs"} gap-16 pt-28 text-xs text-black`}>
             {showPresident && (
               <div className="text-center">
                 <div className="border-t border-black pt-2">
@@ -336,6 +336,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 
