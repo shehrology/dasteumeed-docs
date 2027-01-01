@@ -24,7 +24,7 @@ const PARTICIPANT_OPTIONS = [
 
 const INITIAL_DOC: DocumentInput = {
   templateId: "meeting_minutes",
-  title: "Executive Committee Meeting — January 2027",
+  title: "Monthly Executive Committee Meeting — January 2027",
   date: "2027-01-01",
   referenceNo: "DEU-MOM-2027-01",
   meetingTime: "16:00",
@@ -32,17 +32,20 @@ const INITIAL_DOC: DocumentInput = {
   selectedParticipants: [...PARTICIPANT_OPTIONS],
   customParticipants: "",
   agendaItems: [
-    "Review of monthly ration distribution in Village Hund",
-    "Verification of digital donation records and reference numbers",
+    "Review of monthly ration distribution & deserving families list (Village Hund)",
+    "Verification of digital donation records, reference numbers & closing balance",
+    "Planning for upcoming month ration packages and volunteer assignments",
   ],
   rawText: "",
   contentHtml:
-    "<ul><li>Reviewed ration distribution records across Village Hund.</li><li>Confirmed 100% cashless digital donation verification.</li></ul>",
-  decisions: "Standardized templates adopted for all official records.",
-  actionItems: "Information Secretary to archive signed minutes.",
-  nextMeeting: "January 15, 2027",
+    "<p><strong>1. Ration Distribution Review:</strong> The committee reviewed last month's ration distribution across Village Hund. All beneficiary receiving slips were verified and archived.</p><p><strong>2. Financial Transparency:</strong> Finance Officer presented the digital-only donation ledger. Every rupee received was matched with its transaction reference number.</p><p><strong>3. Next Month Plan:</strong> The verification team will confirm any newly referred deserving families before the 10th of the month.</p>",
+  decisions: "Approved the monthly ration budget and confirmed 100% digital-only donation verification for all incoming funds.",
+  actionItems: "Finance Officer to share the updated monthly report by Jan 5; Verification Team to finalize new family assessments; Information Secretary to archive signed minutes.",
+  nextMeeting: "January 15, 2027 at 04:00 PM PKT (WhatsApp Call)",
   presidentName: "Komail Ali Khan",
   secretaryName: "Danyal Siraj",
+  includePresidentSignature: true,
+  includeSecretarySignature: true,
   subject: "Official Administrative Circular",
   preparedBy: "",
   designation: "",
@@ -301,7 +304,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 7 Individual Participants (All Checked by Default) */}
+              {/* 7 Individual Participants */}
               <div className="border rounded p-2.5 bg-gray-50/70 space-y-2">
                 <p className="text-[11px] font-semibold text-gray-700">
                   Participants (Uncheck anyone who did not attend)
@@ -364,24 +367,34 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">President Name</label>
-                  <input
-                    type="text"
-                    value={doc.presidentName || ""}
-                    onChange={(e) => setDoc({ ...doc, presidentName: e.target.value })}
-                    className="w-full border rounded px-2.5 py-1.5 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Information Secretary</label>
-                  <input
-                    type="text"
-                    value={doc.secretaryName || ""}
-                    onChange={(e) => setDoc({ ...doc, secretaryName: e.target.value })}
-                    className="w-full border rounded px-2.5 py-1.5 text-xs"
-                  />
+              {/* Signatures Selection (Default Both Checked) */}
+              <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
+                <p className="text-[11px] font-semibold text-gray-700">
+                  Signatures to Include
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2 py-1.5 rounded border">
+                    <input
+                      type="checkbox"
+                      checked={doc.includePresidentSignature !== false}
+                      onChange={(e) =>
+                        setDoc({ ...doc, includePresidentSignature: e.target.checked })
+                      }
+                      className="accent-[#065F46]"
+                    />
+                    President (Komail Ali Khan)
+                  </label>
+                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2 py-1.5 rounded border">
+                    <input
+                      type="checkbox"
+                      checked={doc.includeSecretarySignature !== false}
+                      onChange={(e) =>
+                        setDoc({ ...doc, includeSecretarySignature: e.target.checked })
+                      }
+                      className="accent-[#065F46]"
+                    />
+                    Info. Secretary (Danyal Siraj)
+                  </label>
                 </div>
               </div>
             </div>
@@ -474,27 +487,36 @@ export default function App() {
 
           {doc.templateId === "meeting_minutes" && (
             <div className="space-y-2 pt-1">
-              <input
-                type="text"
-                placeholder="Key Decisions (Optional summary)"
-                value={doc.decisions || ""}
-                onChange={(e) => setDoc({ ...doc, decisions: e.target.value })}
-                className="w-full border rounded px-2.5 py-1.5 text-xs"
-              />
-              <input
-                type="text"
-                placeholder="Action Items & Responsibilities (Optional)"
-                value={doc.actionItems || ""}
-                onChange={(e) => setDoc({ ...doc, actionItems: e.target.value })}
-                className="w-full border rounded px-2.5 py-1.5 text-xs"
-              />
-              <input
-                type="text"
-                placeholder="Next Meeting Date / Note (Optional)"
-                value={doc.nextMeeting || ""}
-                onChange={(e) => setDoc({ ...doc, nextMeeting: e.target.value })}
-                className="w-full border rounded px-2.5 py-1.5 text-xs"
-              />
+              <div>
+                <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Key Decisions</label>
+                <input
+                  type="text"
+                  placeholder="Key Decisions (Optional summary)"
+                  value={doc.decisions || ""}
+                  onChange={(e) => setDoc({ ...doc, decisions: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Action Items &amp; Responsibilities</label>
+                <input
+                  type="text"
+                  placeholder="Action Items & Responsibilities (Optional)"
+                  value={doc.actionItems || ""}
+                  onChange={(e) => setDoc({ ...doc, actionItems: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Next Meeting</label>
+                <input
+                  type="text"
+                  placeholder="Next Meeting Date / Note (Optional)"
+                  value={doc.nextMeeting || ""}
+                  onChange={(e) => setDoc({ ...doc, nextMeeting: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
+                />
+              </div>
             </div>
           )}
         </section>
@@ -509,6 +531,7 @@ export default function App() {
               pageNumber={1}
               totalPages={1}
               logoSrc="/assets/logo.png"
+              hideMetaStrip
             >
               <DocumentBodyView
                 doc={doc}

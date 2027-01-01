@@ -633,70 +633,78 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
       }
     }
 
-    bodyBlocks.push(
-      new Paragraph({ text: "", spacing: { after: 320 } }),
-      new Table({
-        width: { size: 100, type: WidthType.PERCENTAGE },
-        borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder },
-        rows: [
-          new TableRow({
+    const showPres = docInput.includePresidentSignature !== false;
+    const showSec = docInput.includeSecretarySignature !== false;
+    if (showPres || showSec) {
+      const sigCells: TableCell[] = [];
+      if (showPres) {
+        sigCells.push(
+          new TableCell({
+            width: { size: showSec ? 46 : 50, type: WidthType.PERCENTAGE },
+            borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
             children: [
-              new TableCell({
-                width: { size: 46, type: WidthType.PERCENTAGE },
-                borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+              new Paragraph({
+                border: { bottom: subtleBorder },
+                spacing: { after: 80 },
+                children: [new TextRun({ text: "PRESIDENT", bold: true, size: 20, color: "000000" })],
+              }),
+              new Paragraph({
+                spacing: { after: 200 },
                 children: [
-                  new Paragraph({
-                    border: { bottom: subtleBorder },
-                    spacing: { after: 80 },
-                    children: [new TextRun({ text: "PRESIDENT", bold: true, size: 20, color: "000000" })],
-                  }),
-                  new Paragraph({
-                    spacing: { after: 200 },
-                    children: [
-                      new TextRun({ text: "Name: ", bold: true, size: 20, color: "000000" }),
-                      new TextRun({ text: docInput.presidentName || "Komail Ali Khan", size: 20, color: "000000" }),
-                    ],
-                  }),
-                  new Paragraph({
-                    children: [
-                      new TextRun({ text: "Signature: ________________________", size: 20, color: "000000" }),
-                    ],
-                  }),
+                  new TextRun({ text: "Name: ", bold: true, size: 20, color: "000000" }),
+                  new TextRun({ text: docInput.presidentName || "Komail Ali Khan", size: 20, color: "000000" }),
                 ],
               }),
-              new TableCell({
-                width: { size: 8, type: WidthType.PERCENTAGE },
-                borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
-                children: [new Paragraph("")],
-              }),
-              new TableCell({
-                width: { size: 46, type: WidthType.PERCENTAGE },
-                borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
-                children: [
-                  new Paragraph({
-                    border: { bottom: subtleBorder },
-                    spacing: { after: 80 },
-                    children: [new TextRun({ text: "INFORMATION SECRETARY", bold: true, size: 20, color: "000000" })],
-                  }),
-                  new Paragraph({
-                    spacing: { after: 200 },
-                    children: [
-                      new TextRun({ text: "Name: ", bold: true, size: 20, color: "000000" }),
-                      new TextRun({ text: docInput.secretaryName || "Danyal Siraj", size: 20, color: "000000" }),
-                    ],
-                  }),
-                  new Paragraph({
-                    children: [
-                      new TextRun({ text: "Signature: ________________________", size: 20, color: "000000" }),
-                    ],
-                  }),
-                ],
+              new Paragraph({
+                children: [new TextRun({ text: "Signature: ________________________", size: 20, color: "000000" })],
               }),
             ],
-          }),
-        ],
-      })
-    );
+          })
+        );
+      }
+      if (showPres && showSec) {
+        sigCells.push(
+          new TableCell({
+            width: { size: 8, type: WidthType.PERCENTAGE },
+            borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+            children: [new Paragraph("")],
+          })
+        );
+      }
+      if (showSec) {
+        sigCells.push(
+          new TableCell({
+            width: { size: showPres ? 46 : 50, type: WidthType.PERCENTAGE },
+            borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+            children: [
+              new Paragraph({
+                border: { bottom: subtleBorder },
+                spacing: { after: 80 },
+                children: [new TextRun({ text: "INFORMATION SECRETARY", bold: true, size: 20, color: "000000" })],
+              }),
+              new Paragraph({
+                spacing: { after: 200 },
+                children: [
+                  new TextRun({ text: "Name: ", bold: true, size: 20, color: "000000" }),
+                  new TextRun({ text: docInput.secretaryName || "Danyal Siraj", size: 20, color: "000000" }),
+                ],
+              }),
+              new Paragraph({
+                children: [new TextRun({ text: "Signature: ________________________", size: 20, color: "000000" })],
+              }),
+            ],
+          })
+        );
+      }
+      bodyBlocks.push(
+        new Paragraph({ text: "", spacing: { after: 320 } }),
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder },
+          rows: [new TableRow({ children: sigCells })],
+        })
+      );
+    }
   } else {
     // OFFICIAL NOTES (Unchanged)
     bodyBlocks.push(
@@ -816,3 +824,4 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
   a.remove();
   URL.revokeObjectURL(url);
 }
+

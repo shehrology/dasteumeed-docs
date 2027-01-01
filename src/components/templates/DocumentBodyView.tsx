@@ -135,6 +135,8 @@ export const DocumentBodyView: React.FC<{
     ];
     const cleanAgenda = (doc.agendaItems || []).map((a) => a.trim()).filter(Boolean);
     const formattedTime = formatMeetingTime(doc.meetingTime);
+    const showPresident = doc.includePresidentSignature !== false;
+    const showSecretary = doc.includeSecretarySignature !== false;
 
     return (
       <div className="space-y-5 text-black bg-white">
@@ -148,7 +150,7 @@ export const DocumentBodyView: React.FC<{
           </h2>
         </div>
 
-        {/* Meeting Information Table (Clean Minimal B&W) */}
+        {/* Meeting Information Table */}
         <table className="w-full border-collapse border border-gray-400 text-xs text-black">
           <tbody>
             <tr className="border-b border-gray-300">
@@ -198,7 +200,7 @@ export const DocumentBodyView: React.FC<{
           </div>
         )}
 
-        {/* Discussion & Decisions (Rich Text) */}
+        {/* Discussion & Decisions */}
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-black border-b border-gray-400 pb-1 mb-2">
             Discussion &amp; Decisions
@@ -209,7 +211,7 @@ export const DocumentBodyView: React.FC<{
           />
         </div>
 
-        {/* Summary Decisions / Action Items (Minimal B&W) */}
+        {/* Summary Decisions / Action Items */}
         {(doc.decisions || doc.actionItems || doc.nextMeeting) && (
           <div className="border-t border-b border-gray-300 py-2.5 space-y-1.5 text-xs text-black">
             {doc.decisions && (
@@ -230,36 +232,42 @@ export const DocumentBodyView: React.FC<{
           </div>
         )}
 
-        {/* Approval / Signatures */}
-        <div className="signature-block grid grid-cols-2 gap-12 pt-10 text-xs text-black">
-          <div className="space-y-2">
-            <p className="font-bold uppercase tracking-wide text-black border-b border-gray-300 pb-1">
-              President
-            </p>
-            <p className="pt-1">
-              <span className="font-semibold text-gray-700">Name: </span>
-              <span className="font-medium text-black">{doc.presidentName || "Komail Ali Khan"}</span>
-            </p>
-            <p className="pt-5">
-              <span className="font-semibold text-gray-700">Signature: </span>
-              <span className="inline-block border-b border-black w-40 align-bottom" />
-            </p>
-          </div>
+        {/* Approval / Signatures (Conditional) */}
+        {(showPresident || showSecretary) && (
+          <div className={`signature-block grid ${showPresident && showSecretary ? "grid-cols-2" : "grid-cols-1 max-w-xs"} gap-12 pt-10 text-xs text-black`}>
+            {showPresident && (
+              <div className="space-y-2">
+                <p className="font-bold uppercase tracking-wide text-black border-b border-gray-300 pb-1">
+                  President
+                </p>
+                <p className="pt-1">
+                  <span className="font-semibold text-gray-700">Name: </span>
+                  <span className="font-medium text-black">{doc.presidentName || "Komail Ali Khan"}</span>
+                </p>
+                <p className="pt-5">
+                  <span className="font-semibold text-gray-700">Signature: </span>
+                  <span className="inline-block border-b border-black w-40 align-bottom" />
+                </p>
+              </div>
+            )}
 
-          <div className="space-y-2">
-            <p className="font-bold uppercase tracking-wide text-black border-b border-gray-300 pb-1">
-              Information Secretary
-            </p>
-            <p className="pt-1">
-              <span className="font-semibold text-gray-700">Name: </span>
-              <span className="font-medium text-black">{doc.secretaryName || "Danyal Siraj"}</span>
-            </p>
-            <p className="pt-5">
-              <span className="font-semibold text-gray-700">Signature: </span>
-              <span className="inline-block border-b border-black w-40 align-bottom" />
-            </p>
+            {showSecretary && (
+              <div className="space-y-2">
+                <p className="font-bold uppercase tracking-wide text-black border-b border-gray-300 pb-1">
+                  Information Secretary
+                </p>
+                <p className="pt-1">
+                  <span className="font-semibold text-gray-700">Name: </span>
+                  <span className="font-medium text-black">{doc.secretaryName || "Danyal Siraj"}</span>
+                </p>
+                <p className="pt-5">
+                  <span className="font-semibold text-gray-700">Signature: </span>
+                  <span className="inline-block border-b border-black w-40 align-bottom" />
+                </p>
+              </div>
+            )}
           </div>
-        </div>
+        )}
       </div>
     );
   }

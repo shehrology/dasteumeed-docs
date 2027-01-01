@@ -8,6 +8,7 @@ interface LetterheadFrameProps {
   totalPages?: number;
   logoSrc?: string;
   isBlank?: boolean;
+  hideMetaStrip?: boolean;
   children?: React.ReactNode;
 }
 
@@ -19,6 +20,7 @@ export const LetterheadFrame: React.FC<LetterheadFrameProps> = ({
   totalPages = 1,
   logoSrc = "/assets/logo.png",
   isBlank = false,
+  hideMetaStrip = false,
   children,
 }) => {
   return (
@@ -49,7 +51,7 @@ export const LetterheadFrame: React.FC<LetterheadFrameProps> = ({
             </div>
           </div>
 
-          {!isBlank && (
+          {!isBlank && !hideMetaStrip && (
             <div className="flex items-center justify-between gap-4 pt-3 text-xs">
               <span className="inline-block px-2.5 py-1 rounded bg-[#ECFDF5] text-[#065F46] font-semibold border border-[#065F46]/20">
                 {documentLabel}

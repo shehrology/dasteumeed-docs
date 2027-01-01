@@ -18,6 +18,8 @@ export interface DocumentInput {
   nextMeeting?: string;
   presidentName?: string;
   secretaryName?: string;
+  includePresidentSignature?: boolean;
+  includeSecretarySignature?: boolean;
   // Official Notes
   subject?: string;
   preparedBy?: string;
