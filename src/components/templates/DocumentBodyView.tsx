@@ -262,36 +262,22 @@ export const DocumentBodyView: React.FC<{
         )}
 
         {(showPresident || showSecretary) && (
-          <div className={`signature-block grid ${showPresident && showSecretary ? "grid-cols-2" : "grid-cols-1 max-w-xs"} gap-12 pt-10 text-xs text-black`}>
+          <div className={`signature-block grid ${showPresident && showSecretary ? "grid-cols-2" : "grid-cols-1 max-w-xs"} gap-16 pt-16 text-xs text-black`}>
             {showPresident && (
-              <div className="space-y-2">
-                <p className="font-bold uppercase tracking-wide text-black border-b border-gray-300 pb-1">
-                  President
-                </p>
-                <p className="pt-1">
-                  <span className="font-semibold text-gray-700">Name: </span>
-                  <span className="font-medium text-black">{doc.presidentName || "Komail Ali Khan"}</span>
-                </p>
-                <p className="pt-5">
-                  <span className="font-semibold text-gray-700">Signature: </span>
-                  <span className="inline-block border-b border-black w-40 align-bottom" />
-                </p>
+              <div className="text-center">
+                <div className="border-t border-black pt-2">
+                  <p className="font-bold text-black text-sm">{doc.presidentName || "Komail Ali Khan"}</p>
+                  <p className="text-[11px] text-gray-700 mt-0.5">President</p>
+                </div>
               </div>
             )}
 
             {showSecretary && (
-              <div className="space-y-2">
-                <p className="font-bold uppercase tracking-wide text-black border-b border-gray-300 pb-1">
-                  Information Secretary
-                </p>
-                <p className="pt-1">
-                  <span className="font-semibold text-gray-700">Name: </span>
-                  <span className="font-medium text-black">{doc.secretaryName || "Danyal Siraj"}</span>
-                </p>
-                <p className="pt-5">
-                  <span className="font-semibold text-gray-700">Signature: </span>
-                  <span className="inline-block border-b border-black w-40 align-bottom" />
-                </p>
+              <div className="text-center">
+                <div className="border-t border-black pt-2">
+                  <p className="font-bold text-black text-sm">{doc.secretaryName || "Danyal Siraj"}</p>
+                  <p className="text-[11px] text-gray-700 mt-0.5">Information Secretary</p>
+                </div>
               </div>
             )}
           </div>
@@ -350,6 +336,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 
