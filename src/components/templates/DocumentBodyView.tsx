@@ -105,34 +105,34 @@ export const DocumentBodyView: React.FC<{
         <div className="signature-block grid grid-cols-2 gap-6 pt-2 items-start text-black bg-white">
           {/* LEFT COLUMN: Recipient Signature / Thumb Impression */}
           <div>
-            <div className="pb-1 border-b border-gray-400 flex items-baseline justify-between gap-1">
-              <span className="font-bold text-[9px] text-black leading-tight" dir="ltr">
+            <div className="pb-1.5 border-b border-gray-400 space-y-0.5">
+              <div className="font-bold text-xs text-black leading-snug" dir="ltr">
                 Recipient Signature / Thumb Impression
-              </span>
-              <span className="urdu-text text-[9px] font-bold text-black leading-tight bidi-auto" dir="rtl">
+              </div>
+              <div className="urdu-text text-xs font-bold text-black leading-snug bidi-auto" dir="rtl">
                 وصول کنندہ کے دستخط / انگوٹھے کا نشان
-              </span>
+              </div>
             </div>
-            <div className="pt-20 pb-1">
+            <div className="pt-24 pb-1">
               <div className="border-b border-black w-full" />
             </div>
           </div>
 
           {/* RIGHT COLUMN: Authorized Representative / Delivery Person */}
           <div>
-            <div className="pb-1 border-b border-gray-400 flex items-baseline justify-between gap-1">
-              <span className="font-bold text-[9px] text-black leading-tight" dir="ltr">
+            <div className="pb-1.5 border-b border-gray-400 space-y-0.5">
+              <div className="font-bold text-xs text-black leading-snug" dir="ltr">
                 Authorized Representative / Delivery Person
-              </span>
-              <span className="urdu-text text-[9px] font-bold text-black leading-tight bidi-auto" dir="rtl">
+              </div>
+              <div className="urdu-text text-xs font-bold text-black leading-snug bidi-auto" dir="rtl">
                 نمائندہ / راشن پہنچانے والے کے دستخط
-              </span>
+              </div>
             </div>
 
             <div className="divide-y divide-gray-200 text-right">
               {doc.selectedDeliveryPersons && doc.selectedDeliveryPersons.length > 0 ? (
                 doc.selectedDeliveryPersons.map((person) => (
-                  <div key={person.id} className="py-2 text-[10.5px] text-black leading-snug text-right">
+                  <div key={person.id} className="py-2.5 text-[11px] text-black leading-snug text-right">
                     <div>
                       <strong className="font-bold">{person.name}</strong>
                       <span className="mx-1 text-gray-400">|</span>
@@ -140,16 +140,16 @@ export const DocumentBodyView: React.FC<{
                       <span className="mx-1 text-gray-400">|</span>
                       <span dir="ltr">{person.mobile}</span>
                     </div>
-                    <div className="pt-4">
+                    <div className="pt-8">
                       <span className="font-semibold">Signature: </span>
-                      <span className="inline-block border-b border-black w-40 align-bottom" />
+                      <span className="inline-block border-b border-black w-52 align-bottom" />
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="pt-20 pb-1 text-[10.5px] text-black text-right">
+                <div className="pt-24 pb-1 text-[11px] text-black text-right">
                   <span className="font-semibold">Signature: </span>
-                  <span className="inline-block border-b border-black w-40 align-bottom" />
+                  <span className="inline-block border-b border-black w-52 align-bottom" />
                 </div>
               )}
             </div>
@@ -350,6 +350,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 

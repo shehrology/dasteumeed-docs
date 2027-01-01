@@ -374,17 +374,24 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
                 children: [
                   new Paragraph({
                     alignment: AlignmentType.LEFT,
+                    spacing: { after: 30 },
+                    children: [
+                      new TextRun({ text: "Recipient Signature / Thumb Impression", bold: true, size: 20, color: "000000", font: "Calibri" }),
+                    ],
+                  }),
+                  new Paragraph({
+                    alignment: AlignmentType.RIGHT,
+                    bidirectional: true,
                     border: { bottom: subtleBorder },
                     spacing: { after: 100 },
                     children: [
-                      new TextRun({ text: "Recipient Signature / Thumb Impression  ", bold: true, size: 15, color: "000000", font: "Calibri" }),
-                      new TextRun({ text: "وصول کنندہ کے دستخط / انگوٹھے کا نشان", bold: true, size: 15, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true }),
+                      new TextRun({ text: "وصول کنندہ کے دستخط / انگوٹھے کا نشان", bold: true, size: 20, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true }),
                     ],
                   }),
-                  new Paragraph({ text: "", spacing: { after: 760 } }),
+                  new Paragraph({ text: "", spacing: { after: 860 } }),
                   new Paragraph({
                     border: { bottom: blackBorder },
-                    children: [new TextRun({ text: "", size: 17 })],
+                    children: [new TextRun({ text: "", size: 18 })],
                   }),
                 ],
               }),
@@ -402,38 +409,45 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
                 children: [
                   new Paragraph({
                     alignment: AlignmentType.LEFT,
+                    spacing: { after: 30 },
+                    children: [
+                      new TextRun({ text: "Authorized Representative / Delivery Person", bold: true, size: 20, color: "000000", font: "Calibri" }),
+                    ],
+                  }),
+                  new Paragraph({
+                    alignment: AlignmentType.RIGHT,
+                    bidirectional: true,
                     border: { bottom: subtleBorder },
                     spacing: { after: 80 },
                     children: [
-                      new TextRun({ text: "Authorized Representative / Delivery Person  ", bold: true, size: 15, color: "000000", font: "Calibri" }),
-                      new TextRun({ text: "نمائندہ / راشن پہنچانے والے کے دستخط", bold: true, size: 15, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true }),
+                      new TextRun({ text: "نمائندہ / راشن پہنچانے والے کے دستخط", bold: true, size: 20, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true }),
                     ],
                   }),
                   ...((docInput.selectedDeliveryPersons && docInput.selectedDeliveryPersons.length > 0)
                     ? docInput.selectedDeliveryPersons.flatMap((person, idx, arr) => [
                         new Paragraph({
                           alignment: AlignmentType.RIGHT,
-                          spacing: { before: idx === 0 ? 40 : 80, after: 200 },
+                          spacing: { before: idx === 0 ? 60 : 100, after: 380 },
                           children: [
-                            new TextRun({ text: person.name, bold: true, size: 17, color: "000000", font: "Calibri" }),
-                            new TextRun({ text: ` | S/O ${person.fatherName} | ${person.mobile}`, size: 17, color: "000000", font: "Calibri" }),
+                            new TextRun({ text: person.name, bold: true, size: 18, color: "000000", font: "Calibri" }),
+                            new TextRun({ text: ` | S/O ${person.fatherName} | ${person.mobile}`, size: 18, color: "000000", font: "Calibri" }),
                           ],
                         }),
                         new Paragraph({
                           alignment: AlignmentType.RIGHT,
                           border: idx < arr.length - 1 ? { bottom: subtleBorder } : undefined,
-                          spacing: { after: idx < arr.length - 1 ? 80 : 20 },
+                          spacing: { after: idx < arr.length - 1 ? 100 : 20 },
                           children: [
-                            new TextRun({ text: "Signature: ________________________", size: 17, color: "000000", font: "Calibri" }),
+                            new TextRun({ text: "Signature: ______________________________", size: 18, color: "000000", font: "Calibri" }),
                           ],
                         }),
                       ])
                     : [
-                        new Paragraph({ text: "", spacing: { after: 760 } }),
+                        new Paragraph({ text: "", spacing: { after: 860 } }),
                         new Paragraph({
                           alignment: AlignmentType.RIGHT,
                           children: [
-                            new TextRun({ text: "Signature: ________________________", size: 17, color: "000000", font: "Calibri" }),
+                            new TextRun({ text: "Signature: ______________________________", size: 18, color: "000000", font: "Calibri" }),
                           ],
                         }),
                       ]),
@@ -792,6 +806,7 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
   a.remove();
   URL.revokeObjectURL(url);
 }
+
 
 
 
