@@ -36,6 +36,8 @@ export interface DocumentInput {
   closing?: string;
   includePreparedBy?: boolean;
   includeApprovedBy?: boolean;
+  includeDigitalSignatures?: boolean;
+  extraSignatoryIds?: string[];
   // Ration Receiving Slip
   recipientName?: string;
   recipientPhone?: string;
@@ -50,4 +52,5 @@ export interface ParsedBlock {
   text: string;
   isUrdu: boolean;
 }
+
 

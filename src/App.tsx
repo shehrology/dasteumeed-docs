@@ -1,5 +1,5 @@
 ﻿import { useState, useMemo, useEffect, useRef } from "react";
-import { FileDown, Sparkles, Download, ChevronDown, FileText, Plus, Trash2 } from "lucide-react";
+import { FileDown, Sparkles, Download, ChevronDown, FileText, Plus, Trash2, PenTool } from "lucide-react";
 import "./styles/tokens.css";
 import "./styles/print-a4.css";
 import { PaginatedPreview } from "./components/letterhead/PaginatedPreview";
@@ -11,6 +11,9 @@ import { downloadBlankLetterheadDocx, type PaperSize } from "./utils/letterheadD
 import { downloadBlankLetterheadPdf } from "./utils/letterheadPdf";
 import { downloadDocumentPdf } from "./utils/documentPdf";
 import { downloadDocumentDocx } from "./utils/documentDocx";
+import type { SignatureProfile } from "./types/signature";
+import { loadSignatureProfiles, saveSignatureProfiles } from "./utils/signatureStorage";
+import { SignatureManagerModal } from "./components/signatures/SignatureManagerModal";
 import { formatMeetingTime } from "./utils/formatter";
 
 const PARTICIPANT_OPTIONS = [
@@ -112,6 +115,9 @@ export default function App() {
   const [docsByTemplate, setDocsByTemplate] = useState<Record<TemplateId, DocumentInput>>(DEFAULT_DOCS);
   const [lhMenuOpen, setLhMenuOpen] = useState(false);
   const [downloadingType, setDownloadingType] = useState<string | null>(null);
+  const [signatureProfiles, setSignatureProfiles] = useState<SignatureProfile[]>(() => loadSignatureProfiles());
+  const [sigModalOpen, setSigModalOpen] = useState(false);
+  const [exportChoiceMode, setExportChoiceMode] = useState<"PDF" | "DOCX" | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
 
@@ -168,10 +174,15 @@ export default function App() {
     }));
   };
 
-  const handleExportDocumentDocx = async () => {
+  const handleSaveSignatureProfiles = (next: SignatureProfile[]) => {
+    setSignatureProfiles(next);
+    saveSignatureProfiles(next);
+  };
+
+  const executeExportDocx = async (includeSigs: boolean) => {
     try {
       setDownloadingType("DOCX");
-      await downloadDocumentDocx(doc);
+      await downloadDocumentDocx(doc, signatureProfiles, includeSigs);
     } catch (err) {
       console.error(err);
       alert("DOCX export mein masla aaya.");
@@ -179,7 +190,9 @@ export default function App() {
       setDownloadingType(null);
     }
   };
-  const handleDownloadDocumentPdf = async () => {
+  const executeDownloadPdf = async (includeSigs: boolean) => {
+    updateCurrentDoc({ includeDigitalSignatures: includeSigs });
+    await new Promise((r) => setTimeout(r, 150));
     if (!previewRef.current) return;
     try {
       setDownloadingType("PDF");
@@ -286,7 +299,16 @@ export default function App() {
 
           <button
             type="button"
-            onClick={handleExportDocumentDocx}
+            onClick={() => setSigModalOpen(true)}
+            className="flex items-center gap-1.5 bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <PenTool className="w-3.5 h-3.5" />
+            Add Digital Signature
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setExportChoiceMode("DOCX")}
             disabled={Boolean(downloadingType)}
             className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer disabled:opacity-60"
           >
@@ -296,7 +318,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={handleDownloadDocumentPdf}
+            onClick={() => setExportChoiceMode("PDF")}
             disabled={Boolean(downloadingType)}
             className="flex items-center gap-1.5 bg-white text-[#065F46] px-3.5 py-1.5 rounded text-xs font-bold hover:bg-emerald-50 cursor-pointer disabled:opacity-60"
           >
@@ -649,26 +671,67 @@ export default function App() {
             documentLabel={rendered.label}
             activeTemplate={activeTemplate}
             exportSourceRef={previewRef}
+            signatureProfiles={signatureProfiles}
           />
         </section>
       </div>
+      <SignatureManagerModal
+        isOpen={sigModalOpen}
+        onClose={() => setSigModalOpen(false)}
+        profiles={signatureProfiles}
+        onSaveProfiles={handleSaveSignatureProfiles}
+      />
+
+      {exportChoiceMode && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md border border-gray-200 overflow-hidden">
+            <div className="px-5 py-3 bg-[#065F46] text-white">
+              <h3 className="text-sm font-bold">
+                Include Digital Signatures in {exportChoiceMode}?
+              </h3>
+            </div>
+            <div className="p-5 space-y-3 text-xs text-gray-700">
+              <p>Choose whether to embed uploaded PNG signature images or leave blank lines for manual signing:</p>
+              <div className="space-y-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const mode = exportChoiceMode;
+                    setExportChoiceMode(null);
+                    if (mode === "PDF") executeDownloadPdf(true);
+                    else executeExportDocx(true);
+                  }}
+                  className="w-full text-left px-3.5 py-2.5 rounded border border-[#065F46] bg-emerald-50 hover:bg-emerald-100 font-semibold text-[#065F46] cursor-pointer"
+                >
+                  ✓ Yes – Include Digital Signatures
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const mode = exportChoiceMode;
+                    setExportChoiceMode(null);
+                    if (mode === "PDF") executeDownloadPdf(false);
+                    else executeExportDocx(false);
+                  }}
+                  className="w-full text-left px-3.5 py-2.5 rounded border border-gray-300 bg-white hover:bg-gray-50 font-semibold text-gray-800 cursor-pointer"
+                >
+                  No – Download Without Digital Signatures (Manual Signing)
+                </button>
+              </div>
+              <div className="flex justify-end pt-2">
+                <button
+                  type="button"
+                  onClick={() => setExportChoiceMode(null)}
+                  className="text-xs text-gray-500 hover:underline cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

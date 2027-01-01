@@ -1,17 +1,23 @@
 ﻿import React from "react";
 import type { DocumentInput, ParsedBlock } from "../../types/document";
+import type { SignatureProfile } from "../../types/signature";
 import { hasUrdu, formatMeetingTime, formatOfficialDate } from "../../utils/formatter";
+import { findActiveSignatureByName } from "../../utils/signatureStorage";
+import { SignatureImage } from "../signatures/SignatureImage";
 
 export const DocumentBodyView: React.FC<{
   doc: DocumentInput;
   blocks: ParsedBlock[];
   pageIndex: number;
   totalPages: number;
-}> = ({ doc }) => {
-  // 1. RATION RECEIVING SLIP
+  signatureProfiles?: SignatureProfile[];
+}> = ({ doc, signatureProfiles = [] }) => {
+  const embedSigs = doc.includeDigitalSignatures !== false;
+
+  // 1. RATION RECEIVING SLIP (Strict 1-Page A4)
   if (doc.templateId === "ration_slip") {
     return (
-      <div className="space-y-3.5 text-black bg-white">
+      <div className="doc-standard-body space-y-3.5 text-black bg-white">
         {/* Single Centered Heading */}
         <div className="border-b border-black pb-1.5 text-center">
           <h2 className="text-lg font-bold text-black tracking-wide uppercase">
@@ -103,7 +109,7 @@ export const DocumentBodyView: React.FC<{
 
         {/* Compact 2-Column Side-by-Side Signatures */}
         <div className="signature-block grid grid-cols-2 gap-6 pt-2 items-start text-black bg-white">
-          {/* LEFT COLUMN: Recipient Signature / Thumb Impression */}
+          {/* LEFT COLUMN: Recipient Signature / Thumb Impression (Always Manual) */}
           <div>
             <div className="pb-1.5 border-b border-gray-400 space-y-0.5">
               <div className="font-bold text-xs text-black leading-snug" dir="ltr">
@@ -131,21 +137,29 @@ export const DocumentBodyView: React.FC<{
 
             <div className="divide-y divide-gray-200 text-right">
               {doc.selectedDeliveryPersons && doc.selectedDeliveryPersons.length > 0 ? (
-                doc.selectedDeliveryPersons.map((person) => (
-                  <div key={person.id} className="py-2.5 text-[11px] text-black leading-snug text-right">
-                    <div>
-                      <strong className="font-bold">{person.name}</strong>
-                      <span className="mx-1 text-gray-400">|</span>
-                      <span>S/O {person.fatherName}</span>
-                      <span className="mx-1 text-gray-400">|</span>
-                      <span dir="ltr">{person.mobile}</span>
+                doc.selectedDeliveryPersons.map((person) => {
+                  const matchedSig = embedSigs
+                    ? findActiveSignatureByName(signatureProfiles, person.name)?.imageDataUrl
+                    : null;
+                  return (
+                    <div key={person.id} className="py-2 text-[11px] text-black leading-snug text-right">
+                      <div>
+                        <strong className="font-bold">{person.name}</strong>
+                        <span className="mx-1 text-gray-400">|</span>
+                        <span>S/O {person.fatherName}</span>
+                        <span className="mx-1 text-gray-400">|</span>
+                        <span dir="ltr">{person.mobile}</span>
+                      </div>
+                      {matchedSig && (
+                        <SignatureImage src={matchedSig} alt={person.name} maxHeightPx={32} align="right" />
+                      )}
+                      <div className={matchedSig ? "pt-1" : "pt-8"}>
+                        <span className="font-semibold">Signature: </span>
+                        <span className="inline-block border-b border-black w-52 align-bottom" />
+                      </div>
                     </div>
-                    <div className="pt-8">
-                      <span className="font-semibold">Signature: </span>
-                      <span className="inline-block border-b border-black w-52 align-bottom" />
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               ) : (
                 <div className="pt-24 pb-1 text-[11px] text-black text-right">
                   <span className="font-semibold">Signature: </span>
@@ -159,7 +173,7 @@ export const DocumentBodyView: React.FC<{
     );
   }
 
-  // 2. MINUTES OF MEETING (Unchanged)
+  // 2. MINUTES OF MEETING (Multi-Page A4)
   if (doc.templateId === "meeting_minutes") {
     const participantsList = [
       ...(doc.selectedParticipants || []),
@@ -171,9 +185,15 @@ export const DocumentBodyView: React.FC<{
     const formattedTime = formatMeetingTime(doc.meetingTime);
     const showPresident = doc.includePresidentSignature !== false;
     const showSecretary = doc.includeSecretarySignature !== false;
+    const presidentSig = embedSigs
+      ? findActiveSignatureByName(signatureProfiles, doc.presidentName || "Komail Ali Khan")?.imageDataUrl
+      : null;
+    const secretarySig = embedSigs
+      ? findActiveSignatureByName(signatureProfiles, doc.secretaryName || "Danyal Siraj")?.imageDataUrl
+      : null;
 
     return (
-      <div className="space-y-5 text-black bg-white">
+      <div className="doc-standard-body space-y-5 text-black bg-white">
         <div className="border-b border-black pb-2">
           <h2
             className={`text-lg font-bold text-black tracking-tight ${hasUrdu(doc.title) ? "urdu-text text-xl" : ""}`}
@@ -262,10 +282,17 @@ export const DocumentBodyView: React.FC<{
         )}
 
         {(showPresident || showSecretary) && (
-          <div className={`signature-block grid ${showPresident && showSecretary ? "grid-cols-2" : "grid-cols-1 max-w-xs"} gap-16 pt-28 text-xs text-black`}>
+          <div
+            className={`signature-block grid ${
+              showPresident && showSecretary ? "grid-cols-2" : "grid-cols-1 max-w-xs"
+            } gap-16 ${presidentSig || secretarySig ? "pt-14" : "pt-24"} text-xs text-black`}
+          >
             {showPresident && (
               <div className="text-center">
-                <div className="border-t border-black pt-2">
+                {presidentSig && (
+                  <SignatureImage src={presidentSig} alt="President Signature" maxHeightPx={46} align="center" />
+                )}
+                <div className="border-t border-black pt-2 mt-1">
                   <p className="font-bold text-black text-sm">{doc.presidentName || "Komail Ali Khan"}</p>
                   <p className="text-[11px] text-gray-700 mt-0.5">President</p>
                 </div>
@@ -274,7 +301,10 @@ export const DocumentBodyView: React.FC<{
 
             {showSecretary && (
               <div className="text-center">
-                <div className="border-t border-black pt-2">
+                {secretarySig && (
+                  <SignatureImage src={secretarySig} alt="Secretary Signature" maxHeightPx={46} align="center" />
+                )}
+                <div className="border-t border-black pt-2 mt-1">
                   <p className="font-bold text-black text-sm">{doc.secretaryName || "Danyal Siraj"}</p>
                   <p className="text-[11px] text-gray-700 mt-0.5">Information Secretary</p>
                 </div>
@@ -286,10 +316,16 @@ export const DocumentBodyView: React.FC<{
     );
   }
 
-  // 3. OFFICIAL NOTES (Formal Black & White Office Memorandum — 16px)
+  // 3. OFFICIAL NOTES (Multi-Page A4)
   const showPrepared = doc.includePreparedBy !== false;
   const showApproved = doc.includeApprovedBy !== false;
   const formattedDate = formatOfficialDate(doc.date);
+  const preparedSig = embedSigs
+    ? findActiveSignatureByName(signatureProfiles, "Danyal Siraj")?.imageDataUrl
+    : null;
+  const approvedSig = embedSigs
+    ? findActiveSignatureByName(signatureProfiles, "Komail Ali Khan")?.imageDataUrl
+    : null;
 
   return (
     <div className="doc-standard-body space-y-4 text-black bg-white text-[11pt]">
@@ -341,7 +377,10 @@ export const DocumentBodyView: React.FC<{
                 <span className="font-semibold">Designation: </span>
                 <span>Information Secretary</span>
               </p>
-              <p className="pt-7">
+              {preparedSig && (
+                <SignatureImage src={preparedSig} alt="Danyal Siraj Signature" maxHeightPx={44} align="left" />
+              )}
+              <p className={preparedSig ? "pt-1" : "pt-7"}>
                 <span className="font-semibold">Signature: </span>
                 <span className="inline-block border-b border-black w-44 align-bottom" />
               </p>
@@ -361,7 +400,10 @@ export const DocumentBodyView: React.FC<{
                 <span className="font-semibold">Designation: </span>
                 <span>President</span>
               </p>
-              <p className="pt-7">
+              {approvedSig && (
+                <SignatureImage src={approvedSig} alt="Komail Ali Khan Signature" maxHeightPx={44} align="left" />
+              )}
+              <p className={approvedSig ? "pt-1" : "pt-7"}>
                 <span className="font-semibold">Signature: </span>
                 <span className="inline-block border-b border-black w-44 align-bottom" />
               </p>
@@ -372,4 +414,3 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
-

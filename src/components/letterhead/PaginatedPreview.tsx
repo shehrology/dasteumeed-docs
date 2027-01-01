@@ -1,5 +1,6 @@
 ﻿import React, { useEffect, useRef, useState } from "react";
 import type { DocumentInput, TemplateId } from "../../types/document";
+import type { SignatureProfile } from "../../types/signature";
 import { LetterheadFrame } from "./LetterheadFrame";
 import { DocumentBodyView } from "../templates/DocumentBodyView";
 
@@ -10,6 +11,7 @@ interface PaginatedPreviewProps {
   documentLabel: string;
   activeTemplate: TemplateId;
   exportSourceRef: React.RefObject<HTMLDivElement | null>;
+  signatureProfiles: SignatureProfile[];
 }
 
 export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
@@ -17,6 +19,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
   documentLabel,
   activeTemplate,
   exportSourceRef,
+  signatureProfiles,
 }) => {
   const [pageHtmls, setPageHtmls] = useState<string[]>([]);
   const measureHostRef = useRef<HTMLDivElement>(null);
@@ -75,7 +78,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     }, 120);
 
     return () => window.clearTimeout(timer);
-  }, [doc, activeTemplate, isMultiPage, exportSourceRef]);
+  }, [doc, activeTemplate, isMultiPage, exportSourceRef, signatureProfiles]);
 
   // Ration Receiving Slip: Strict 1-Page A4 Preview
   if (!isMultiPage) {
@@ -94,7 +97,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
             logoSrc="/assets/logo.png"
             hideMetaStrip
           >
-            <DocumentBodyView doc={doc} blocks={[]} pageIndex={0} totalPages={1} />
+            <DocumentBodyView doc={doc} blocks={[]} pageIndex={0} totalPages={1} signatureProfiles={signatureProfiles} />
           </LetterheadFrame>
         </div>
       </div>
@@ -132,7 +135,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
             logoSrc="/assets/logo.png"
             hideMetaStrip
           >
-            <DocumentBodyView doc={doc} blocks={[]} pageIndex={0} totalPages={1} />
+            <DocumentBodyView doc={doc} blocks={[]} pageIndex={0} totalPages={1} signatureProfiles={signatureProfiles} />
           </LetterheadFrame>
         </div>
         <div
@@ -171,11 +174,12 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
             logoSrc="/assets/logo.png"
             hideMetaStrip
           >
-            <DocumentBodyView doc={doc} blocks={[]} pageIndex={0} totalPages={1} />
+            <DocumentBodyView doc={doc} blocks={[]} pageIndex={0} totalPages={1} signatureProfiles={signatureProfiles} />
           </LetterheadFrame>
         )}
       </div>
     </div>
   );
 };
+
 

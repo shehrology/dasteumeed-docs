@@ -19,6 +19,8 @@
   convertMillimetersToTwip,
 } from "docx";
 import type { DocumentInput } from "../types/document";
+import type { SignatureProfile } from "../types/signature";
+import { findActiveSignatureByName } from "./signatureStorage";
 import { hasUrdu, formatMeetingTime, formatOfficialDate } from "./formatter";
 
 const FONT_EN = "Arial";
@@ -462,7 +464,42 @@ function buildSectionHeading(text: string): Paragraph {
   });
 }
 
-function buildMinutesBody(docInput: DocumentInput): (Paragraph | Table)[] {
+function dataUrlToBytes(dataUrl: string): Uint8Array {
+  const base64 = dataUrl.split(",")[1] || "";
+  const bin = atob(base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function buildSignatureImageParagraph(
+  profile: SignatureProfile | undefined,
+  align: (typeof AlignmentType)[keyof typeof AlignmentType],
+  maxH = 44
+): Paragraph {
+  if (!profile?.imageDataUrl) {
+    return new Paragraph({ text: "", spacing: { before: 340, after: 40 }, keepNext: true });
+  }
+  const natW = profile.imageWidth || 180;
+  const natH = profile.imageHeight || 60;
+  const scale = Math.min(160 / natW, maxH / natH, 1);
+  return new Paragraph({
+    alignment: align,
+    spacing: { before: 120, after: 40 },
+    keepNext: true,
+    children: [
+      new ImageRun({
+        data: dataUrlToBytes(profile.imageDataUrl),
+        transformation: {
+          width: Math.max(40, Math.round(natW * scale)),
+          height: Math.max(20, Math.round(natH * scale)),
+        },
+        type: "png",
+      }),
+    ],
+  });
+}
+function buildMinutesBody(docInput: DocumentInput, profiles: SignatureProfile[], includeSigs: boolean): (Paragraph | Table)[] {
   const blocks: (Paragraph | Table)[] = [];
   const participantsList = [
     ...(docInput.selectedParticipants || []),
@@ -695,7 +732,7 @@ function buildMinutesBody(docInput: DocumentInput): (Paragraph | Table)[] {
           width: { size: showSecretary ? 46 : 100, type: WidthType.PERCENTAGE },
           borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
           children: [
-            new Paragraph({ text: "", spacing: { before: 420, after: 40 }, keepNext: true }),
+            buildSignatureImageParagraph(includeSigs ? findActiveSignatureByName(profiles, docInput.presidentName || "Komail Ali Khan") : undefined, AlignmentType.RIGHT, 44),
             new Paragraph({
               alignment: AlignmentType.RIGHT,
               border: { top: blackBorder },
@@ -729,7 +766,7 @@ function buildMinutesBody(docInput: DocumentInput): (Paragraph | Table)[] {
           width: { size: showPresident ? 46 : 100, type: WidthType.PERCENTAGE },
           borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
           children: [
-            new Paragraph({ text: "", spacing: { before: 420, after: 40 }, keepNext: true }),
+            buildSignatureImageParagraph(includeSigs ? findActiveSignatureByName(profiles, docInput.secretaryName || "Danyal Siraj") : undefined, AlignmentType.RIGHT, 44),
             new Paragraph({
               alignment: AlignmentType.RIGHT,
               border: { top: blackBorder },
@@ -761,7 +798,7 @@ function buildMinutesBody(docInput: DocumentInput): (Paragraph | Table)[] {
   return blocks;
 }
 
-function buildOfficialNotesBody(docInput: DocumentInput): (Paragraph | Table)[] {
+function buildOfficialNotesBody(docInput: DocumentInput, profiles: SignatureProfile[], includeSigs: boolean): (Paragraph | Table)[] {
   const blocks: (Paragraph | Table)[] = [];
   const showPrepared = docInput.includePreparedBy !== false;
   const showApproved = docInput.includeApprovedBy !== false;
@@ -827,7 +864,7 @@ function buildOfficialNotesBody(docInput: DocumentInput): (Paragraph | Table)[] 
               keepNext: true,
               children: [new TextRun({ text: "PREPARED BY", bold: true, size: 20, font: FONT_EN, color: COLOR_GREEN })],
             }),
-            new Paragraph({ text: "", spacing: { before: 260, after: 40 }, keepNext: true }),
+            buildSignatureImageParagraph(includeSigs ? findActiveSignatureByName(profiles, "Danyal Siraj") : undefined, AlignmentType.RIGHT, 44),
             new Paragraph({
               alignment: AlignmentType.RIGHT,
               border: { top: blackBorder },
@@ -866,7 +903,7 @@ function buildOfficialNotesBody(docInput: DocumentInput): (Paragraph | Table)[] 
               keepNext: true,
               children: [new TextRun({ text: "APPROVED BY", bold: true, size: 20, font: FONT_EN, color: COLOR_GREEN })],
             }),
-            new Paragraph({ text: "", spacing: { before: 260, after: 40 }, keepNext: true }),
+            buildSignatureImageParagraph(includeSigs ? findActiveSignatureByName(profiles, "Komail Ali Khan") : undefined, AlignmentType.RIGHT, 44),
             new Paragraph({
               alignment: AlignmentType.RIGHT,
               border: { top: blackBorder },
@@ -896,7 +933,7 @@ function buildOfficialNotesBody(docInput: DocumentInput): (Paragraph | Table)[] 
   return blocks;
 }
 
-function buildRationSlipBody(docInput: DocumentInput): (Paragraph | Table)[] {
+function buildRationSlipBody(docInput: DocumentInput, profiles: SignatureProfile[], includeSigs: boolean): (Paragraph | Table)[] {
   const blocks: (Paragraph | Table)[] = [];
   const richBlocks = htmlToDocxBlocks(docInput.contentHtml, 20, true);
   const selectedCount = docInput.selectedDeliveryPersons?.length || 0;
@@ -1131,6 +1168,7 @@ function buildRationSlipBody(docInput: DocumentInput): (Paragraph | Table)[] {
                 }),
                 ...((docInput.selectedDeliveryPersons && docInput.selectedDeliveryPersons.length > 0)
                   ? docInput.selectedDeliveryPersons.flatMap((person, idx, arr) => [
+                      ...(includeSigs && findActiveSignatureByName(profiles, person.name)?.imageDataUrl ? [buildSignatureImageParagraph(findActiveSignatureByName(profiles, person.name), AlignmentType.RIGHT, 30)] : []),
                       new Paragraph({
                         alignment: AlignmentType.RIGHT,
                         spacing: { before: idx === 0 ? 40 : 60, after: sigSpaceAfter },
@@ -1168,16 +1206,16 @@ function buildRationSlipBody(docInput: DocumentInput): (Paragraph | Table)[] {
   return blocks;
 }
 
-export async function downloadDocumentDocx(docInput: DocumentInput): Promise<void> {
+export async function downloadDocumentDocx(docInput: DocumentInput, profiles: SignatureProfile[] = [], includeSigs = true): Promise<void> {
   const logoBytes = await getCleanLogoBytes();
   const isRation = docInput.templateId === "ration_slip";
 
   const bodyBlocks =
     docInput.templateId === "ration_slip"
-      ? buildRationSlipBody(docInput)
+      ? buildRationSlipBody(docInput, profiles, includeSigs)
       : docInput.templateId === "meeting_minutes"
-      ? buildMinutesBody(docInput)
-      : buildOfficialNotesBody(docInput);
+      ? buildMinutesBody(docInput, profiles, includeSigs)
+      : buildOfficialNotesBody(docInput, profiles, includeSigs);
 
   const doc = new Document({
     styles: {
@@ -1243,6 +1281,8 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+
 
 
 
