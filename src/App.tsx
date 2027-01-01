@@ -168,6 +168,17 @@ export default function App() {
     }));
   };
 
+  const handleExportDocumentDocx = async () => {
+    try {
+      setDownloadingType("DOCX");
+      await downloadDocumentDocx(doc);
+    } catch (err) {
+      console.error(err);
+      alert("DOCX export mein masla aaya.");
+    } finally {
+      setDownloadingType(null);
+    }
+  };
   const handleDownloadDocumentPdf = async () => {
     if (!previewRef.current) return;
     try {
@@ -634,6 +645,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
