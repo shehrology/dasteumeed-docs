@@ -25,6 +25,30 @@ const PARTICIPANT_OPTIONS = [
 
 const DEFAULT_RATION_HTML = `<p><strong>1.</strong> Atta – 20 Kilo &nbsp;&nbsp; <strong>2.</strong> Chawal – 3 Kilo &nbsp;&nbsp; <strong>3.</strong> Cheeni – 3 Kilo &nbsp;&nbsp; <strong>4.</strong> Daal Chana – 1 Kilo &nbsp;&nbsp; <strong>5.</strong> Daal Maash – 1 Kilo &nbsp;&nbsp; <strong>6.</strong> Daal Moong – 1 Kilo &nbsp;&nbsp; <strong>7.</strong> Lobia – 1 Kilo &nbsp;&nbsp; <strong>8.</strong> Namak – 1 Packet &nbsp;&nbsp; <strong>9.</strong> Chai – 500 Gram (Aadha Kilo) &nbsp;&nbsp; <strong>10.</strong> Mix Masala – 500 Gram (Aadha Kilo) &nbsp;&nbsp; <strong>11.</strong> Ghee – 4 Kilo &nbsp;&nbsp; <strong>12.</strong> Doodh – 250 Milliliter (Pao Wala Carton) &nbsp;&nbsp; <strong>13.</strong> Machis – 2 Dibbiyan</p>`;
 
+const OFFICIAL_REF_STORAGE_KEY = "dasteumeed_official_ref_seq_v1";
+
+function getOfficialRefNumber(seq: number): string {
+  const year = new Date().getFullYear();
+  return `DEU-OFF-${year}-${String(seq).padStart(2, "0")}`;
+}
+
+function loadOfficialRefSeq(): number {
+  try {
+    const raw = localStorage.getItem(OFFICIAL_REF_STORAGE_KEY);
+    const parsed = raw ? parseInt(raw, 10) : 1;
+    return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+  } catch {
+    return 1;
+  }
+}
+
+function saveOfficialRefSeq(seq: number): void {
+  try {
+    localStorage.setItem(OFFICIAL_REF_STORAGE_KEY, String(seq));
+  } catch {
+    // Ignore storage errors
+  }
+}
 const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
   meeting_minutes: {
     templateId: "meeting_minutes",
@@ -69,15 +93,19 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
   official_notes: {
     templateId: "official_notes",
     title: "Official Administrative Circular",
-    date: "2027-01-01",
-    referenceNo: "DEU-NOTE-2027-01",
+    date: new Date().toISOString().slice(0, 10),
+    referenceNo: getOfficialRefNumber(loadOfficialRefSeq()),
     rawText: "",
+    salutation: "Dear Sir/Madam,",
     contentHtml:
-      "<p>All office bearers and volunteers are informed that monthly ration distribution records and beneficiary receiving slips must be submitted for archival within 48 hours of distribution.</p><ul><li>Ensure every donation is received strictly via approved digital accounts.</li><li>Maintain complete beneficiary privacy at all times.</li></ul>",
-    subject: "Official Administrative Circular",
-    preparedBy: "",
-    designation: "",
-    approvedBy: "",
+      "<p>All office bearers and volunteers of Dast-e-Umeed Welfare are hereby informed that monthly ration distribution records and signed beneficiary receiving slips must be submitted for official archival within 48 hours of distribution.</p><ul><li>Ensure every donation is received strictly through approved digital accounts with verifiable transaction reference numbers.</li><li>Maintain complete beneficiary dignity and privacy in all communications and records.</li></ul>",
+    closing: "Regards,",
+    subject: "Monthly Ration Documentation & Digital Record Compliance",
+    preparedBy: "Danyal Siraj",
+    designation: "Information Secretary",
+    approvedBy: "Komail Ali Khan",
+    includePreparedBy: true,
+    includeApprovedBy: true,
   },
 };
 
@@ -148,6 +176,11 @@ export default function App() {
       setDownloadingType("PDF");
       const safeRef = (doc.referenceNo || doc.date || "document").replace(/[^a-zA-Z0-9-_]/g, "-");
       await downloadDocumentPdf(previewRef.current, `Dast-e-Umeed-${activeTemplate}-${safeRef}.pdf`);
+      if (activeTemplate === "official_notes") {
+        const nextSeq = loadOfficialRefSeq() + 1;
+        saveOfficialRefSeq(nextSeq);
+        updateCurrentDoc({ referenceNo: getOfficialRefNumber(nextSeq) });
+      }
     } catch (err) {
       console.error(err);
       alert("PDF generate karne mein masla aaya. Dobara koshish karein.");
@@ -430,37 +463,107 @@ export default function App() {
 
           {/* OFFICIAL NOTES FIELDS */}
           {activeTemplate === "official_notes" && (
-            <div className="space-y-2">
-              <input
-                type="text"
-                placeholder="Subject / موضوع"
-                value={doc.subject || ""}
-                onChange={(e) => updateCurrentDoc({ subject: e.target.value })}
-                className="w-full border rounded px-2.5 py-1.5 text-xs"
-              />
-              <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium text-gray-500">
+                  Sequential Ref: <strong className="text-gray-800">{doc.referenceNo}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextSeq = loadOfficialRefSeq() + 1;
+                    saveOfficialRefSeq(nextSeq);
+                    updateCurrentDoc({ referenceNo: getOfficialRefNumber(nextSeq) });
+                  }}
+                  className="text-[11px] font-semibold text-[#065F46] hover:underline cursor-pointer"
+                >
+                  + Next Ref No.
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Subject</label>
                 <input
                   type="text"
-                  placeholder="Prepared By"
-                  value={doc.preparedBy || ""}
-                  onChange={(e) => updateCurrentDoc({ preparedBy: e.target.value })}
-                  className="border rounded px-2.5 py-1.5 text-xs"
-                />
-                <input
-                  type="text"
-                  placeholder="Designation"
-                  value={doc.designation || ""}
-                  onChange={(e) => updateCurrentDoc({ designation: e.target.value })}
-                  className="border rounded px-2.5 py-1.5 text-xs"
+                  placeholder="Subject / موضوع"
+                  value={doc.subject || ""}
+                  onChange={(e) => updateCurrentDoc({ subject: e.target.value })}
+                  className="w-full border rounded px-2.5 py-1.5 text-xs"
                 />
               </div>
-              <input
-                type="text"
-                placeholder="Approved By (Optional)"
-                value={doc.approvedBy || ""}
-                onChange={(e) => updateCurrentDoc({ approvedBy: e.target.value })}
-                className="w-full border rounded px-2.5 py-1.5 text-xs"
-              />
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Salutation</label>
+                  <input
+                    type="text"
+                    placeholder="Dear Sir/Madam,"
+                    value={doc.salutation ?? ""}
+                    onChange={(e) => updateCurrentDoc({ salutation: e.target.value })}
+                    className="w-full border rounded px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Closing</label>
+                  <input
+                    type="text"
+                    placeholder="Regards,"
+                    value={doc.closing ?? ""}
+                    onChange={(e) => updateCurrentDoc({ closing: e.target.value })}
+                    className="w-full border rounded px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* Prepared By Selection */}
+              <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
+                <p className="text-[11px] font-semibold text-gray-700">Prepared By</p>
+                <div className="flex flex-wrap gap-2">
+                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
+                    <input
+                      type="checkbox"
+                      checked={doc.includePreparedBy !== false}
+                      onChange={(e) => updateCurrentDoc({ includePreparedBy: e.target.checked })}
+                      className="accent-[#065F46]"
+                    />
+                    Danyal Siraj – Information Secretary
+                  </label>
+                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
+                    <input
+                      type="checkbox"
+                      checked={doc.includePreparedBy === false}
+                      onChange={(e) => updateCurrentDoc({ includePreparedBy: !e.target.checked })}
+                      className="accent-[#065F46]"
+                    />
+                    None
+                  </label>
+                </div>
+              </div>
+
+              {/* Approved By Selection */}
+              <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
+                <p className="text-[11px] font-semibold text-gray-700">Approved By</p>
+                <div className="flex flex-wrap gap-2">
+                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
+                    <input
+                      type="checkbox"
+                      checked={doc.includeApprovedBy !== false}
+                      onChange={(e) => updateCurrentDoc({ includeApprovedBy: e.target.checked })}
+                      className="accent-[#065F46]"
+                    />
+                    Komail Ali Khan – President
+                  </label>
+                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
+                    <input
+                      type="checkbox"
+                      checked={doc.includeApprovedBy === false}
+                      onChange={(e) => updateCurrentDoc({ includeApprovedBy: !e.target.checked })}
+                      className="accent-[#065F46]"
+                    />
+                    None
+                  </label>
+                </div>
+              </div>
             </div>
           )}
 
@@ -572,6 +675,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

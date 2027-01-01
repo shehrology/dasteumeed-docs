@@ -2,6 +2,21 @@
 
 const URDU_REGEX = /[\u0600-\u06FF]/;
 
+export function formatOfficialDate(dateStr?: string): string {
+  if (!dateStr) return "—";
+  const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return dateStr;
+  const year = Number(match[1]);
+  const monthIdx = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ];
+  if (monthIdx < 0 || monthIdx > 11) return dateStr;
+  return `${months[monthIdx]} ${day}, ${year}`;
+}
+
 export function hasUrdu(text: string): boolean {
   return URDU_REGEX.test(text);
 }
@@ -47,3 +62,4 @@ export function paginateBlocks<T>(items: T[], firstPageSize: number, nextPageSiz
   }
   return pages;
 }
+

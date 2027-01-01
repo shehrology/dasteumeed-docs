@@ -32,6 +32,10 @@ export interface DocumentInput {
   preparedBy?: string;
   designation?: string;
   approvedBy?: string;
+  salutation?: string;
+  closing?: string;
+  includePreparedBy?: boolean;
+  includeApprovedBy?: boolean;
   // Ration Receiving Slip
   recipientName?: string;
   recipientPhone?: string;
@@ -46,3 +50,4 @@ export interface ParsedBlock {
   text: string;
   isUrdu: boolean;
 }
+

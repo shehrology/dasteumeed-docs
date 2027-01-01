@@ -1,6 +1,6 @@
 ﻿import React from "react";
 import type { DocumentInput, ParsedBlock } from "../../types/document";
-import { hasUrdu, formatMeetingTime } from "../../utils/formatter";
+import { hasUrdu, formatMeetingTime, formatOfficialDate } from "../../utils/formatter";
 
 export const DocumentBodyView: React.FC<{
   doc: DocumentInput;
@@ -286,59 +286,109 @@ export const DocumentBodyView: React.FC<{
     );
   }
 
-  // 3. OFFICIAL NOTES (Unchanged)
+  // 3. OFFICIAL NOTES (Formal Black & White Office Memorandum)
+  const showPrepared = doc.includePreparedBy !== false;
+  const showApproved = doc.includeApprovedBy !== false;
+  const formattedDate = formatOfficialDate(doc.date);
+
   return (
-    <div className="space-y-4">
-      <div className="border border-gray-300 rounded overflow-hidden text-xs">
-        <div className="grid grid-cols-2 divide-x divide-gray-200 border-b border-gray-200 bg-gray-50/60">
-          <div className="px-3 py-1.5">
-            <span className="text-gray-500">Date: </span>
-            <span className="font-semibold text-gray-900">{doc.date || "—"}</span>
-          </div>
-          <div className="px-3 py-1.5">
-            <span className="text-gray-500">Reference No.: </span>
-            <span className="font-semibold text-gray-900">{doc.referenceNo || "—"}</span>
-          </div>
+    <div className="space-y-5 text-black bg-white">
+      {/* A. Reference Number & Date */}
+      <div className="flex items-center justify-between border-b border-gray-400 pb-2 text-xs text-black">
+        <div>
+          <span className="font-bold">Ref. No.: </span>
+          <span>{doc.referenceNo || "—"}</span>
         </div>
-        <div className="px-3 py-2 flex items-baseline justify-between gap-3">
-          <div className="flex-1" dir="auto">
-            <span className="text-gray-500 font-medium">Subject: </span>
-            <span className={`font-bold text-[#065F46] ${hasUrdu(doc.subject || "") ? "urdu-text text-base" : "text-sm"}`}>
-              {doc.subject || doc.title || "—"}
-            </span>
-          </div>
-          <span className="urdu-text text-sm font-bold text-gray-600 shrink-0">موضوع</span>
+        <div>
+          <span className="font-bold">Date: </span>
+          <span>{formattedDate}</span>
         </div>
       </div>
 
+      {/* B. Subject */}
+      <div className="border-b border-gray-300 pb-2 text-sm text-black" dir="auto">
+        <span className="font-bold uppercase tracking-wide text-xs text-gray-800 mr-2">
+          Subject:
+        </span>
+        <span className={`font-bold text-black ${hasUrdu(doc.subject || "") ? "urdu-text text-base" : "text-sm"}`}>
+          {doc.subject || doc.title || "—"}
+        </span>
+      </div>
+
+      {/* C. Salutation */}
+      {doc.salutation && doc.salutation.trim() !== "" && (
+        <p
+          className={`text-xs font-medium text-black ${hasUrdu(doc.salutation) ? "urdu-text text-sm" : ""}`}
+          dir="auto"
+        >
+          {doc.salutation}
+        </p>
+      )}
+
+      {/* D. Main Official Content */}
       <div
-        className="rich-doc-content text-xs text-gray-900 min-h-[260px]"
+        className="rich-doc-content text-xs text-black leading-relaxed min-h-[220px]"
         dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
       />
 
-      <div className="signature-block pt-10 grid grid-cols-2 gap-12">
-        <div className="border-t border-gray-700 pt-2 text-xs">
-          <p className="text-[11px] text-gray-500 uppercase tracking-wider">Prepared By</p>
-          <p className="font-bold text-gray-900 mt-0.5">{doc.preparedBy || "Authorized Officer"}</p>
-          <p className="text-[11px] text-gray-600">{doc.designation || "Designation"}</p>
-        </div>
+      {/* E. Closing */}
+      {doc.closing && doc.closing.trim() !== "" && (
+        <p
+          className={`text-xs font-medium text-black pt-2 ${hasUrdu(doc.closing) ? "urdu-text text-sm" : ""}`}
+          dir="auto"
+        >
+          {doc.closing}
+        </p>
+      )}
 
-        {doc.approvedBy ? (
-          <div className="border-t border-gray-700 pt-2 text-xs">
-            <p className="text-[11px] text-gray-500 uppercase tracking-wider">Approved By</p>
-            <p className="font-bold text-gray-900 mt-0.5">{doc.approvedBy}</p>
-            <p className="text-[11px] text-gray-600">Signature &amp; Date</p>
-          </div>
-        ) : (
-          <div />
-        )}
-      </div>
+      {/* F. Signature / Approval Section */}
+      {(showPrepared || showApproved) && (
+        <div
+          className={`signature-block grid ${
+            showPrepared && showApproved ? "grid-cols-2 gap-12" : "grid-cols-1 max-w-xs"
+          } pt-8 text-xs text-black`}
+        >
+          {showPrepared && (
+            <div className="space-y-1.5">
+              <p className="font-bold uppercase tracking-wider text-[11px] text-black border-b border-gray-400 pb-1">
+                Prepared By
+              </p>
+              <p className="pt-1">
+                <span className="font-semibold">Name: </span>
+                <span>Danyal Siraj</span>
+              </p>
+              <p>
+                <span className="font-semibold">Designation: </span>
+                <span>Information Secretary</span>
+              </p>
+              <p className="pt-7">
+                <span className="font-semibold">Signature: </span>
+                <span className="inline-block border-b border-black w-44 align-bottom" />
+              </p>
+            </div>
+          )}
+
+          {showApproved && (
+            <div className="space-y-1.5">
+              <p className="font-bold uppercase tracking-wider text-[11px] text-black border-b border-gray-400 pb-1">
+                Approved By
+              </p>
+              <p className="pt-1">
+                <span className="font-semibold">Name: </span>
+                <span>Komail Ali Khan</span>
+              </p>
+              <p>
+                <span className="font-semibold">Designation: </span>
+                <span>President</span>
+              </p>
+              <p className="pt-7">
+                <span className="font-semibold">Signature: </span>
+                <span className="inline-block border-b border-black w-44 align-bottom" />
+              </p>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
-
-
-
-
-
-
