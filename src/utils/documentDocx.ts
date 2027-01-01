@@ -1479,6 +1479,86 @@ function buildWelcomeLetterBody(
   return blocks;
 }
 
+function buildExtraTemplateBody(
+  docInput: DocumentInput,
+  profiles: SignatureProfile[],
+  includeSigs: boolean
+): (Paragraph | Table)[] {
+  const presidentProfile = findSignatoryByIdOrName(
+    profiles,
+    docInput.presidentSignatoryId,
+    docInput.presidentName || "Komail Ali Khan"
+  );
+  const sigPara =
+    includeSigs && docInput.usePresidentApprovalDigitalSignature !== false
+      ? buildSignatureImageParagraph(presidentProfile, AlignmentType.LEFT, 60)
+      : new Paragraph({ text: "" });
+
+  const rows: (Paragraph | Table)[] = [
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      spacing: STD_SPACING,
+      children: [
+        new TextRun({ text: "Ref. No.: ", bold: true, size: 20, font: FONT_EN }),
+        new TextRun({ text: docInput.referenceNo || "—", size: 20, font: FONT_EN }),
+        new TextRun({ text: "   |   Date: ", bold: true, size: 20, font: FONT_EN }),
+        new TextRun({ text: formatOfficialDate(docInput.date), size: 20, font: FONT_EN }),
+      ],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      border: { bottom: subtleDivider },
+      spacing: { before: 0, after: 140, line: 276, lineRule: LineRuleType.AUTO },
+      children: [
+        new TextRun({ text: docInput.title, bold: true, size: 28, font: FONT_EN, color: COLOR_GREEN }),
+      ],
+    }),
+    ...htmlToDocxBlocks(docInput.contentHtml, 22, false),
+  ];
+
+  if (docInput.templateId === "meeting_attendance" && docInput.attendanceRows?.length) {
+    const tblRows = [
+      new TableRow({
+        tableHeader: true,
+        children: ["#", "Member Name", "Designation", "Status", "Signature"].map(
+          (h) =>
+            new TableCell({
+              children: [new Paragraph({ children: [new TextRun({ text: h, bold: true, size: 20, font: FONT_EN })] })],
+            })
+        ),
+      }),
+      ...docInput.attendanceRows.map(
+        (r, i) =>
+          new TableRow({
+            children: [String(i + 1), r.name || "—", r.designation || "—", r.status, r.signatureNote || "_____"].map(
+              (val) =>
+                new TableCell({
+                  children: [new Paragraph({ children: [new TextRun({ text: val, size: 20, font: FONT_EN })] })],
+                })
+            ),
+          })
+      ),
+    ];
+    return [...rows, new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: tblRows }), sigPara];
+  }
+
+  return [
+    ...rows,
+    sigPara,
+    new Paragraph({
+      border: { top: blackBorder },
+      children: [
+        new TextRun({
+          text: presidentProfile?.fullName || docInput.presidentName || "Komail Ali Khan",
+          bold: true,
+          size: 22,
+          font: FONT_EN,
+        }),
+      ],
+    }),
+  ];
+}
+
 export async function downloadDocumentDocx(docInput: DocumentInput, profiles: SignatureProfile[] = [], includeSigs = true): Promise<void> {
   const logoBytes = await getCleanLogoBytes();
   const isRation = docInput.templateId === "ration_slip";
@@ -1492,7 +1572,7 @@ export async function downloadDocumentDocx(docInput: DocumentInput, profiles: Si
       ? buildResignationLetterBody(docInput, profiles, includeSigs)
       : docInput.templateId === "welcome_letter"
       ? buildWelcomeLetterBody(docInput, profiles, includeSigs)
-      : buildOfficialNotesBody(docInput, profiles, includeSigs);
+      : docInput.templateId === "official_notes" ? buildOfficialNotesBody(docInput, profiles, includeSigs) : buildExtraTemplateBody(docInput, profiles, includeSigs);
 
   const doc = new Document({
     styles: {
@@ -1558,6 +1638,8 @@ export async function downloadDocumentDocx(docInput: DocumentInput, profiles: Si
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+
 
 
 

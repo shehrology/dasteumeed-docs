@@ -156,6 +156,160 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     contentHtml:
       "<p>Dear Member,</p><p>On behalf of Dast-e-Umeed Welfare, we are pleased to welcome you as a member of our organization.</p><p>We appreciate your willingness to become part of our mission of serving humanity and supporting deserving individuals and families through our welfare initiatives.</p><p>We look forward to your cooperation, dedication and positive contribution towards our shared goals. Welcome to Dast-e-Umeed Welfare.</p><p>Regards,<br/>Komail Ali Khan<br/>President<br/>Dast-e-Umeed Welfare</p>",
   },
+  membership_application: {
+    templateId: "membership_application",
+    title: "Membership Application Form",
+    date: "2027-01-01",
+    referenceNo: "DEU-MEM-2027-001",
+    rawText: "",
+    memberName: "",
+    fatherName: "",
+    dateOfBirth: "",
+    memberPhone: "",
+    whatsappNumber: "",
+    completeAddress: "",
+    occupation: "",
+    education: "",
+    membershipCategory: "General Member",
+    joinReason: "",
+    applicantDeclaration: "I declare that the above information is accurate and I agree to follow the rules of Dast-e-Umeed Welfare.",
+    applicationStatus: "Pending",
+    presidentName: "Komail Ali Khan",
+    presidentSignatoryId: "sig-komail-ali-khan",
+    includeMemberSignature: true,
+    includePresidentApprovalSignature: true,
+    contentHtml: "<p>Please review this membership application for Dast-e-Umeed Welfare.</p>",
+  },
+  appointment_letter: {
+    templateId: "appointment_letter",
+    title: "Appointment Letter",
+    date: "2027-01-01",
+    referenceNo: "DEU-APT-2027-001",
+    rawText: "",
+    memberName: "",
+    fatherName: "",
+    memberPhone: "",
+    memberDesignation: "Volunteer Coordinator",
+    departmentCommittee: "Field Operations",
+    effectiveDate: "2027-01-01",
+    responsibilitiesText: "Coordinate local welfare activities and maintain accurate documentation.",
+    additionalTerms: "",
+    presidentName: "Komail Ali Khan",
+    presidentSignatoryId: "sig-komail-ali-khan",
+    includeMemberSignature: true,
+    includePresidentApprovalSignature: true,
+    contentHtml: "<p>We are pleased to appoint you to the position detailed above with Dast-e-Umeed Welfare.</p>",
+  },
+  membership_confirmation: {
+    templateId: "membership_confirmation",
+    title: "Membership Confirmation Letter",
+    date: "2027-01-01",
+    referenceNo: "DEU-MCF-2027-001",
+    rawText: "",
+    memberName: "",
+    fatherName: "",
+    membershipId: "",
+    membershipCategory: "General Member",
+    memberPhone: "",
+    completeAddress: "",
+    approvalDate: "2027-01-01",
+    effectiveDate: "2027-01-01",
+    presidentName: "Komail Ali Khan",
+    presidentSignatoryId: "sig-komail-ali-khan",
+    includePresidentApprovalSignature: true,
+    contentHtml: "<p>This letter confirms your active membership with Dast-e-Umeed Welfare.</p>",
+  },
+  experience_certificate: {
+    templateId: "experience_certificate",
+    title: "Experience / Appreciation Certificate",
+    date: "2027-01-01",
+    referenceNo: "DEU-CERT-2027-001",
+    rawText: "",
+    memberName: "",
+    fatherName: "",
+    memberDesignation: "Volunteer",
+    servicePeriod: "2026–2027",
+    certificateType: "Experience Certificate",
+    serviceDescription: "",
+    additionalRemarks: "",
+    presidentName: "Komail Ali Khan",
+    presidentSignatoryId: "sig-komail-ali-khan",
+    includeSecondarySignature: false,
+    contentHtml: "<p>This certificate is proudly presented to the recipient in recognition of their valuable contribution, dedication and services to Dast-e-Umeed Welfare. We sincerely appreciate their commitment to serving humanity and supporting our welfare mission.</p>",
+  },
+  meeting_attendance: {
+    templateId: "meeting_attendance",
+    title: "Meeting Attendance Sheet",
+    date: "2027-01-01",
+    referenceNo: "DEU-ATT-2027-001",
+    rawText: "",
+    meetingTitle: "Executive & Volunteer Review Meeting",
+    meetingLocation: "Hund, Swabi",
+    meetingTime: "04:00 PM",
+    meetingType: "General Meeting",
+    presidentName: "Komail Ali Khan",
+    presidentSignatoryId: "sig-komail-ali-khan",
+    attendanceRows: [
+      { id: "att-1", name: "Komail Ali Khan", designation: "President", status: "Present", signatureNote: "" },
+      { id: "att-2", name: "Danyal Siraj", designation: "Information Secretary", status: "Present", signatureNote: "" },
+    ],
+    contentHtml: "<p>Official attendance record for Dast-e-Umeed Welfare.</p>",
+  },
+  warning_notice: {
+    templateId: "warning_notice",
+    title: "Warning / Notice Letter",
+    date: "2027-01-01",
+    referenceNo: "DEU-NOT-2027-001",
+    rawText: "",
+    memberName: "",
+    recipientDesignation: "",
+    subject: "Official Administrative Notice",
+    noticeType: "General Notice",
+    noticeReason: "",
+    requiredAction: "",
+    responseDeadline: "",
+    additionalRemarks: "",
+    presidentName: "Komail Ali Khan",
+    presidentSignatoryId: "sig-komail-ali-khan",
+    contentHtml: "<p>Please consider this notice in a constructive spirit to maintain organizational standards at Dast-e-Umeed Welfare.</p>",
+  },
+  donation_receipt: {
+    templateId: "donation_receipt",
+    title: "Donation Acknowledgement Receipt",
+    date: "2027-01-01",
+    referenceNo: "DEU-DON-2027-001",
+    rawText: "",
+    donorName: "",
+    memberPhone: "",
+    donationAmount: "",
+    amountInWords: "",
+    paymentMethod: "Bank Transfer",
+    transactionRef: "",
+    donationPurpose: "Ration & Welfare Support",
+    additionalRemarks: "Receipt reflects details entered; verification status follows finance ledger.",
+    presidentName: "Komail Ali Khan",
+    presidentSignatoryId: "sig-komail-ali-khan",
+    contentHtml: "<p>Thank you for supporting Dast-e-Umeed Welfare.</p>",
+  },
+  volunteer_certificate: {
+    templateId: "volunteer_certificate",
+    title: "Volunteer Certificate",
+    date: "2027-01-01",
+    referenceNo: "DEU-VOL-2027-001",
+    rawText: "",
+    memberName: "",
+    fatherName: "",
+    memberPhone: "",
+    volunteerRole: "Field Volunteer",
+    servicePeriod: "2026–2027",
+    activityInitiative: "Ration Distribution",
+    contributionSummary: "",
+    additionalRemarks: "",
+    presidentName: "Komail Ali Khan",
+    presidentSignatoryId: "sig-komail-ali-khan",
+    includeSecondarySignature: false,
+    contentHtml: "<p>This certificate is presented to the volunteer in recognition of their valuable volunteer services, dedication and commitment to Dast-e-Umeed Welfare. We sincerely appreciate their efforts and contribution towards serving humanity.</p>",
+  },
 };
 
 const TEMPLATE_SLUGS: Record<TemplateId, string> = {
@@ -164,6 +318,14 @@ const TEMPLATE_SLUGS: Record<TemplateId, string> = {
   ration_slip: "ration-receiving-slip",
   resignation_letter: "resignation-letter",
   welcome_letter: "welcome-letter",
+  membership_application: "membership-application",
+  appointment_letter: "appointment-letter",
+  membership_confirmation: "membership-confirmation",
+  experience_certificate: "experience-certificate",
+  meeting_attendance: "meeting-attendance",
+  warning_notice: "warning-notice",
+  donation_receipt: "donation-receipt",
+  volunteer_certificate: "volunteer-certificate",
 };
 
 const TEMPLATE_TITLES: Record<TemplateId, string> = {
@@ -172,6 +334,14 @@ const TEMPLATE_TITLES: Record<TemplateId, string> = {
   ration_slip: "Ration Receiving Slip — Dast-e-Umeed Welfare",
   resignation_letter: "Resignation Letter — Dast-e-Umeed Welfare",
   welcome_letter: "Welcome Letter – New Member — Dast-e-Umeed Welfare",
+  membership_application: "Membership Application Form — Dast-e-Umeed Welfare",
+  appointment_letter: "Appointment Letter — Dast-e-Umeed Welfare",
+  membership_confirmation: "Membership Confirmation Letter — Dast-e-Umeed Welfare",
+  experience_certificate: "Experience / Appreciation Certificate — Dast-e-Umeed Welfare",
+  meeting_attendance: "Meeting Attendance Sheet — Dast-e-Umeed Welfare",
+  warning_notice: "Warning / Notice Letter — Dast-e-Umeed Welfare",
+  donation_receipt: "Donation Acknowledgement Receipt — Dast-e-Umeed Welfare",
+  volunteer_certificate: "Volunteer Certificate — Dast-e-Umeed Welfare",
 };
 
 function getCleanPath(): string {
@@ -184,6 +354,14 @@ function getTemplateFromPath(): TemplateId {
   if (path === "ration-receiving-slip") return "ration_slip";
   if (path === "resignation-letter") return "resignation_letter";
   if (path === "welcome-letter") return "welcome_letter";
+  if (path === "membership-application") return "membership_application";
+  if (path === "appointment-letter") return "appointment_letter";
+  if (path === "membership-confirmation") return "membership_confirmation";
+  if (path === "experience-certificate") return "experience_certificate";
+  if (path === "meeting-attendance") return "meeting_attendance";
+  if (path === "warning-notice") return "warning_notice";
+  if (path === "donation-receipt") return "donation_receipt";
+  if (path === "volunteer-certificate") return "volunteer_certificate";
   return "official_notes";
 }
 
@@ -360,6 +538,14 @@ export default function App() {
             <option value="ration_slip">Ration Receiving Slip</option>
             <option value="resignation_letter">Resignation Letter</option>
             <option value="welcome_letter">Welcome Letter – New Member</option>
+            <option value="membership_application">Membership Application Form</option>
+            <option value="appointment_letter">Appointment Letter</option>
+            <option value="membership_confirmation">Membership Confirmation Letter</option>
+            <option value="experience_certificate">Experience / Appreciation Certificate</option>
+            <option value="meeting_attendance">Meeting Attendance Sheet</option>
+            <option value="warning_notice">Warning / Notice Letter</option>
+            <option value="donation_receipt">Donation Acknowledgement Receipt</option>
+            <option value="volunteer_certificate">Volunteer Certificate</option>
           </select>
 
           <div className="relative" ref={menuRef}>
@@ -1175,6 +1361,156 @@ export default function App() {
             </div>
           )}
 
+          {activeTemplate === "membership_application" && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Full Name *" value={doc.memberName || ""} onChange={(e) => updateCurrentDoc({ memberName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="text" placeholder="Father's Name *" value={doc.fatherName || ""} onChange={(e) => updateCurrentDoc({ fatherName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Mobile Number *" value={doc.memberPhone || ""} onChange={(e) => updateCurrentDoc({ memberPhone: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="text" placeholder="WhatsApp (optional)" value={doc.whatsappNumber || ""} onChange={(e) => updateCurrentDoc({ whatsappNumber: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <select value={doc.membershipCategory || "General Member"} onChange={(e) => updateCurrentDoc({ membershipCategory: e.target.value as any })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                  <option value="General Member">General Member</option>
+                  <option value="Volunteer">Volunteer</option>
+                  <option value="Advisory Member">Advisory Member</option>
+                  <option value="Other">Other</option>
+                </select>
+                <select value={doc.applicationStatus || "Pending"} onChange={(e) => updateCurrentDoc({ applicationStatus: e.target.value as any })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                  <option value="Pending">Pending</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+              <input type="text" placeholder="Complete Address *" value={doc.completeAddress || ""} onChange={(e) => updateCurrentDoc({ completeAddress: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
+              <input type="text" placeholder="Why do you want to join Dast-e-Umeed?" value={doc.joinReason || ""} onChange={(e) => updateCurrentDoc({ joinReason: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
+            </div>
+          )}
+          {activeTemplate === "appointment_letter" && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Appointee Full Name *" value={doc.memberName || ""} onChange={(e) => updateCurrentDoc({ memberName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="text" placeholder="Designation *" value={doc.memberDesignation || ""} onChange={(e) => updateCurrentDoc({ memberDesignation: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Department / Committee" value={doc.departmentCommittee || ""} onChange={(e) => updateCurrentDoc({ departmentCommittee: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="date" value={doc.effectiveDate || ""} onChange={(e) => updateCurrentDoc({ effectiveDate: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+              <input type="text" placeholder="Responsibilities / Duties" value={doc.responsibilitiesText || ""} onChange={(e) => updateCurrentDoc({ responsibilitiesText: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
+            </div>
+          )}
+          {activeTemplate === "membership_confirmation" && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Member Full Name *" value={doc.memberName || ""} onChange={(e) => updateCurrentDoc({ memberName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="text" placeholder="Membership ID *" value={doc.membershipId || ""} onChange={(e) => updateCurrentDoc({ membershipId: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="date" value={doc.approvalDate || ""} onChange={(e) => updateCurrentDoc({ approvalDate: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="date" value={doc.effectiveDate || ""} onChange={(e) => updateCurrentDoc({ effectiveDate: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+            </div>
+          )}
+          {activeTemplate === "experience_certificate" && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Recipient Full Name *" value={doc.memberName || ""} onChange={(e) => updateCurrentDoc({ memberName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <select value={doc.certificateType || "Experience Certificate"} onChange={(e) => updateCurrentDoc({ certificateType: e.target.value as any })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                  <option value="Experience Certificate">Experience Certificate</option>
+                  <option value="Appreciation Certificate">Appreciation Certificate</option>
+                </select>
+              </div>
+              <input type="text" placeholder="Service Period (optional)" value={doc.servicePeriod || ""} onChange={(e) => updateCurrentDoc({ servicePeriod: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
+            </div>
+          )}
+          {activeTemplate === "meeting_attendance" && (
+            <div className="space-y-2 border rounded p-2.5 bg-gray-50/70">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold">Attendance Rows ({(doc.attendanceRows || []).length})</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateCurrentDoc({
+                      attendanceRows: [
+                        ...(doc.attendanceRows || []),
+                        { id: "att-" + Date.now(), name: "", designation: "", status: "Present", signatureNote: "" },
+                      ],
+                    })
+                  }
+                  className="px-2 py-1 rounded bg-[#065F46] text-white text-[11px] font-semibold cursor-pointer"
+                >
+                  + Add Member
+                </button>
+              </div>
+              {(doc.attendanceRows || []).map((row, idx) => (
+                <div key={row.id} className="grid grid-cols-12 gap-1.5 items-center">
+                  <input type="text" placeholder="Name" value={row.name} onChange={(e) => {
+                    const next = [...(doc.attendanceRows || [])];
+                    next[idx] = { ...next[idx], name: e.target.value };
+                    updateCurrentDoc({ attendanceRows: next });
+                  }} className="col-span-5 border rounded px-2 py-1 text-xs bg-white" />
+                  <input type="text" placeholder="Role" value={row.designation} onChange={(e) => {
+                    const next = [...(doc.attendanceRows || [])];
+                    next[idx] = { ...next[idx], designation: e.target.value };
+                    updateCurrentDoc({ attendanceRows: next });
+                  }} className="col-span-4 border rounded px-2 py-1 text-xs bg-white" />
+                  <select value={row.status} onChange={(e) => {
+                    const next = [...(doc.attendanceRows || [])];
+                    next[idx] = { ...next[idx], status: e.target.value as any };
+                    updateCurrentDoc({ attendanceRows: next });
+                  }} className="col-span-3 border rounded px-1 py-1 text-xs bg-white">
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Excused">Excused</option>
+                    <option value="Late">Late</option>
+                  </select>
+                </div>
+              ))}
+            </div>
+          )}
+          {activeTemplate === "warning_notice" && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Recipient Name *" value={doc.memberName || ""} onChange={(e) => updateCurrentDoc({ memberName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <select value={doc.noticeType || "General Notice"} onChange={(e) => updateCurrentDoc({ noticeType: e.target.value as any })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                  <option value="General Notice">General Notice</option>
+                  <option value="Official Warning">Official Warning</option>
+                  <option value="Explanation Required">Explanation Required</option>
+                  <option value="Administrative Reminder">Administrative Reminder</option>
+                  <option value="Final Warning">Final Warning</option>
+                </select>
+              </div>
+              <input type="text" placeholder="Required Action" value={doc.requiredAction || ""} onChange={(e) => updateCurrentDoc({ requiredAction: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
+            </div>
+          )}
+          {activeTemplate === "donation_receipt" && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Donor Full Name *" value={doc.donorName || ""} onChange={(e) => updateCurrentDoc({ donorName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="text" placeholder="Amount *" value={doc.donationAmount || ""} onChange={(e) => updateCurrentDoc({ donationAmount: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <select value={doc.paymentMethod || "Bank Transfer"} onChange={(e) => updateCurrentDoc({ paymentMethod: e.target.value as any })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                  <option value="JazzCash">JazzCash</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Other">Other</option>
+                </select>
+                <input type="text" placeholder="Transaction Ref. (optional)" value={doc.transactionRef || ""} onChange={(e) => updateCurrentDoc({ transactionRef: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+            </div>
+          )}
+          {activeTemplate === "volunteer_certificate" && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Volunteer Name *" value={doc.memberName || ""} onChange={(e) => updateCurrentDoc({ memberName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="text" placeholder="Volunteer Role *" value={doc.volunteerRole || ""} onChange={(e) => updateCurrentDoc({ volunteerRole: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+              <input type="text" placeholder="Service Period *" value={doc.servicePeriod || ""} onChange={(e) => updateCurrentDoc({ servicePeriod: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
+            </div>
+          )}
           {/* RATION SLIP: Delivery Personnel */}
           {activeTemplate === "ration_slip" && (
             <div className="pt-1">
@@ -1478,6 +1814,8 @@ export default function App() {
     </div>
   );
 }
+
+
 
 
 
