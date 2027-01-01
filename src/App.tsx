@@ -173,7 +173,7 @@ export default function App() {
     try {
       setDownloadingType("PDF");
       const safeRef = (doc.referenceNo || doc.date || "document").replace(/[^a-zA-Z0-9-_]/g, "-");
-      await downloadDocumentPdf(previewRef.current, `Dast-e-Umeed-${activeTemplate}-${safeRef}.pdf`);
+      await downloadDocumentPdf(previewRef.current, `Dast-e-Umeed-${activeTemplate}-${safeRef}.pdf`, activeTemplate);
       if (activeTemplate === "official_notes") {
         const nextSeq = loadOfficialRefSeq() + 1;
         saveOfficialRefSeq(nextSeq);
@@ -634,6 +634,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

@@ -71,11 +71,12 @@ export const LetterheadFrame: React.FC<LetterheadFrameProps> = ({
           Dast-e-Umeed Welfare
         </span>
         {!isBlank && totalPages > 1 && (
-          <span className="absolute right-0 text-xs text-gray-600">
-            Page {pageNumber} of {totalPages}
+          <span data-page-number="true" className="absolute right-0 text-xs text-gray-600">
+            Page {pageNumber} / {totalPages}
           </span>
         )}
       </footer>
     </article>
   );
 };
+
