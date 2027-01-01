@@ -11,6 +11,7 @@ import { DeliveryPersonnelSelect } from "./components/ration/DeliveryPersonnelSe
 import { downloadBlankLetterheadDocx, type PaperSize } from "./utils/letterheadDocx";
 import { downloadBlankLetterheadPdf } from "./utils/letterheadPdf";
 import { downloadDocumentPdf } from "./utils/documentPdf";
+import { downloadDocumentDocx } from "./utils/documentDocx";
 import { formatMeetingTime } from "./utils/formatter";
 
 const PARTICIPANT_OPTIONS = [
@@ -283,6 +284,16 @@ export default function App() {
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={handleExportDocumentDocx}
+            disabled={Boolean(downloadingType)}
+            className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer disabled:opacity-60"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            {downloadingType === "DOCX" ? "Exporting..." : "Export DOCX"}
+          </button>
 
           <button
             type="button"
@@ -645,6 +656,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
