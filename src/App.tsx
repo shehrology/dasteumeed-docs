@@ -691,7 +691,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setPdfChoiceOpen(true)}
+            onClick={() => { if (activeTemplate === "ration_slip") { void executeDownloadPdf(false); } else { setPdfChoiceOpen(true); } }}
             disabled={Boolean(downloadingType)}
             className="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 px-3.5 py-1.5 rounded text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
           >
@@ -2115,6 +2115,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
