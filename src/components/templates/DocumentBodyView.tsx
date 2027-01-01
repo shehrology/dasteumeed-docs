@@ -315,33 +315,13 @@ export const DocumentBodyView: React.FC<{
         </span>
       </div>
 
-      {/* C. Salutation */}
-      {doc.salutation && doc.salutation.trim() !== "" && (
-        <p
-          className={`text-xs font-medium text-black ${hasUrdu(doc.salutation) ? "urdu-text text-sm" : ""}`}
-          dir="auto"
-        >
-          {doc.salutation}
-        </p>
-      )}
-
-      {/* D. Main Official Content */}
+      {/* C. Main Official Content */}
       <div
         className="rich-doc-content text-xs text-black leading-relaxed min-h-[220px]"
         dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
       />
 
-      {/* E. Closing */}
-      {doc.closing && doc.closing.trim() !== "" && (
-        <p
-          className={`text-xs font-medium text-black pt-2 ${hasUrdu(doc.closing) ? "urdu-text text-sm" : ""}`}
-          dir="auto"
-        >
-          {doc.closing}
-        </p>
-      )}
-
-      {/* F. Signature / Approval Section */}
+      {/* D. Signature / Approval Section */}
       {(showPrepared || showApproved) && (
         <div
           className={`signature-block grid ${
@@ -392,3 +372,4 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+

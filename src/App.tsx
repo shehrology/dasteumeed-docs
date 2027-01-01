@@ -25,7 +25,7 @@ const PARTICIPANT_OPTIONS = [
 
 const DEFAULT_RATION_HTML = `<p><strong>1.</strong> Atta – 20 Kilo &nbsp;&nbsp; <strong>2.</strong> Chawal – 3 Kilo &nbsp;&nbsp; <strong>3.</strong> Cheeni – 3 Kilo &nbsp;&nbsp; <strong>4.</strong> Daal Chana – 1 Kilo &nbsp;&nbsp; <strong>5.</strong> Daal Maash – 1 Kilo &nbsp;&nbsp; <strong>6.</strong> Daal Moong – 1 Kilo &nbsp;&nbsp; <strong>7.</strong> Lobia – 1 Kilo &nbsp;&nbsp; <strong>8.</strong> Namak – 1 Packet &nbsp;&nbsp; <strong>9.</strong> Chai – 500 Gram (Aadha Kilo) &nbsp;&nbsp; <strong>10.</strong> Mix Masala – 500 Gram (Aadha Kilo) &nbsp;&nbsp; <strong>11.</strong> Ghee – 4 Kilo &nbsp;&nbsp; <strong>12.</strong> Doodh – 250 Milliliter (Pao Wala Carton) &nbsp;&nbsp; <strong>13.</strong> Machis – 2 Dibbiyan</p>`;
 
-const OFFICIAL_REF_STORAGE_KEY = "dasteumeed_official_ref_seq_v1";
+const OFFICIAL_REF_STORAGE_KEY = "dasteumeed_official_ref_seq_v2";
 
 function getOfficialRefNumber(seq: number): string {
   const year = new Date().getFullYear();
@@ -96,10 +96,8 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     date: new Date().toISOString().slice(0, 10),
     referenceNo: getOfficialRefNumber(loadOfficialRefSeq()),
     rawText: "",
-    salutation: "Dear Sir/Madam,",
     contentHtml:
-      "<p>All office bearers and volunteers of Dast-e-Umeed Welfare are hereby informed that monthly ration distribution records and signed beneficiary receiving slips must be submitted for official archival within 48 hours of distribution.</p><ul><li>Ensure every donation is received strictly through approved digital accounts with verifiable transaction reference numbers.</li><li>Maintain complete beneficiary dignity and privacy in all communications and records.</li></ul>",
-    closing: "Regards,",
+      "<p>Dear Sir/Madam,</p><p>All office bearers and volunteers of Dast-e-Umeed Welfare are hereby informed that monthly ration distribution records and signed beneficiary receiving slips must be submitted for official archival within 48 hours of distribution.</p><ul><li>Ensure every donation is received strictly through approved digital accounts with verifiable transaction reference numbers.</li><li>Maintain complete beneficiary dignity and privacy in all communications and records.</li></ul><p>Regards,</p>",
     subject: "Monthly Ration Documentation & Digital Record Compliance",
     preparedBy: "Danyal Siraj",
     designation: "Information Secretary",
@@ -464,23 +462,6 @@ export default function App() {
           {/* OFFICIAL NOTES FIELDS */}
           {activeTemplate === "official_notes" && (
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium text-gray-500">
-                  Sequential Ref: <strong className="text-gray-800">{doc.referenceNo}</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nextSeq = loadOfficialRefSeq() + 1;
-                    saveOfficialRefSeq(nextSeq);
-                    updateCurrentDoc({ referenceNo: getOfficialRefNumber(nextSeq) });
-                  }}
-                  className="text-[11px] font-semibold text-[#065F46] hover:underline cursor-pointer"
-                >
-                  + Next Ref No.
-                </button>
-              </div>
-
               <div>
                 <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Subject</label>
                 <input
@@ -490,29 +471,6 @@ export default function App() {
                   onChange={(e) => updateCurrentDoc({ subject: e.target.value })}
                   className="w-full border rounded px-2.5 py-1.5 text-xs"
                 />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Salutation</label>
-                  <input
-                    type="text"
-                    placeholder="Dear Sir/Madam,"
-                    value={doc.salutation ?? ""}
-                    onChange={(e) => updateCurrentDoc({ salutation: e.target.value })}
-                    className="w-full border rounded px-2.5 py-1.5 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium text-gray-500 mb-0.5">Closing</label>
-                  <input
-                    type="text"
-                    placeholder="Regards,"
-                    value={doc.closing ?? ""}
-                    onChange={(e) => updateCurrentDoc({ closing: e.target.value })}
-                    className="w-full border rounded px-2.5 py-1.5 text-xs"
-                  />
-                </div>
               </div>
 
               {/* Prepared By Selection */}
@@ -675,6 +633,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
