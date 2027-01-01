@@ -3,7 +3,7 @@ import { FileDown, Sparkles, Download, ChevronDown, FileText, Plus, Trash2, PenT
 import "./styles/tokens.css";
 import "./styles/print-a4.css";
 import { PaginatedPreview } from "./components/letterhead/PaginatedPreview";
-import type { DocumentInput, TemplateId } from "./types/document";
+import type { AttendanceStatus, DocumentInput, PaymentMethod, TemplateId } from "./types/document";
 import { renderTemplatePages } from "./components/templates/registry";
 import { RichTextEditor } from "./components/editor/RichTextEditor";
 import { DeliveryPersonnelSelect } from "./components/ration/DeliveryPersonnelSelect";
@@ -1467,13 +1467,13 @@ export default function App() {
                 <input type="text" placeholder="WhatsApp (optional)" value={doc.whatsappNumber || ""} onChange={(e) => updateCurrentDoc({ whatsappNumber: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <select value={doc.membershipCategory || "General Member"} onChange={(e) => updateCurrentDoc({ membershipCategory: e.target.value as any })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                <select value={doc.membershipCategory || "General Member"} onChange={(e) => updateCurrentDoc({ membershipCategory: e.target.value as DocumentInput["membershipCategory"] })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
                   <option value="General Member">General Member</option>
                   <option value="Volunteer">Volunteer</option>
                   <option value="Advisory Member">Advisory Member</option>
                   <option value="Other">Other</option>
                 </select>
-                <select value={doc.applicationStatus || "Pending"} onChange={(e) => updateCurrentDoc({ applicationStatus: e.target.value as any })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                <select value={doc.applicationStatus || "Pending"} onChange={(e) => updateCurrentDoc({ applicationStatus: e.target.value as DocumentInput["applicationStatus"] })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
                   <option value="Pending">Pending</option>
                   <option value="Approved">Approved</option>
                   <option value="Rejected">Rejected</option>
@@ -1509,7 +1509,7 @@ export default function App() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <input type="text" placeholder="Membership ID *" value={doc.membershipId || ""} onChange={(e) => updateCurrentDoc({ membershipId: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
-                <select value={doc.membershipCategory || "General Member"} onChange={(e) => updateCurrentDoc({ membershipCategory: e.target.value as any })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                <select value={doc.membershipCategory || "General Member"} onChange={(e) => updateCurrentDoc({ membershipCategory: e.target.value as DocumentInput["membershipCategory"] })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
                   <option value="General Member">General Member</option>
                   <option value="Volunteer">Volunteer</option>
                   <option value="Advisory Member">Advisory Member</option>
@@ -1542,7 +1542,7 @@ export default function App() {
                 <input type="text" placeholder="Designation / Role *" value={doc.memberDesignation || ""} onChange={(e) => updateCurrentDoc({ memberDesignation: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
                 <input type="text" placeholder="Service Period (optional)" value={doc.servicePeriod || ""} onChange={(e) => updateCurrentDoc({ servicePeriod: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
               </div>
-              <select value={doc.certificateType || "Experience Certificate"} onChange={(e) => updateCurrentDoc({ certificateType: e.target.value as any })} className="w-full border rounded px-2.5 py-1.5 text-xs bg-white">
+              <select value={doc.certificateType || "Experience Certificate"} onChange={(e) => updateCurrentDoc({ certificateType: e.target.value as DocumentInput["certificateType"] })} className="w-full border rounded px-2.5 py-1.5 text-xs bg-white">
                 <option value="Experience Certificate">Experience Certificate</option>
                 <option value="Appreciation Certificate">Appreciation Certificate</option>
               </select>
@@ -1652,7 +1652,7 @@ export default function App() {
                               />
                               <select
                                 value={r.status}
-                                onChange={(e) => setRowStatus(r.id, e.target.value as any)}
+                                onChange={(e) => setRowStatus(r.id, e.target.value as AttendanceStatus)}
                                 className="border rounded px-1.5 py-0.5 text-[11px] bg-white"
                               >
                                 {statuses.map((s) => (
@@ -1769,7 +1769,7 @@ export default function App() {
               <div className="grid grid-cols-2 gap-2">
                 <select
                   value={doc.paymentMethod || "Bank Transfer"}
-                  onChange={(e) => updateCurrentDoc({ paymentMethod: e.target.value as any })}
+                  onChange={(e) => updateCurrentDoc({ paymentMethod: e.target.value as PaymentMethod })}
                   className="border rounded px-2.5 py-1.5 text-xs bg-white"
                 >
                   <option value="JazzCash">JazzCash</option>
@@ -2115,6 +2115,9 @@ export default function App() {
     </div>
   );
 }
+
+
+
 
 
 
