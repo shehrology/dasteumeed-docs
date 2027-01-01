@@ -365,7 +365,7 @@ export default function App() {
       {/* 2-Pane Workspace */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4">
         {/* Left Editor */}
-        <section className="no-print lg:col-span-5 bg-white rounded-lg border p-4 space-y-3 overflow-y-auto max-h-[calc(100vh-96px)]">
+        <section className="no-print lg:col-span-5 bg-white rounded-lg border p-4 space-y-3 overflow-y-auto max-h-[calc(100vh-136px)]">
           <div className="flex items-center justify-between border-b pb-2">
             <h2 className="text-sm font-bold text-[#065F46] flex items-center gap-1.5">
               <Sparkles className="w-4 h-4" /> {rendered.label}
@@ -868,7 +868,7 @@ export default function App() {
         </section>
 
         {/* Right Live Preview */}
-        <section className="lg:col-span-7 flex flex-col items-center gap-3 overflow-auto max-h-[calc(100vh-96px)]">
+        <section className="lg:col-span-7 flex flex-col items-center gap-3 overflow-auto max-h-[calc(100vh-136px)]">
           <PaginatedPreview
             doc={doc}
             documentLabel={rendered.label}
@@ -878,6 +878,42 @@ export default function App() {
           />
         </section>
       </div>
+
+      {/* App Footer */}
+      <footer className="no-print bg-white border-t border-gray-200 px-5 py-2.5 text-[11px] text-gray-500 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="https://dasteumeedwelfare.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-gray-700 hover:text-[#065F46] hover:underline"
+          >
+            Dast-e-Umeed Welfare Management System
+          </a>
+          <span className="text-gray-300">|</span>
+          <span className="bg-emerald-50 text-[#065F46] font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded">
+            v1.0.0
+          </span>
+          <span className="text-gray-300">|</span>
+          <span>Last Updated: 2027-01-01</span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span>
+            Developed by{" "}
+            <a
+              href="https://www.instagram.com/shehrology"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#065F46] hover:underline"
+            >
+              Shehryar Khan
+            </a>
+          </span>
+          <span className="text-gray-300">|</span>
+          <span>&copy; 2027 Dast-e-Umeed Welfare. All Rights Reserved.</span>
+        </div>
+      </footer>
 
       <SignatureManagerModal
         isOpen={sigModalOpen}
@@ -934,5 +970,6 @@ export default function App() {
     </div>
   );
 }
+
 
 
