@@ -469,55 +469,6 @@ export default function App() {
           {/* RATION RECEIVING SLIP FIELDS */}
           {activeTemplate === "official_notes" && (
             <div className="space-y-2.5 pt-1">
-              {/* Prepared By Selection */}
-              <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
-                <p className="text-[11px] font-semibold text-gray-700">Prepared By</p>
-                <div className="flex flex-wrap gap-2">
-                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
-                    <input
-                      type="checkbox"
-                      checked={doc.includePreparedBy !== false}
-                      onChange={(e) => updateCurrentDoc({ includePreparedBy: e.target.checked })}
-                      className="accent-[#065F46]"
-                    />
-                    Danyal Siraj – Information Secretary
-                  </label>
-                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
-                    <input
-                      type="checkbox"
-                      checked={doc.includePreparedBy === false}
-                      onChange={(e) => updateCurrentDoc({ includePreparedBy: !e.target.checked })}
-                      className="accent-[#065F46]"
-                    />
-                    None
-                  </label>
-                </div>
-              </div>
-
-              {/* Approved By Selection */}
-              <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
-                <p className="text-[11px] font-semibold text-gray-700">Approved By</p>
-                <div className="flex flex-wrap gap-2">
-                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
-                    <input
-                      type="checkbox"
-                      checked={doc.includeApprovedBy !== false}
-                      onChange={(e) => updateCurrentDoc({ includeApprovedBy: e.target.checked })}
-                      className="accent-[#065F46]"
-                    />
-                    Komail Ali Khan – President
-                  </label>
-                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2.5 py-1.5 rounded border">
-                    <input
-                      type="checkbox"
-                      checked={doc.includeApprovedBy === false}
-                      onChange={(e) => updateCurrentDoc({ includeApprovedBy: !e.target.checked })}
-                      className="accent-[#065F46]"
-                    />
-                    None
-                  </label>
-                </div>
-              </div>
             </div>
           )}
 
@@ -704,6 +655,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
