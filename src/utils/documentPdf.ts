@@ -129,7 +129,7 @@ async function generateStrictSinglePageRationPdf(
     const dataUrl = await toPng(clone, {
       width: A4_WIDTH_PX,
       height: finalHeight,
-      pixelRatio: 2,
+      pixelRatio: 2.5,
       backgroundColor: "#ffffff",
       cacheBust: false,
     });
@@ -250,7 +250,7 @@ async function generateMultiPageA4Pdf(
       const dataUrl = await toPng(pageEl, {
         width: A4_WIDTH_PX,
         height: A4_HEIGHT_PX,
-        pixelRatio: 2,
+        pixelRatio: 2.5,
         backgroundColor: "#ffffff",
         cacheBust: false,
       });
@@ -281,5 +281,6 @@ export async function downloadDocumentPdf(
     await generateMultiPageA4Pdf(sheet, fileName);
   }
 }
+
 
 

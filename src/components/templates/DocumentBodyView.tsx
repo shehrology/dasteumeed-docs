@@ -86,7 +86,7 @@ export const DocumentBodyView: React.FC<{
               </td>
               <td className="px-3 py-2 align-top bg-white break-words">
                 <div
-                  className="rich-doc-content text-xs text-black leading-relaxed min-h-[72px]"
+                  className="rich-doc-content text-[13.5px] text-black leading-relaxed min-h-[72px]"
                   dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
                 />
               </td>
@@ -128,36 +128,37 @@ export const DocumentBodyView: React.FC<{
               </div>
             </div>
 
-            <div className="divide-y divide-gray-200 text-right">
-              {doc.selectedDeliveryPersons && doc.selectedDeliveryPersons.length > 0 ? (
-                doc.selectedDeliveryPersons.map((person) => {
-                  const matchedProfile = embedSigs ? findActiveSignatureByName(signatureProfiles, person.name) : undefined;
-                  const matchedSig = matchedProfile?.imageDataUrl || null;
+                        <div className="divide-y divide-gray-300 text-right">
+              {(() => {
+                const selected = doc.selectedDeliveryPersons || [];
+                const minSlots = 3;
+                const slotCount = Math.max(minSlots, selected.length);
+                return Array.from({ length: slotCount }, (_, idx) => {
+                  const person = selected[idx];
                   return (
-                    <div key={person.id} className="py-2 text-[11px] text-black leading-snug text-right">
-                      <div>
-                        <strong className="font-bold">{person.name}</strong>
-                        <span className="mx-1 text-gray-400">|</span>
-                        <span>S/O {person.fatherName}</span>
-                        <span className="mx-1 text-gray-400">|</span>
-                        <span dir="ltr">{person.mobile}</span>
+                    <div key={person?.id || `slot-${idx}`} className="py-2.5 text-[13px] text-black leading-snug text-right">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-bold shrink-0">{idx + 1}.</span>
+                        <div className="flex-1 text-right" dir="auto">
+                          {person ? (
+                            <>
+                              <strong className="font-bold">{person.name}</strong>
+                              {person.fatherName ? <span> | S/O {person.fatherName}</span> : null}
+                              {person.mobile ? <span dir="ltr"> | {person.mobile}</span> : null}
+                            </>
+                          ) : (
+                            <span className="text-gray-400">Name / Father&apos;s Name / Mobile</span>
+                          )}
+                        </div>
                       </div>
-                      {matchedSig && (
-                        <SignatureImage src={matchedSig} alt={person.name} maxHeightPx={34} maxWidthPx={140} scale={matchedProfile?.scale} align="right" />
-                      )}
-                      <div className={matchedSig ? "pt-1" : "pt-8"}>
-                        <span className="font-semibold">Signature: </span>
-                        <span className="inline-block border-b border-black w-52 align-bottom" />
+                      <div className="pt-5 pb-1 flex items-end justify-between gap-2">
+                        <span className="text-[12.5px] font-semibold text-black shrink-0">Signature:</span>
+                        <div className="border-b border-black flex-1" />
                       </div>
                     </div>
                   );
-                })
-              ) : (
-                <div className="pt-24 pb-1 text-[11px] text-black text-right">
-                  <span className="font-semibold">Signature: </span>
-                  <span className="inline-block border-b border-black w-52 align-bottom" />
-                </div>
-              )}
+                });
+              })()}
             </div>
           </div>
         </div>
@@ -1325,6 +1326,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 

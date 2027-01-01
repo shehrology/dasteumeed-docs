@@ -121,8 +121,16 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     clone.style.transform = "none";
     clone.style.width = `${A4_WIDTH_PX}px`;
 
-    // Clear beneficiary/ration fields & any delivery signatures for manual/blank printing
-    clone.querySelectorAll("td[dir='auto'], td[dir='ltr']").forEach((td) => {
+        // Clear Receiving Date, Slip Reference No., beneficiary/ration fields & any delivery signatures
+    clone.querySelectorAll("div, span").forEach((el) => {
+      const t = (el.textContent || "").trim();
+      if (/^Receiving Date:/i.test(t)) {
+        el.innerHTML = '<span class="font-semibold text-black">Receiving Date:</span><span class="font-normal text-black">____ / ____ / 2027</span>';
+      } else if (/^Slip Reference No\.:/i.test(t)) {
+        el.innerHTML = '<span class="font-semibold text-black">Slip Reference No.:</span><span class="font-normal text-black">___________</span>';
+      }
+    });
+    clone.querySelectorAll("td[dir=''auto''], td[dir=''ltr'']").forEach((td) => {
       if (!td.querySelector(".rich-doc-content")) td.textContent = "";
     });
     clone.querySelectorAll(".rich-doc-content").forEach((el) => {
@@ -283,6 +291,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     </div>
   );
 };
+
 
 
 
