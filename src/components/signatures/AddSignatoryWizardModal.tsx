@@ -2,19 +2,16 @@
 import {
   X,
   Upload,
-  ExternalLink,
   ZoomIn,
   ZoomOut,
   RotateCcw,
   Crop,
-  ChevronDown,
-  ChevronUp,
   AlertTriangle,
   Trash2,
 } from "lucide-react";
 import type { SignatureProfile } from "../../types/signature";
 import {
-  readAndValidatePngFile,
+  readAndPrepareSignatureImage,
   autoTrimTransparentPng,
 } from "../../utils/signatureStorage";
 
@@ -32,6 +29,7 @@ interface AddSignatoryWizardModalProps {
     imageDataUrl: string | null;
     imageWidth?: number;
     imageHeight?: number;
+    scale?: number;
   }) => void;
 }
 
@@ -50,7 +48,6 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
   onClose,
   onSave,
 }) => {
-  const [showGuide, setShowGuide] = useState(true);
   const [fullName, setFullName] = useState("");
   const [designation, setDesignation] = useState("");
   const [notes, setNotes] = useState("");
@@ -63,13 +60,13 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
   const [zoom, setZoom] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
   const [isTrimming, setIsTrimming] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     if (editingProfile) {
-      setShowGuide(false);
       setFullName(editingProfile.fullName);
       setDesignation(editingProfile.designation);
       setNotes(editingProfile.notes || "");
@@ -78,8 +75,8 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
       setOriginalDims({ width: editingProfile.imageWidth, height: editingProfile.imageHeight });
       setPreviewUrl(editingProfile.imageDataUrl);
       setImgDims({ width: editingProfile.imageWidth, height: editingProfile.imageHeight });
+      setZoom(editingProfile.scale ?? 1);
     } else {
-      setShowGuide(true);
       setFullName("");
       setDesignation("");
       setNotes("");
@@ -88,8 +85,8 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
       setOriginalDims({});
       setPreviewUrl(null);
       setImgDims({});
+      setZoom(1);
     }
-    setZoom(1);
     setErrorMsg(null);
     setDuplicateWarning(null);
   }, [isOpen, editingProfile]);
@@ -98,8 +95,9 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
 
   const processFile = async (file: File) => {
     try {
+      setIsProcessing(true);
       setErrorMsg(null);
-      const res = await readAndValidatePngFile(file);
+      const res = await readAndPrepareSignatureImage(file);
       setOriginalUrl(res.dataUrl);
       setOriginalDims({ width: res.width, height: res.height });
       setPreviewUrl(res.dataUrl);
@@ -109,8 +107,10 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
       setErrorMsg(
         err instanceof Error
           ? err.message
-          : "Invalid PNG file. / یہ PNG فائل درست نہیں ہے۔"
+          : "Invalid image file. / یہ تصویر درست نہیں ہے۔"
       );
+    } finally {
+      setIsProcessing(false);
     }
   };
 
@@ -185,6 +185,7 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
         imageDataUrl: previewUrl,
         imageWidth: imgDims.width,
         imageHeight: imgDims.height,
+        scale: zoom,
       });
     } catch (err) {
       setErrorMsg(
@@ -221,131 +222,6 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
 
         {/* Scrollable Body */}
         <form id="signatory-wizard-form" onSubmit={handleSubmit} className="overflow-y-auto flex-1 p-4 sm:p-5 space-y-4">
-          {/* Collapsible 6-Step Bilingual Guide */}
-          <div className="border border-gray-200 rounded-md overflow-hidden bg-white">
-            <button
-              type="button"
-              onClick={() => setShowGuide((s) => !s)}
-              className="w-full px-3.5 py-2.5 bg-gray-50 border-b border-gray-200 flex items-center justify-between text-left cursor-pointer"
-            >
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-bold text-[#065F46]">
-                  How to Prepare &amp; Upload Your Signature (6 Easy Steps)
-                </span>
-                <span className="text-gray-400">/</span>
-                <span className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">
-                  دستخط تیار اور اپ لوڈ کرنے کا آسان طریقہ
-                </span>
-              </div>
-              {showGuide ? (
-                <ChevronUp className="w-4 h-4 text-gray-600 shrink-0" />
-              ) : (
-                <ChevronDown className="w-4 h-4 text-gray-600 shrink-0" />
-              )}
-            </button>
-
-            {showGuide && (
-              <div className="p-3.5 space-y-3 text-xs text-gray-800 divide-y divide-gray-100">
-                {/* Step 1 */}
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-bold text-[#065F46]">Step 1 – Create Your Signature</p>
-                    <p className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">اپنے دستخط تیار کریں</p>
-                  </div>
-                  <p>Take a clean white sheet of paper and write your signature using a <strong>blue ballpoint pen</strong>.</p>
-                  <p className="urdu-text text-[16px] text-gray-800 leading-loose" dir="rtl">
-                    ایک صاف سفید کاغذ لیں اور نیلے بال پوائنٹ پین سے واضح دستخط کریں۔ اردگرد خالی جگہ رکھیں اور سایہ یا اضافی نشانات سے بچیں۔
-                  </p>
-                  <ul className="list-disc pl-5 text-[11px] text-gray-600 space-y-0.5">
-                    <li>Use a plain white background and write clearly in blue ink.</li>
-                    <li>Keep sufficient space around the signature; avoid shadows and unnecessary marks.</li>
-                  </ul>
-                </div>
-
-                {/* Step 2 */}
-                <div className="pt-2.5 space-y-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-bold text-[#065F46]">Step 2 – Take a Picture</p>
-                    <p className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">دستخط کی تصویر بنائیں</p>
-                  </div>
-                  <p>Take a clear photograph of your signature using your mobile phone or camera. Make sure it is sharp and not blurry.</p>
-                  <p className="urdu-text text-[16px] text-gray-800 leading-loose" dir="rtl">
-                    اپنے موبائل فون یا کیمرے سے دستخط کی صاف تصویر بنائیں۔ تصویر دھندلی نہ ہو۔
-                  </p>
-                </div>
-
-                {/* Step 3 */}
-                <div className="pt-2.5 space-y-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-bold text-[#065F46]">Step 3 – Crop and Adjust</p>
-                    <p className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">تصویر کو Crop اور Zoom کریں</p>
-                  </div>
-                  <p>Crop the photo tightly around your signature and adjust zoom so it is clearly visible without cutting off any part.</p>
-                  <p className="urdu-text text-[16px] text-gray-800 leading-loose" dir="rtl">
-                    تصویر کو صرف دستخط کے اردگرد Crop کریں تاکہ دستخط واضح نظر آئیں اور کوئی حصہ نہ کٹے۔
-                  </p>
-                </div>
-
-                {/* Step 4 */}
-                <div className="pt-2.5 space-y-1.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-bold text-[#065F46]">Step 4 – Convert Image to PNG</p>
-                    <p className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">تصویر کو PNG میں تبدیل کریں</p>
-                  </div>
-                  <p>Open the website below, upload your photo, convert it to PNG format, and download it:</p>
-                  <p className="urdu-text text-[16px] text-gray-800 leading-loose" dir="rtl">
-                    نیچے دی گئی ویب سائٹ کھولیں، اپنی تصویر اپ لوڈ کریں، PNG میں تبدیل کریں اور ڈاؤن لوڈ کر لیں:
-                  </p>
-                  <a
-                    href="https://www.iloveimg.com/jpg-to-image/jpg-to-png"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#065F46] text-[#065F46] hover:bg-emerald-50 font-semibold text-[11px]"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                    Open JPG to PNG Converter (iloveimg.com)
-                  </a>
-                </div>
-
-                {/* Step 5 */}
-                <div className="pt-2.5 space-y-1.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-bold text-[#065F46]">Step 5 – Remove Background</p>
-                    <p className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">تصویر کا سفید بیک گراؤنڈ ختم کریں</p>
-                  </div>
-                  <p>Upload the converted PNG on the website below to remove the white background and download the transparent PNG:</p>
-                  <p className="urdu-text text-[16px] text-gray-800 leading-loose" dir="rtl">
-                    PNG تصویر کو نیچے دی گئی ویب سائٹ پر اپ لوڈ کر کے سفید بیک گراؤنڈ ختم کریں اور شفاف (Transparent) PNG ڈاؤن لوڈ کریں:
-                  </p>
-                  <a
-                    href="https://www.iloveimg.com/remove-background"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#065F46] text-[#065F46] hover:bg-emerald-50 font-semibold text-[11px]"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                    Open Background Remover (iloveimg.com)
-                  </a>
-                  <p className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5">
-                    Important: The final signature image must have a transparent background, not a white background.
-                  </p>
-                </div>
-
-                {/* Step 6 */}
-                <div className="pt-2.5 space-y-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-bold text-[#065F46]">Step 6 – Upload Your Signature</p>
-                    <p className="urdu-text text-[16px] font-bold text-[#065F46] leading-relaxed" dir="rtl">اپنے دستخط Upload کریں</p>
-                  </div>
-                  <p>Click the <strong>Upload PNG</strong> button below and select your prepared transparent PNG (max 2 MB).</p>
-                  <p className="urdu-text text-[16px] text-gray-800 leading-loose" dir="rtl">
-                    نیچے دیے گئے Upload PNG بٹن پر کلک کریں اور اپنی تیار کردہ شفاف PNG تصویر منتخب کریں (زیادہ سے زیادہ 2 MB)۔
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-
           {/* Error & Duplicate Warnings */}
           {errorMsg && (
             <div className="text-xs text-red-800 bg-red-50 border border-red-200 rounded px-3 py-2 flex items-start gap-2">
@@ -422,7 +298,7 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
                   Signature Image <span className="text-gray-400 font-normal">/</span>{" "}
                   <span className="urdu-text text-[14px] font-bold text-gray-700" dir="rtl">دستخط کی تصویر</span>
                 </label>
-                <span className="text-[11px] text-gray-500">Transparent PNG, maximum 2 MB</span>
+                <span className="text-[11px] text-gray-500">Auto PNG &amp; background removal</span>
               </div>
 
               {/* Drag & Drop / Upload Area */}
@@ -442,11 +318,12 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#065F46] hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
-                    {previewUrl ? "Replace Image (PNG)" : "Upload PNG"}
+                    {isProcessing ? "Processing..." : previewUrl ? "Replace Image" : "Upload Image"}
                     <input
                       type="file"
-                      accept="image/png,.png"
+                      accept="image/*"
                       onChange={handleFileInput}
+                      disabled={isProcessing}
                       className="hidden"
                     />
                   </label>
@@ -462,12 +339,12 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
                       }}
                       className="inline-flex items-center gap-1 px-3 py-2 rounded border border-red-300 bg-white text-red-700 hover:bg-red-50 text-xs font-semibold cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" /> Remove Image
+                      <Trash2 className="w-3.5 h-3.5" /> Remove
                     </button>
                   )}
                 </div>
                 <p className="text-[11px] text-gray-500 mt-1.5">
-                  Drag &amp; drop a transparent PNG here, or tap Upload PNG (supports iPhone Files &amp; Android).
+                  Any photo (JPG/PNG) is auto-converted to PNG with background removed.
                 </p>
               </div>
 
@@ -477,12 +354,13 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
                   <span className="text-[11px] font-semibold text-gray-700">
                     Transparent Background Preview
                     {imgDims.width && imgDims.height ? ` (${imgDims.width} × ${imgDims.height}px)` : ""}
+                    {previewUrl ? ` — ${Math.round(zoom * 100)}%` : ""}
                   </span>
                   {previewUrl && (
                     <div className="flex flex-wrap items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => setZoom((z) => Math.min(2, Number((z + 0.2).toFixed(1))))}
+                        onClick={() => setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))))}
                         className="inline-flex items-center gap-1 px-2 py-1 rounded border bg-white text-[11px] text-gray-700 hover:bg-gray-100 cursor-pointer"
                         title="Zoom In"
                       >
@@ -490,7 +368,7 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
                       </button>
                       <button
                         type="button"
-                        onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.2).toFixed(1))))}
+                        onClick={() => setZoom((z) => Math.max(0.4, Number((z - 0.25).toFixed(2))))}
                         className="inline-flex items-center gap-1 px-2 py-1 rounded border bg-white text-[11px] text-gray-700 hover:bg-gray-100 cursor-pointer"
                         title="Zoom Out"
                       >
@@ -519,20 +397,19 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
 
                 <div
                   style={CHECKERBOARD_STYLE}
-                  className="min-h-[110px] p-4 flex items-center justify-center overflow-hidden"
+                  className="h-[180px] p-4 flex items-center justify-center overflow-auto"
                 >
                   {previewUrl ? (
                     <img
                       src={previewUrl}
                       alt="Uploaded Signature Preview"
                       style={{
-                        transform: `scale(${zoom})`,
-                        transformOrigin: "center center",
-                        maxHeight: "72px",
-                        maxWidth: "240px",
+                        height: `${Math.round(80 * zoom)}px`,
+                        width: "auto",
+                        maxWidth: "none",
                         objectFit: "contain",
                       }}
-                      className="transition-transform duration-150"
+                      className="transition-all duration-150 shrink-0"
                     />
                   ) : (
                     <span className="text-xs text-gray-500 bg-white/90 px-2.5 py-1 rounded border border-gray-200">
@@ -582,5 +459,3 @@ export const AddSignatoryWizardModal: React.FC<AddSignatoryWizardModalProps> = (
     </div>
   );
 };
-
-
