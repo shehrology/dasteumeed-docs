@@ -19,12 +19,45 @@
 
 export type PaperSize = "A4" | "Legal";
 
-export async function downloadBlankLetterheadDocx(size: PaperSize): Promise<void> {
-  const response = await fetch("/assets/logo.png");
-  if (!response.ok) {
-    throw new Error("Logo file load nahi ho saki.");
+async function getCleanLogoBytes(): Promise<Uint8Array> {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src = "/assets/logo.png";
+
+  await new Promise<void>((resolve, reject) => {
+    img.onload = () => resolve();
+    img.onerror = () => reject(new Error("Logo file load nahi ho saki."));
+  });
+
+  const canvas = document.createElement("canvas");
+  canvas.width = img.naturalWidth || 512;
+  canvas.height = img.naturalHeight || 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas context unavailable.");
+
+  ctx.drawImage(img, 0, 0);
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = imageData.data;
+
+  // Remove off-white / cream background pixels
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    if (r > 235 && g > 230 && b > 220) {
+      data[i + 3] = 0;
+    }
   }
-  const logoBytes = new Uint8Array(await response.arrayBuffer());
+  ctx.putImageData(imageData, 0, 0);
+
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG export failed."))), "image/png");
+  });
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+export async function downloadBlankLetterheadDocx(size: PaperSize): Promise<void> {
+  const logoBytes = await getCleanLogoBytes();
 
   const pageWidth =
     size === "A4" ? convertMillimetersToTwip(210) : convertInchesToTwip(8.5);
@@ -72,7 +105,7 @@ export async function downloadBlankLetterheadDocx(size: PaperSize): Promise<void
                 children: [
                   new ImageRun({
                     data: logoBytes,
-                    transformation: { width: 92, height: 92 },
+                    transformation: { width: 100, height: 100 },
                     type: "png",
                   }),
                 ],
@@ -151,8 +184,8 @@ export async function downloadBlankLetterheadDocx(size: PaperSize): Promise<void
               height: pageHeight,
             },
             margin: {
-              top: convertInchesToTwip(0.5),
-              bottom: convertInchesToTwip(0.5),
+              top: convertInchesToTwip(0.55),
+              bottom: convertInchesToTwip(0.55),
               left: convertInchesToTwip(0.65),
               right: convertInchesToTwip(0.65),
               header: convertInchesToTwip(0.35),
@@ -162,7 +195,10 @@ export async function downloadBlankLetterheadDocx(size: PaperSize): Promise<void
         },
         headers: {
           default: new Header({
-            children: [headerTable],
+            children: [
+              headerTable,
+              new Paragraph({ spacing: { before: 120, after: 0 }, text: "" }),
+            ],
           }),
         },
         footers: {
