@@ -566,7 +566,6 @@ export default function App() {
 
           {activeTemplate === "official_notes" && (
             <div className="space-y-2.5 pt-1">
-              {/* Prepared By Selection */}
               <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
                 <p className="text-[11px] font-semibold text-gray-700">Prepared By</p>
                 <div className="flex flex-wrap gap-2">
@@ -591,7 +590,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Approved By Selection */}
               <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
                 <p className="text-[11px] font-semibold text-gray-700">Approved By</p>
                 <div className="flex flex-wrap gap-2">
@@ -706,6 +704,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
