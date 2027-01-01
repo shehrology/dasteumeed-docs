@@ -1392,13 +1392,18 @@ export default function App() {
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <input type="text" placeholder="Appointee Full Name *" value={doc.memberName || ""} onChange={(e) => updateCurrentDoc({ memberName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="text" placeholder="Father's Name (optional)" value={doc.fatherName || ""} onChange={(e) => updateCurrentDoc({ fatherName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
                 <input type="text" placeholder="Designation *" value={doc.memberDesignation || ""} onChange={(e) => updateCurrentDoc({ memberDesignation: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input type="text" placeholder="Mobile Number (optional)" value={doc.memberPhone || ""} onChange={(e) => updateCurrentDoc({ memberPhone: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <input type="text" placeholder="Department / Committee" value={doc.departmentCommittee || ""} onChange={(e) => updateCurrentDoc({ departmentCommittee: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
                 <input type="date" value={doc.effectiveDate || ""} onChange={(e) => updateCurrentDoc({ effectiveDate: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
               </div>
               <input type="text" placeholder="Responsibilities / Duties" value={doc.responsibilitiesText || ""} onChange={(e) => updateCurrentDoc({ responsibilitiesText: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
+              <input type="text" placeholder="Additional Terms (optional)" value={doc.additionalTerms || ""} onChange={(e) => updateCurrentDoc({ additionalTerms: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
             </div>
           )}
           {activeTemplate === "membership_confirmation" && (
@@ -1814,6 +1819,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
