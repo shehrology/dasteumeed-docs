@@ -286,15 +286,15 @@ export const DocumentBodyView: React.FC<{
     );
   }
 
-  // 3. OFFICIAL NOTES (Formal Black & White Office Memorandum)
+  // 3. OFFICIAL NOTES (Formal Black & White Office Memorandum — 16px)
   const showPrepared = doc.includePreparedBy !== false;
   const showApproved = doc.includeApprovedBy !== false;
   const formattedDate = formatOfficialDate(doc.date);
 
   return (
-    <div className="space-y-5 text-black bg-white">
+    <div className="space-y-5 text-black bg-white text-[16px]">
       {/* A. Reference Number & Date */}
-      <div className="flex items-center justify-between border-b border-gray-400 pb-2 text-xs text-black">
+      <div className="flex items-center justify-between border-b border-gray-400 pb-2 text-[16px] text-black">
         <div>
           <span className="font-bold">Ref. No.: </span>
           <span>{doc.referenceNo || "—"}</span>
@@ -306,18 +306,18 @@ export const DocumentBodyView: React.FC<{
       </div>
 
       {/* B. Subject */}
-      <div className="border-b border-gray-300 pb-2 text-sm text-black" dir="auto">
-        <span className="font-bold uppercase tracking-wide text-xs text-gray-800 mr-2">
+      <div className="border-b border-gray-300 pb-2 text-[16px] text-black" dir="auto">
+        <span className="font-bold uppercase tracking-wide text-[16px] text-black mr-2">
           Subject:
         </span>
-        <span className={`font-bold text-black ${hasUrdu(doc.subject || "") ? "urdu-text text-base" : "text-sm"}`}>
+        <span className={`font-bold text-black text-[16px] ${hasUrdu(doc.subject || "") ? "urdu-text" : ""}`}>
           {doc.subject || doc.title || "—"}
         </span>
       </div>
 
       {/* C. Main Official Content */}
       <div
-        className="rich-doc-content text-xs text-black leading-relaxed min-h-[220px]"
+        className="rich-doc-content text-[16px] text-black leading-relaxed min-h-[220px]"
         dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }}
       />
 
@@ -326,11 +326,11 @@ export const DocumentBodyView: React.FC<{
         <div
           className={`signature-block grid ${
             showPrepared && showApproved ? "grid-cols-2 gap-12" : "grid-cols-1 max-w-xs"
-          } pt-8 text-xs text-black`}
+          } pt-8 text-[16px] text-black`}
         >
           {showPrepared && (
             <div className="space-y-1.5">
-              <p className="font-bold uppercase tracking-wider text-[11px] text-black border-b border-gray-400 pb-1">
+              <p className="font-bold uppercase tracking-wider text-[16px] text-black border-b border-gray-400 pb-1">
                 Prepared By
               </p>
               <p className="pt-1">
@@ -350,7 +350,7 @@ export const DocumentBodyView: React.FC<{
 
           {showApproved && (
             <div className="space-y-1.5">
-              <p className="font-bold uppercase tracking-wider text-[11px] text-black border-b border-gray-400 pb-1">
+              <p className="font-bold uppercase tracking-wider text-[16px] text-black border-b border-gray-400 pb-1">
                 Approved By
               </p>
               <p className="pt-1">
@@ -372,4 +372,3 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
-

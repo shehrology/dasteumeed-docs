@@ -569,6 +569,7 @@ export default function App() {
               key={activeTemplate}
               value={doc.contentHtml}
               onChange={(html) => updateCurrentDoc({ contentHtml: html })}
+              contentClassName={activeTemplate === "official_notes" ? "text-[16px]" : "text-xs"}
             />
           </div>
 
@@ -633,6 +634,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

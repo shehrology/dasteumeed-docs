@@ -89,6 +89,7 @@ interface RichTextEditorProps {
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
+  contentClassName?: string;
 }
 
 export const RichTextEditor: React.FC<RichTextEditorProps> = ({
@@ -119,7 +120,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     editorProps: {
       attributes: {
         class:
-          "prose-editor min-h-[220px] max-h-[380px] overflow-y-auto p-3 text-xs leading-relaxed focus:outline-none",
+          `prose-editor min-h-[220px] max-h-[380px] overflow-y-auto p-3 ${contentClassName} leading-relaxed focus:outline-none`,
       },
     },
   });
@@ -329,3 +330,4 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     </div>
   );
 };
+
