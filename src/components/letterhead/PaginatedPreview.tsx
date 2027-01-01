@@ -4,6 +4,7 @@ import type { SignatureProfile } from "../../types/signature";
 import { LetterheadFrame } from "./LetterheadFrame";
 import { DocumentBodyView } from "../templates/DocumentBodyView";
 import { A4_WIDTH_PX, A4_HEIGHT_PX, extractFlowBlocks } from "../../utils/pagination";
+import { downloadDocumentPdf } from "../../utils/documentPdf";
 
 interface PaginatedPreviewProps {
   doc: DocumentInput;
@@ -22,6 +23,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
 }) => {
   const [pageHtmls, setPageHtmls] = useState<string[]>([]);
   const [scale, setScale] = useState(0.8);
+  const [isDownloadingBlank, setIsDownloadingBlank] = useState(false);
   const measureHostRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
 
@@ -102,12 +104,58 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
   const scaledW = Math.round(A4_WIDTH_PX * scale);
   const scaledH = Math.round(A4_HEIGHT_PX * scale);
 
+  const handleDownloadBlankRationPdf = async () => {
+    const sourceEl = exportSourceRef.current;
+    if (!sourceEl || isDownloadingBlank) return;
+
+    setIsDownloadingBlank(true);
+    const host = document.createElement("div");
+    host.style.position = "fixed";
+    host.style.left = "-99999px";
+    host.style.top = "0";
+    host.style.width = `${A4_WIDTH_PX}px`;
+    host.style.background = "#ffffff";
+    host.style.zIndex = "-1";
+
+    const clone = sourceEl.cloneNode(true) as HTMLElement;
+    clone.style.transform = "none";
+    clone.style.width = `${A4_WIDTH_PX}px`;
+
+    // Clear beneficiary/ration fields & any delivery signatures for manual/blank printing
+    clone.querySelectorAll("td[dir='auto'], td[dir='ltr']").forEach((td) => {
+      if (!td.querySelector(".rich-doc-content")) td.textContent = "";
+    });
+    clone.querySelectorAll(".rich-doc-content").forEach((el) => {
+      el.innerHTML = "<p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p>";
+    });
+    clone.querySelectorAll(".signature-block img").forEach((img) => img.remove());
+
+    host.appendChild(clone);
+    document.body.appendChild(host);
+
+    try {
+      const safeRef = (doc.referenceNo || "blank").replace(/[^a-zA-Z0-9-_]/g, "-");
+      await downloadDocumentPdf(host, `Dast-e-Umeed-ration_slip-blank-${safeRef}.pdf`, "ration_slip");
+    } catch (err) {
+      console.error("Blank Ration PDF download failed.", err);
+      alert("Blank PDF download failed. Please try again. / خالی پی ڈی ایف ڈاؤن لوڈ میں مسئلہ آیا۔");
+    } finally {
+      host.remove();
+      setIsDownloadingBlank(false);
+    }
+  };
+
   // Ration Receiving Slip: Strict 1-Page A4 Preview
   if (!isMultiPage) {
     return (
       <div ref={viewportRef} className="flex flex-col items-center gap-2 w-full">
-        <div className="text-[11px] font-semibold text-gray-600 bg-white border border-gray-200 px-3 py-1 rounded-full shadow-xs">
-          A4 Preview — 1 Page
+        <div className="flex items-center gap-2 flex-wrap justify-center">
+          <div className="text-[11px] font-semibold text-gray-600 bg-white border border-gray-200 px-3 py-1 rounded-full shadow-xs">
+            A4 Preview — 1 Page
+          </div>
+          <button type="button" onClick={handleDownloadBlankRationPdf} disabled={isDownloadingBlank} className="text-[11px] font-semibold text-white bg-[#065F46] hover:bg-[#047857] disabled:opacity-60 px-3 py-1 rounded-full shadow-xs cursor-pointer">
+            {isDownloadingBlank ? "Downloading..." : "Download Blank PDF"}
+          </button>
         </div>
         <div style={{ width: `${scaledW}px`, minHeight: `${scaledH}px`, overflow: "hidden" }}>
           <div
@@ -235,4 +283,6 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     </div>
   );
 };
+
+
 
