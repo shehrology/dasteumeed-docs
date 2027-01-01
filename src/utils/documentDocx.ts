@@ -355,106 +355,91 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
       }),
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: {
+          top: noBorder,
+          bottom: noBorder,
+          left: noBorder,
+          right: noBorder,
+          insideHorizontal: noBorder,
+          insideVertical: noBorder,
+        },
         rows: [
           new TableRow({
             children: [
+              // LEFT COLUMN: Recipient Signature / Thumb Impression
               new TableCell({
-                width: { size: 100, type: WidthType.PERCENTAGE },
-                margins: { top: 75, bottom: 75, left: 110, right: 110 },
+                width: { size: 48, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
+                borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
                 children: [
                   new Paragraph({
+                    alignment: AlignmentType.LEFT,
+                    border: { bottom: subtleBorder },
+                    spacing: { after: 100 },
                     children: [
-                      new TextRun({ text: "Recipient Signature / Thumb Impression   ", bold: true, size: 19, color: "000000", font: "Calibri" }),
-                      new TextRun({ text: "وصول کنندہ کے دستخط / انگوٹھے کا نشان", bold: true, size: 19, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true }),
+                      new TextRun({ text: "Recipient Signature / Thumb Impression  ", bold: true, size: 16, color: "000000", font: "Calibri" }),
+                      new TextRun({ text: "وصول کنندہ کے دستخط / انگوٹھے کا نشان", bold: true, size: 16, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true }),
+                    ],
+                  }),
+                  new Paragraph({ text: "", spacing: { after: 440 } }),
+                  new Paragraph({
+                    children: [
+                      new TextRun({ text: "Signature / Thumb: ___________________", size: 17, color: "000000", font: "Calibri" }),
+                      new TextRun({ text: `   Date: ${docInput.date || "____/____/2027"}`, size: 17, color: "374151", font: "Calibri" }),
                     ],
                   }),
                 ],
               }),
-            ],
-          }),
-          new TableRow({
-            children: [
+              // SPACER COLUMN
               new TableCell({
-                width: { size: 100, type: WidthType.PERCENTAGE },
-                margins: { top: 90, bottom: 90, left: 110, right: 110 },
-                children: [
-                  new Paragraph({ text: "", spacing: { after: 560 } }),
-                  new Paragraph({
-                    children: [
-                      new TextRun({ text: "Signature / Thumb Impression: ______________________________", size: 19, color: "000000" }),
-                      new TextRun({ text: `          Date: ${docInput.date || "____/____/2027"}`, size: 19, color: "000000" }),
-                    ],
-                  }),
-                ],
+                width: { size: 4, type: WidthType.PERCENTAGE },
+                borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+                children: [new Paragraph("")],
               }),
-            ],
-          }),
-        ],
-      }),
-      new Paragraph({ text: "", spacing: { after: 120 } }),
-      new Table({
-        width: { size: 100, type: WidthType.PERCENTAGE },
-        rows: [
-          new TableRow({
-            children: [
+              // RIGHT COLUMN: Authorized Representative / Delivery Person
               new TableCell({
-                width: { size: 100, type: WidthType.PERCENTAGE },
-                margins: { top: 75, bottom: 75, left: 110, right: 110 },
+                width: { size: 48, type: WidthType.PERCENTAGE },
+                verticalAlign: VerticalAlign.TOP,
+                borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
                 children: [
                   new Paragraph({
+                    alignment: AlignmentType.LEFT,
+                    border: { bottom: subtleBorder },
+                    spacing: { after: 80 },
                     children: [
-                      new TextRun({ text: "Authorized Representative / Delivery Person   ", bold: true, size: 19, color: "000000", font: "Calibri" }),
-                      new TextRun({ text: "نمائندہ / راشن پہنچانے والے کے دستخط", bold: true, size: 19, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true }),
+                      new TextRun({ text: "Authorized Representative / Delivery Person  ", bold: true, size: 16, color: "000000", font: "Calibri" }),
+                      new TextRun({ text: "نمائندہ / راشن پہنچانے والے کے دستخط", bold: true, size: 16, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true }),
                     ],
                   }),
-                ],
-              }),
-            ],
-          }),
-          ...((docInput.selectedDeliveryPersons && docInput.selectedDeliveryPersons.length > 0)
-            ? docInput.selectedDeliveryPersons.map(
-                (person) =>
-                  new TableRow({
-                    children: [
-                      new TableCell({
-                        width: { size: 100, type: WidthType.PERCENTAGE },
-                        margins: { top: 85, bottom: 85, left: 110, right: 110 },
-                        children: [
-                          new Paragraph({
-                            spacing: { after: 180 },
-                            children: [
-                              new TextRun({ text: person.name, bold: true, size: 20, color: "000000", font: "Calibri" }),
-                              new TextRun({ text: `  |  S/O ${person.fatherName}  |  ${person.mobile}`, size: 20, color: "000000", font: "Calibri" }),
-                            ],
-                          }),
-                          new Paragraph({
-                            children: [
-                              new TextRun({ text: "Signature: ______________________________", size: 19, color: "000000", font: "Calibri" }),
-                            ],
-                          }),
-                        ],
-                      }),
-                    ],
-                  })
-              )
-            : [
-                new TableRow({
-                  children: [
-                    new TableCell({
-                      width: { size: 100, type: WidthType.PERCENTAGE },
-                      margins: { top: 90, bottom: 90, left: 110, right: 110 },
-                      children: [
-                        new Paragraph({ text: "", spacing: { after: 360 } }),
+                  ...((docInput.selectedDeliveryPersons && docInput.selectedDeliveryPersons.length > 0)
+                    ? docInput.selectedDeliveryPersons.flatMap((person, idx, arr) => [
                         new Paragraph({
+                          spacing: { before: idx === 0 ? 40 : 60, after: 40 },
                           children: [
-                            new TextRun({ text: "Signature: ______________________________", size: 19, color: "000000", font: "Calibri" }),
+                            new TextRun({ text: person.name, bold: true, size: 17, color: "000000", font: "Calibri" }),
+                            new TextRun({ text: ` | S/O ${person.fatherName} | ${person.mobile}`, size: 17, color: "000000", font: "Calibri" }),
                           ],
                         }),
-                      ],
-                    }),
-                  ],
-                }),
-              ]),
+                        new Paragraph({
+                          border: idx < arr.length - 1 ? { bottom: subtleBorder } : undefined,
+                          spacing: { after: idx < arr.length - 1 ? 60 : 20 },
+                          children: [
+                            new TextRun({ text: "Signature: ______________________", size: 17, color: "000000", font: "Calibri" }),
+                          ],
+                        }),
+                      ])
+                    : [
+                        new Paragraph({ text: "", spacing: { after: 440 } }),
+                        new Paragraph({
+                          children: [
+                            new TextRun({ text: "Signature: ______________________", size: 17, color: "000000", font: "Calibri" }),
+                          ],
+                        }),
+                      ]),
+                ],
+              }),
+            ],
+          }),
         ],
       })
     );
@@ -806,6 +791,7 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
   a.remove();
   URL.revokeObjectURL(url);
 }
+
 
 
 
