@@ -20,7 +20,7 @@
 } from "docx";
 import type { DocumentInput } from "../types/document";
 import type { SignatureProfile } from "../types/signature";
-import { findActiveSignatureByName } from "./signatureStorage";
+import { findActiveSignatureByName, findSignatoryByIdOrName } from "./signatureStorage";
 import { hasUrdu, formatMeetingTime, formatOfficialDate } from "./formatter";
 
 const FONT_EN = "Arial";
@@ -1206,6 +1206,279 @@ function buildRationSlipBody(docInput: DocumentInput, profiles: SignatureProfile
   return blocks;
 }
 
+function buildResignationLetterBody(
+  docInput: DocumentInput,
+  profiles: SignatureProfile[],
+  includeSigs: boolean
+): (Paragraph | Table)[] {
+  const blocks: (Paragraph | Table)[] = [];
+  const presidentProfile = findSignatoryByIdOrName(
+    profiles,
+    docInput.presidentSignatoryId,
+    docInput.presidentName || "Komail Ali Khan"
+  );
+  const memberProfile = findSignatoryByIdOrName(
+    profiles,
+    docInput.memberSignatoryId,
+    docInput.memberName
+  );
+
+  blocks.push(
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      spacing: { before: 0, after: 40, line: 276, lineRule: LineRuleType.AUTO },
+      children: [
+        new TextRun({ text: "Ref. No.: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: docInput.referenceNo || "—", size: 20, font: FONT_EN, color: COLOR_BLACK }),
+      ],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      spacing: { before: 0, after: 140, line: 276, lineRule: LineRuleType.AUTO },
+      children: [
+        new TextRun({ text: "Date: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: formatOfficialDate(docInput.date), size: 20, font: FONT_EN, color: COLOR_BLACK }),
+      ],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      border: { bottom: subtleDivider },
+      spacing: { before: 0, after: 160, line: 276, lineRule: LineRuleType.AUTO },
+      children: [
+        new TextRun({
+          text: docInput.subject || "Resignation from Organizational Position / Membership",
+          bold: true,
+          size: 28,
+          font: FONT_EN,
+          color: COLOR_GREEN,
+        }),
+      ],
+    }),
+    new Paragraph({
+      spacing: STD_SPACING,
+      children: [
+        new TextRun({ text: "Member Name: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: docInput.memberName || "—", size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: "    |    Father's Name: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: docInput.fatherName || "—", size: 20, font: FONT_EN, color: COLOR_BLACK }),
+      ],
+    }),
+    new Paragraph({
+      spacing: STD_SPACING,
+      children: [
+        new TextRun({ text: "Designation: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: docInput.memberDesignation || "—", size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: "    |    Effective Date: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: formatOfficialDate(docInput.effectiveDate), size: 20, font: FONT_EN, color: COLOR_BLACK }),
+      ],
+    }),
+    ...htmlToDocxBlocks(docInput.contentHtml, 22, false)
+  );
+
+  if (docInput.resignationReason) {
+    blocks.push(
+      new Paragraph({
+        spacing: STD_SPACING,
+        children: [
+          new TextRun({ text: "Reason for Resignation: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+          new TextRun({ text: docInput.resignationReason, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        ],
+      })
+    );
+  }
+
+  const showMember = docInput.includeMemberSignature !== false;
+  const showPresident = docInput.includePresidentApprovalSignature !== false;
+  if (showMember || showPresident) {
+    const cells: TableCell[] = [];
+    if (showMember) {
+      cells.push(
+        new TableCell({
+          width: { size: showPresident ? 46 : 100, type: WidthType.PERCENTAGE },
+          borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+          children: [
+            buildSignatureImageParagraph(
+              includeSigs && docInput.useMemberDigitalSignature !== false ? memberProfile : undefined,
+              AlignmentType.LEFT,
+              60
+            ),
+            new Paragraph({
+              border: { top: blackBorder },
+              spacing: { before: 40, after: 20 },
+              children: [
+                new TextRun({
+                  text: docInput.memberName || memberProfile?.fullName || "Member",
+                  bold: true,
+                  size: 22,
+                  font: FONT_EN,
+                  color: COLOR_BLACK,
+                }),
+              ],
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: docInput.memberDesignation || memberProfile?.designation || "Resigning Member",
+                  size: 20,
+                  font: FONT_EN,
+                  color: COLOR_MUTED,
+                }),
+              ],
+            }),
+          ],
+        })
+      );
+    }
+    if (showPresident) {
+      cells.push(
+        new TableCell({
+          width: { size: showMember ? 46 : 100, type: WidthType.PERCENTAGE },
+          borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+          children: [
+            buildSignatureImageParagraph(
+              includeSigs && docInput.usePresidentApprovalDigitalSignature !== false ? presidentProfile : undefined,
+              AlignmentType.RIGHT,
+              60
+            ),
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              border: { top: blackBorder },
+              spacing: { before: 40, after: 20 },
+              children: [
+                new TextRun({
+                  text: presidentProfile?.fullName || docInput.presidentName || "Komail Ali Khan",
+                  bold: true,
+                  size: 22,
+                  font: FONT_EN,
+                  color: COLOR_BLACK,
+                }),
+              ],
+            }),
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              children: [
+                new TextRun({
+                  text: presidentProfile?.designation || "President",
+                  size: 20,
+                  font: FONT_EN,
+                  color: COLOR_MUTED,
+                }),
+              ],
+            }),
+          ],
+        })
+      );
+    }
+    blocks.push(
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder },
+        rows: [new TableRow({ cantSplit: true, children: cells })],
+      })
+    );
+  }
+  return blocks;
+}
+
+function buildWelcomeLetterBody(
+  docInput: DocumentInput,
+  profiles: SignatureProfile[],
+  includeSigs: boolean
+): (Paragraph | Table)[] {
+  const blocks: (Paragraph | Table)[] = [];
+  const presidentProfile = findSignatoryByIdOrName(
+    profiles,
+    docInput.presidentSignatoryId,
+    docInput.presidentName || "Komail Ali Khan"
+  );
+
+  blocks.push(
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      spacing: { before: 0, after: 40, line: 276, lineRule: LineRuleType.AUTO },
+      children: [
+        new TextRun({ text: "Ref. No.: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: docInput.referenceNo || "—", size: 20, font: FONT_EN, color: COLOR_BLACK }),
+      ],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      spacing: { before: 0, after: 140, line: 276, lineRule: LineRuleType.AUTO },
+      children: [
+        new TextRun({ text: "Date: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: formatOfficialDate(docInput.date), size: 20, font: FONT_EN, color: COLOR_BLACK }),
+      ],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      border: { bottom: subtleDivider },
+      spacing: { before: 0, after: 160, line: 276, lineRule: LineRuleType.AUTO },
+      children: [
+        new TextRun({
+          text: docInput.subject || "Welcome to Dast-e-Umeed Welfare Association",
+          bold: true,
+          size: 28,
+          font: FONT_EN,
+          color: COLOR_GREEN,
+        }),
+      ],
+    }),
+    new Paragraph({
+      spacing: STD_SPACING,
+      children: [
+        new TextRun({ text: "Member Name: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: docInput.memberName || "—", size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: "    |    Membership ID: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: docInput.membershipId || "—", size: 20, font: FONT_EN, color: COLOR_BLACK }),
+      ],
+    }),
+    new Paragraph({
+      spacing: STD_SPACING,
+      children: [
+        new TextRun({ text: "Designation: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: docInput.memberDesignation || "—", size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: "    |    Joining Date: ", bold: true, size: 20, font: FONT_EN, color: COLOR_BLACK }),
+        new TextRun({ text: formatOfficialDate(docInput.joiningDate), size: 20, font: FONT_EN, color: COLOR_BLACK }),
+      ],
+    }),
+    ...htmlToDocxBlocks(docInput.contentHtml, 22, false)
+  );
+
+  if (docInput.includePresidentApprovalSignature !== false) {
+    blocks.push(
+      buildSignatureImageParagraph(
+        includeSigs && docInput.usePresidentApprovalDigitalSignature !== false ? presidentProfile : undefined,
+        AlignmentType.LEFT,
+        60
+      ),
+      new Paragraph({
+        border: { top: blackBorder },
+        spacing: { before: 40, after: 20 },
+        children: [
+          new TextRun({
+            text: presidentProfile?.fullName || docInput.presidentName || "Komail Ali Khan",
+            bold: true,
+            size: 22,
+            font: FONT_EN,
+            color: COLOR_BLACK,
+          }),
+        ],
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: presidentProfile?.designation || "President",
+            size: 20,
+            font: FONT_EN,
+            color: COLOR_MUTED,
+          }),
+        ],
+      })
+    );
+  }
+  return blocks;
+}
+
 export async function downloadDocumentDocx(docInput: DocumentInput, profiles: SignatureProfile[] = [], includeSigs = true): Promise<void> {
   const logoBytes = await getCleanLogoBytes();
   const isRation = docInput.templateId === "ration_slip";
@@ -1215,6 +1488,10 @@ export async function downloadDocumentDocx(docInput: DocumentInput, profiles: Si
       ? buildRationSlipBody(docInput, profiles, includeSigs)
       : docInput.templateId === "meeting_minutes"
       ? buildMinutesBody(docInput, profiles, includeSigs)
+      : docInput.templateId === "resignation_letter"
+      ? buildResignationLetterBody(docInput, profiles, includeSigs)
+      : docInput.templateId === "welcome_letter"
+      ? buildWelcomeLetterBody(docInput, profiles, includeSigs)
       : buildOfficialNotesBody(docInput, profiles, includeSigs);
 
   const doc = new Document({
@@ -1281,6 +1558,10 @@ export async function downloadDocumentDocx(docInput: DocumentInput, profiles: Si
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+
+
+
 
 
 
