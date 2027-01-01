@@ -2,10 +2,9 @@
 import { FileDown, Sparkles, Download, ChevronDown, FileText, Plus, Trash2 } from "lucide-react";
 import "./styles/tokens.css";
 import "./styles/print-a4.css";
-import { LetterheadFrame } from "./components/letterhead/LetterheadFrame";
+import { PaginatedPreview } from "./components/letterhead/PaginatedPreview";
 import type { DocumentInput, TemplateId } from "./types/document";
 import { renderTemplatePages } from "./components/templates/registry";
-import { DocumentBodyView } from "./components/templates/DocumentBodyView";
 import { RichTextEditor } from "./components/editor/RichTextEditor";
 import { DeliveryPersonnelSelect } from "./components/ration/DeliveryPersonnelSelect";
 import { downloadBlankLetterheadDocx, type PaperSize } from "./utils/letterheadDocx";
@@ -633,29 +632,18 @@ export default function App() {
 
         {/* Right Live Preview */}
         <section className="lg:col-span-7 flex flex-col items-center gap-3 overflow-auto max-h-[calc(100vh-96px)]">
-          <div ref={previewRef} className="origin-top scale-[0.72] sm:scale-[0.82] print:scale-100">
-            <LetterheadFrame
-              documentLabel={rendered.label}
-              referenceNo={doc.referenceNo}
-              date={doc.date}
-              pageNumber={1}
-              totalPages={1}
-              logoSrc="/assets/logo.png"
-              hideMetaStrip
-            >
-              <DocumentBodyView
-                doc={doc}
-                blocks={[]}
-                pageIndex={0}
-                totalPages={1}
-              />
-            </LetterheadFrame>
-          </div>
+          <PaginatedPreview
+            doc={doc}
+            documentLabel={rendered.label}
+            activeTemplate={activeTemplate}
+            exportSourceRef={previewRef}
+          />
         </section>
       </div>
     </div>
   );
 }
+
 
 
 
