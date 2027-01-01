@@ -922,7 +922,7 @@ export default function App() {
             href="https://dasteumeedwelfare.pages.dev/"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-gray-700 hover:text-[#065F46] hover:underline"
+            className="font-semibold text-[#065F46] hover:underline"
           >
             Dast-e-Umeed Welfare Management System
           </a>
@@ -947,7 +947,7 @@ export default function App() {
             </a>
           </span>
           <span className="text-gray-300">|</span>
-          <span>&copy; 2027 Dast-e-Umeed Welfare. All Rights Reserved.</span>
+          <span>&copy; 2027 <a href="https://dasteumeedwelfare.pages.dev/" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#065F46] hover:underline">Dast-e-Umeed Welfare</a>. All Rights Reserved.</span>
         </div>
       </footer>
 
@@ -1006,6 +1006,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
