@@ -42,7 +42,7 @@ export const DocumentBodyView: React.FC<{
                 <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
                   <span className="font-semibold text-xs text-black" dir="ltr">1. Beneficiary Name</span>
                   <span className="text-gray-400">/</span>
-                  <span className="urdu-text text-[10.5px] font-bold text-black leading-snug bidi-auto" dir="rtl">راشن وصول کرنے والے کا نام</span>
+                  <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.8" }} dir="rtl">راشن وصول کرنے والے کا نام</span>
                 </div>
               </td>
               <td className="w-[60%] px-3 py-3 align-middle font-medium text-[13.5px] text-black bg-white min-h-[36px]" dir="auto">
@@ -55,7 +55,7 @@ export const DocumentBodyView: React.FC<{
                 <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
                   <span className="font-semibold text-xs text-black" dir="ltr">2. Mobile Number</span>
                   <span className="text-gray-400">/</span>
-                  <span className="urdu-text text-[10.5px] font-bold text-black leading-snug bidi-auto" dir="rtl">موبائل نمبر</span>
+                  <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.8" }} dir="rtl">موبائل نمبر</span>
                 </div>
               </td>
               <td className="px-3 py-3 align-middle font-medium text-[13.5px] text-black bg-white min-h-[36px]" dir="ltr">
@@ -68,7 +68,7 @@ export const DocumentBodyView: React.FC<{
                 <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
                   <span className="font-semibold text-xs text-black" dir="ltr">3. Complete Address</span>
                   <span className="text-gray-400">/</span>
-                  <span className="urdu-text text-[10.5px] font-bold text-black leading-snug bidi-auto" dir="rtl">مکمل پتہ</span>
+                  <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.8" }} dir="rtl">مکمل پتہ</span>
                 </div>
               </td>
               <td className="px-3 py-3 align-middle font-medium text-[13.5px] text-black bg-white min-h-[36px]" dir="auto">
@@ -81,7 +81,7 @@ export const DocumentBodyView: React.FC<{
                 <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
                   <span className="font-semibold text-xs text-black" dir="ltr">4. Ration Details</span>
                   <span className="text-gray-400">/</span>
-                  <span className="urdu-text text-[10.5px] font-bold text-black leading-snug bidi-auto" dir="rtl">راشن کی تفصیلات</span>
+                  <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.8" }} dir="rtl">راشن کی تفصیلات</span>
                 </div>
               </td>
               <td className="px-3 py-2 align-top bg-white break-words">
@@ -96,8 +96,7 @@ export const DocumentBodyView: React.FC<{
 
         <div className="border-t border-b border-gray-300 py-2.5 px-2">
           <p
-            className="urdu-text text-sm font-bold text-black text-center leading-loose"
-            style={{ textAlign: "center" }}
+            className="urdu-text font-bold text-black text-center" style={{ textAlign: "center", fontSize: "22px", lineHeight: "2.2" }}
           >
             &ldquo;میں تصدیق کرتا/کرتی ہوں کہ مجھے دستِ امید ویلفیئر کی جانب سے مذکورہ بالا راشن مکمل طور پر اور باعزت طریقے سے موصول ہو گیا ہے۔&rdquo;
           </p>
@@ -109,9 +108,7 @@ export const DocumentBodyView: React.FC<{
               <div className="font-bold text-xs text-black leading-snug" dir="ltr">
                 Recipient Signature / Thumb Impression
               </div>
-              <div className="urdu-text text-xs font-bold text-black leading-snug bidi-auto" dir="rtl">
-                وصول کنندہ کے دستخط / انگوٹھے کا نشان
-              </div>
+              <div className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "18px", lineHeight: "1.9" }} dir="rtl">وصول کنندہ کے دستخط / انگوٹھے کا نشان</div>
             </div>
             <div className="pt-24 pb-1">
               <div className="border-b border-black w-full" />
@@ -123,9 +120,7 @@ export const DocumentBodyView: React.FC<{
               <div className="font-bold text-xs text-black leading-snug" dir="ltr">
                 Authorized Representative / Delivery Person
               </div>
-              <div className="urdu-text text-xs font-bold text-black leading-snug bidi-auto" dir="rtl">
-                نمائندہ / راشن پہنچانے والے کے دستخط
-              </div>
+              <div className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "18px", lineHeight: "1.9" }} dir="rtl">نمائندہ / راشن پہنچانے والے کے دستخط</div>
             </div>
 
                                     <div className="divide-y divide-gray-400 text-right">
@@ -1324,6 +1319,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 
