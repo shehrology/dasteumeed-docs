@@ -245,7 +245,7 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     rawText: "",
     meetingTitle: "Meeting Attendance Sheet",
     meetingLocation: "Via WhatsApp",
-    meetingTime: "04:00 PM",
+    meetingTime: "16:00",
     meetingType: "General Meeting",
     presidentName: "Komail Ali Khan",
     presidentSignatoryId: "sig-komail-ali-khan",
@@ -1464,56 +1464,125 @@ export default function App() {
               <input type="text" placeholder="Additional Remarks (optional)" value={doc.additionalRemarks || ""} onChange={(e) => updateCurrentDoc({ additionalRemarks: e.target.value })} className="w-full border rounded px-2.5 py-1.5 text-xs" />
             </div>
           )}
-          {activeTemplate === "meeting_attendance" && (
-            <div className="space-y-2 border rounded p-2.5 bg-gray-50/70">
-              <div className="grid grid-cols-3 gap-1.5">
-                <input type="text" placeholder="Venue / Platform" value={doc.meetingLocation || ""} onChange={(e) => updateCurrentDoc({ meetingLocation: e.target.value })} className="border rounded px-2 py-1 text-xs bg-white" />
-                <input type="text" placeholder="Time" value={doc.meetingTime || ""} onChange={(e) => updateCurrentDoc({ meetingTime: e.target.value })} className="border rounded px-2 py-1 text-xs bg-white" />
-                <input type="text" placeholder="Type" value={doc.meetingType || ""} onChange={(e) => updateCurrentDoc({ meetingType: e.target.value })} className="border rounded px-2 py-1 text-xs bg-white" />
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold">Attendance Rows ({(doc.attendanceRows || []).length})</span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateCurrentDoc({
-                      attendanceRows: [
-                        ...(doc.attendanceRows || []),
-                        { id: "att-" + Date.now(), name: "", designation: "", status: "Present", signatureNote: "" },
-                      ],
-                    })
-                  }
-                  className="px-2 py-1 rounded bg-[#065F46] text-white text-[11px] font-semibold cursor-pointer"
-                >
-                  + Add Member
-                </button>
-              </div>
-              {(doc.attendanceRows || []).map((row, idx) => (
-                <div key={row.id} className="grid grid-cols-12 gap-1.5 items-center">
-                  <input type="text" placeholder="Name" value={row.name} onChange={(e) => {
-                    const next = [...(doc.attendanceRows || [])];
-                    next[idx] = { ...next[idx], name: e.target.value };
-                    updateCurrentDoc({ attendanceRows: next });
-                  }} className="col-span-5 border rounded px-2 py-1 text-xs bg-white" />
-                  <input type="text" placeholder="Role" value={row.designation} onChange={(e) => {
-                    const next = [...(doc.attendanceRows || [])];
-                    next[idx] = { ...next[idx], designation: e.target.value };
-                    updateCurrentDoc({ attendanceRows: next });
-                  }} className="col-span-4 border rounded px-2 py-1 text-xs bg-white" />
-                  <select value={row.status} onChange={(e) => {
-                    const next = [...(doc.attendanceRows || [])];
-                    next[idx] = { ...next[idx], status: e.target.value as any };
-                    updateCurrentDoc({ attendanceRows: next });
-                  }} className="col-span-3 border rounded px-1 py-1 text-xs bg-white">
-                    <option value="Present">Present</option>
-                    <option value="Absent">Absent</option>
-                    <option value="Excused">Excused</option>
-                    <option value="Late">Late</option>
+          {activeTemplate === "meeting_attendance" && (() => {
+            const rows = doc.attendanceRows || [];
+            const statuses: Array<"Present" | "Absent" | "Excused" | "Late"> = ["Present", "Absent", "Excused", "Late"];
+            const setRowStatus = (id: string, status: "Present" | "Absent" | "Excused" | "Late") => {
+              updateCurrentDoc({
+                attendanceRows: rows.map((r) => (r.id === id ? { ...r, status } : r)),
+              });
+            };
+            const availableForBucket = (bucket: "Present" | "Absent" | "Excused" | "Late") =>
+              rows.filter((r) => r.name.trim() !== "" && r.status !== bucket);
+
+            return (
+              <div className="space-y-2.5 border rounded p-2.5 bg-gray-50/70">
+                <div className="grid grid-cols-3 gap-1.5">
+                  <input
+                    type="text"
+                    placeholder="Venue / Platform"
+                    value={doc.meetingLocation || ""}
+                    onChange={(e) => updateCurrentDoc({ meetingLocation: e.target.value })}
+                    className="border rounded px-2 py-1 text-xs bg-white"
+                  />
+                  <input
+                    type="time"
+                    value={doc.meetingTime || "16:00"}
+                    onChange={(e) => updateCurrentDoc({ meetingTime: e.target.value })}
+                    className="border rounded px-2 py-1 text-xs bg-white"
+                  />
+                  <select
+                    value={doc.meetingType || "General Meeting"}
+                    onChange={(e) => updateCurrentDoc({ meetingType: e.target.value })}
+                    className="border rounded px-2 py-1 text-xs bg-white"
+                  >
+                    <option value="General Meeting">General Meeting</option>
+                    <option value="Annual Meeting">Annual Meeting</option>
+                    <option value="Executive Meeting">Executive Meeting</option>
+                    <option value="Emergency Meeting">Emergency Meeting</option>
+                    <option value="Committee Meeting">Committee Meeting</option>
                   </select>
                 </div>
-              ))}
-            </div>
-          )}
+
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold">Attendance by Status ({rows.length} Total)</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateCurrentDoc({
+                        attendanceRows: [
+                          ...rows,
+                          { id: "att-" + Date.now(), name: "", designation: "Member", status: "Present", signatureNote: "" },
+                        ],
+                      })
+                    }
+                    className="px-2 py-1 rounded bg-[#065F46] text-white text-[11px] font-semibold cursor-pointer"
+                  >
+                    + Add Member
+                  </button>
+                </div>
+
+                {statuses.map((bucket) => {
+                  const bucketRows = rows.filter((r) => r.status === bucket);
+                  const candidates = availableForBucket(bucket);
+                  return (
+                    <div key={bucket} className="border rounded bg-white p-2 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-[#065F46]">
+                          {bucket} ({bucketRows.length})
+                        </span>
+                        <select
+                          value=""
+                          onChange={(e) => {
+                            if (e.target.value) setRowStatus(e.target.value, bucket);
+                          }}
+                          className="border rounded px-1.5 py-0.5 text-[11px] bg-gray-50 max-w-[180px]"
+                        >
+                          <option value="">+ Select member for {bucket}</option>
+                          {candidates.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name} ({c.status})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {bucketRows.length === 0 ? (
+                        <p className="text-[11px] text-gray-400">No members in {bucket}</p>
+                      ) : (
+                        <div className="space-y-1">
+                          {bucketRows.map((r) => (
+                            <div key={r.id} className="flex items-center justify-between gap-1.5 text-xs border-t pt-1">
+                              <input
+                                type="text"
+                                placeholder="Member Name"
+                                value={r.name}
+                                onChange={(e) =>
+                                  updateCurrentDoc({
+                                    attendanceRows: rows.map((x) => (x.id === r.id ? { ...x, name: e.target.value } : x)),
+                                  })
+                                }
+                                className="flex-1 border rounded px-2 py-0.5 text-xs"
+                              />
+                              <select
+                                value={r.status}
+                                onChange={(e) => setRowStatus(r.id, e.target.value as any)}
+                                className="border rounded px-1.5 py-0.5 text-[11px] bg-white"
+                              >
+                                {statuses.map((s) => (
+                                  <option key={s} value={s}>{s}</option>
+                                ))}
+                              </select>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
           {activeTemplate === "warning_notice" && (
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
@@ -1858,6 +1927,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
