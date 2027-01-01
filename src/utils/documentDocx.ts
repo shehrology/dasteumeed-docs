@@ -359,25 +359,30 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
           new TableRow({
             children: [
               new TableCell({
-                width: { size: 50, type: WidthType.PERCENTAGE },
-                margins: { top: 70, bottom: 70, left: 100, right: 100 },
+                width: { size: 100, type: WidthType.PERCENTAGE },
+                margins: { top: 75, bottom: 75, left: 110, right: 110 },
                 children: [
                   new Paragraph({
                     children: [
-                      new TextRun({ text: "Receiving Date: ", bold: true, size: 20, color: "000000" }),
-                      new TextRun({ text: docInput.date || "____/____/2027", size: 20, color: "000000" }),
+                      new TextRun({ text: "Recipient Signature / Thumb Impression   ", bold: true, size: 19, color: "000000", font: "Calibri" }),
+                      new TextRun({ text: "وصول کنندہ کے دستخط / انگوٹھے کا نشان", bold: true, size: 19, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true }),
                     ],
                   }),
                 ],
               }),
+            ],
+          }),
+          new TableRow({
+            children: [
               new TableCell({
-                width: { size: 50, type: WidthType.PERCENTAGE },
-                margins: { top: 70, bottom: 70, left: 100, right: 100 },
+                width: { size: 100, type: WidthType.PERCENTAGE },
+                margins: { top: 90, bottom: 90, left: 110, right: 110 },
                 children: [
+                  new Paragraph({ text: "", spacing: { after: 560 } }),
                   new Paragraph({
                     children: [
-                      new TextRun({ text: "Slip Reference No.: ", bold: true, size: 20, color: "000000" }),
-                      new TextRun({ text: docInput.referenceNo || "___________", size: 20, color: "000000" }),
+                      new TextRun({ text: "Signature / Thumb Impression: ______________________________", size: 19, color: "000000" }),
+                      new TextRun({ text: `          Date: ${docInput.date || "____/____/2027"}`, size: 19, color: "000000" }),
                     ],
                   }),
                 ],
@@ -386,121 +391,70 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
           }),
         ],
       }),
-      new Paragraph({ text: "", spacing: { after: 100 } }),
+      new Paragraph({ text: "", spacing: { after: 120 } }),
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
         rows: [
-          ...[
-            ["1. Beneficiary Name", "راشن وصول کرنے والے کا نام", docInput.recipientName || ""],
-            ["2. Mobile Number", "موبائل نمبر", docInput.recipientPhone || ""],
-            ["3. Complete Address", "مکمل پتہ", docInput.recipientAddress || ""],
-          ].map(
-            ([en, ur, val]) =>
-              new TableRow({
+          new TableRow({
+            children: [
+              new TableCell({
+                width: { size: 100, type: WidthType.PERCENTAGE },
+                margins: { top: 75, bottom: 75, left: 110, right: 110 },
                 children: [
-                  new TableCell({
-                    width: { size: 44, type: WidthType.PERCENTAGE },
-                    verticalAlign: VerticalAlign.CENTER,
-                    margins: { top: 75, bottom: 75, left: 100, right: 100 },
+                  new Paragraph({
                     children: [
-                      new Paragraph({
+                      new TextRun({ text: "Authorized Representative / Delivery Person   ", bold: true, size: 19, color: "000000", font: "Calibri" }),
+                      new TextRun({ text: "نمائندہ / راشن پہنچانے والے کے دستخط", bold: true, size: 19, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true }),
+                    ],
+                  }),
+                ],
+              }),
+            ],
+          }),
+          ...((docInput.selectedDeliveryPersons && docInput.selectedDeliveryPersons.length > 0)
+            ? docInput.selectedDeliveryPersons.map(
+                (person) =>
+                  new TableRow({
+                    children: [
+                      new TableCell({
+                        width: { size: 100, type: WidthType.PERCENTAGE },
+                        margins: { top: 85, bottom: 85, left: 110, right: 110 },
                         children: [
-                          new TextRun({ text: `${en}  /  `, bold: true, size: 19, color: "000000", font: "Calibri" }),
-                          new TextRun({ text: ur, bold: true, size: 20, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true }),
+                          new Paragraph({
+                            spacing: { after: 180 },
+                            children: [
+                              new TextRun({ text: person.name, bold: true, size: 20, color: "000000", font: "Calibri" }),
+                              new TextRun({ text: `  |  S/O ${person.fatherName}  |  ${person.mobile}`, size: 20, color: "000000", font: "Calibri" }),
+                            ],
+                          }),
+                          new Paragraph({
+                            children: [
+                              new TextRun({ text: "Signature: ______________________________", size: 19, color: "000000", font: "Calibri" }),
+                            ],
+                          }),
                         ],
                       }),
                     ],
-                  }),
-                  new TableCell({
-                    width: { size: 56, type: WidthType.PERCENTAGE },
-                    verticalAlign: VerticalAlign.CENTER,
-                    margins: { top: 75, bottom: 75, left: 100, right: 100 },
-                    children: [
-                      new Paragraph({
-                        alignment: hasUrdu(val) ? AlignmentType.RIGHT : AlignmentType.LEFT,
-                        bidirectional: hasUrdu(val),
-                        children: [new TextRun({ text: val, size: 20, color: "000000", font: hasUrdu(val) ? "Jameel Noori Nastaleeq" : "Calibri" })],
-                      }),
-                    ],
-                  }),
-                ],
-              })
-          ),
-          new TableRow({
-            children: [
-              new TableCell({
-                width: { size: 44, type: WidthType.PERCENTAGE },
-                verticalAlign: VerticalAlign.TOP,
-                margins: { top: 75, bottom: 75, left: 100, right: 100 },
-                children: [
-                  new Paragraph({
-                    children: [
-                      new TextRun({ text: "4. Ration Details  /  ", bold: true, size: 19, color: "000000", font: "Calibri" }),
-                      new TextRun({ text: "راشن کی تفصیلات", bold: true, size: 20, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true }),
-                    ],
-                  }),
-                ],
-              }),
-              new TableCell({
-                width: { size: 56, type: WidthType.PERCENTAGE },
-                verticalAlign: VerticalAlign.TOP,
-                margins: { top: 75, bottom: 75, left: 100, right: 100 },
-                children: richBlocks,
-              }),
-            ],
-          }),
-        ],
-      }),
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        bidirectional: true,
-        border: { top: subtleBorder, bottom: subtleBorder },
-        spacing: { before: 140, after: 160 },
-        children: [
-          new TextRun({
-            text: "میں تصدیق کرتا/کرتی ہوں کہ مجھے دستِ امید ویلفیئر کی جانب سے مذکورہ بالا راشن مکمل طور پر اور باعزت طریقے سے موصول ہو گیا ہے۔",
-            bold: true,
-            size: 22,
-            color: "000000",
-            font: "Jameel Noori Nastaleeq",
-            rightToLeft: true,
-          }),
-        ],
-      }),
-      new Table({
-        width: { size: 100, type: WidthType.PERCENTAGE },
-        rows: [
-          new TableRow({
-            children: [
-              new TableCell({
-                width: { size: 50, type: WidthType.PERCENTAGE },
-                margins: { top: 90, bottom: 90, left: 120, right: 120 },
-                children: [
-                  new Paragraph({ children: [new TextRun({ text: "Recipient Signature / Thumb Impression", bold: true, size: 18, color: "000000" })] }),
-                  new Paragraph({
-                    alignment: AlignmentType.RIGHT,
-                    bidirectional: true,
-                    children: [new TextRun({ text: "وصول کنندہ کے دستخط / انگوٹھے کا نشان", bold: true, size: 20, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true })],
-                  }),
-                  new Paragraph({ text: "", spacing: { after: 550 } }),
-                ],
-              }),
-              new TableCell({
-                width: { size: 50, type: WidthType.PERCENTAGE },
-                margins: { top: 90, bottom: 90, left: 120, right: 120 },
-                children: [
-                  new Paragraph({ children: [new TextRun({ text: "Authorized Representative / Delivery Person", bold: true, size: 18, color: "000000" })] }),
-                  new Paragraph({
-                    alignment: AlignmentType.RIGHT,
-                    bidirectional: true,
-                    children: [new TextRun({ text: "نمائندہ / راشن پہنچانے والے کے دستخط", bold: true, size: 20, color: "000000", font: "Jameel Noori Nastaleeq", rightToLeft: true })],
-                  }),
-                  new Paragraph({ text: "", spacing: { after: 420 } }),
-                  new Paragraph({ children: [new TextRun({ text: docInput.representativeName || "Authorized Representative", size: 18, color: "374151" })] }),
-                ],
-              }),
-            ],
-          }),
+                  })
+              )
+            : [
+                new TableRow({
+                  children: [
+                    new TableCell({
+                      width: { size: 100, type: WidthType.PERCENTAGE },
+                      margins: { top: 90, bottom: 90, left: 110, right: 110 },
+                      children: [
+                        new Paragraph({ text: "", spacing: { after: 360 } }),
+                        new Paragraph({
+                          children: [
+                            new TextRun({ text: "Signature: ______________________________", size: 19, color: "000000", font: "Calibri" }),
+                          ],
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+              ]),
         ],
       })
     );
@@ -852,6 +806,7 @@ export async function downloadDocumentDocx(docInput: DocumentInput): Promise<voi
   a.remove();
   URL.revokeObjectURL(url);
 }
+
 
 
 

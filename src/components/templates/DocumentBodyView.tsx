@@ -8,7 +8,7 @@ export const DocumentBodyView: React.FC<{
   pageIndex: number;
   totalPages: number;
 }> = ({ doc }) => {
-  // 1. RATION RECEIVING SLIP (Compact MS Word-Style 2-Column Table)
+  // 1. RATION RECEIVING SLIP
   if (doc.templateId === "ration_slip") {
     return (
       <div className="space-y-3.5 text-black bg-white">
@@ -31,7 +31,7 @@ export const DocumentBodyView: React.FC<{
           </div>
         </div>
 
-        {/* Clean 2-Column MS Word-Style Table (No Column Headings) */}
+        {/* Clean 2-Column MS Word-Style Table */}
         <table className="w-full border-collapse border border-gray-500 text-xs text-black table-fixed">
           <tbody>
             <tr className="border-b border-gray-400">
@@ -97,35 +97,62 @@ export const DocumentBodyView: React.FC<{
           </p>
         </div>
 
-        {/* Signatures & Thumb Impression Section */}
-        <div className="signature-block grid grid-cols-2 gap-6 pt-1 text-xs text-black">
-          <div className="border border-gray-400 p-3 h-32 flex flex-col justify-between">
-            <div className="space-y-0.5">
-              <p className="font-bold text-black text-[11px] leading-snug">
+        {/* Signatures Section A & B */}
+        <div className="space-y-3 pt-1 text-xs text-black">
+          {/* Section A: Recipient Signature / Thumb Impression */}
+          <div className="signature-block border border-gray-500 bg-white">
+            <div className="px-3 py-1.5 border-b border-gray-400 flex items-baseline justify-between gap-3">
+              <span className="font-bold text-xs text-black whitespace-nowrap" dir="ltr">
                 Recipient Signature / Thumb Impression
-              </p>
-              <p className="urdu-text text-xs font-bold text-black leading-snug">
+              </span>
+              <span className="urdu-text text-xs font-bold text-black leading-normal whitespace-nowrap" dir="rtl">
                 وصول کنندہ کے دستخط / انگوٹھے کا نشان
-              </p>
+              </span>
             </div>
-            <div className="border-t border-dotted border-gray-400 pt-1 text-[10px] text-gray-600 flex justify-between">
-              <span>Signature / Thumb</span>
+            <div className="px-3 pt-14 pb-2 flex items-end justify-between text-[11px] text-gray-800">
+              <span>
+                Signature / Thumb Impression: <span className="inline-block border-b border-black w-48 align-bottom" />
+              </span>
               <span>Date: {doc.date || "____/____/2027"}</span>
             </div>
           </div>
 
-          <div className="border border-gray-400 p-3 h-32 flex flex-col justify-between">
-            <div className="space-y-0.5">
-              <p className="font-bold text-black text-[11px] leading-snug">
+          {/* Section B: Authorized Representative / Delivery Person */}
+          <div className="signature-block border border-gray-500 bg-white">
+            <div className="px-3 py-1.5 border-b border-gray-400 flex items-baseline justify-between gap-3">
+              <span className="font-bold text-xs text-black whitespace-nowrap" dir="ltr">
                 Authorized Representative / Delivery Person
-              </p>
-              <p className="urdu-text text-xs font-bold text-black leading-snug">
+              </span>
+              <span className="urdu-text text-xs font-bold text-black leading-normal whitespace-nowrap" dir="rtl">
                 نمائندہ / راشن پہنچانے والے کے دستخط
-              </p>
+              </span>
             </div>
-            <div className="border-t border-dotted border-gray-400 pt-1 text-[10px] text-gray-700 flex justify-between">
-              <span className="font-semibold">{doc.representativeName || "Authorized Representative"}</span>
-              <span>Signature</span>
+
+            <div className="divide-y divide-gray-300">
+              {doc.selectedDeliveryPersons && doc.selectedDeliveryPersons.length > 0 ? (
+                doc.selectedDeliveryPersons.map((person) => (
+                  <div key={person.id} className="px-3 py-2.5 space-y-2.5">
+                    <div className="text-xs text-black">
+                      <strong className="font-bold">{person.name}</strong>
+                      <span className="mx-2 text-gray-400">|</span>
+                      <span>S/O {person.fatherName}</span>
+                      <span className="mx-2 text-gray-400">|</span>
+                      <span dir="ltr">{person.mobile}</span>
+                    </div>
+                    <div className="pt-3 text-[11px] text-black">
+                      <span className="font-semibold">Signature: </span>
+                      <span className="inline-block border-b border-black w-56 align-bottom" />
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="px-3 pt-10 pb-2.5 text-[11px] text-gray-700 flex items-end justify-between">
+                  <span>
+                    Signature: <span className="inline-block border-b border-black w-56 align-bottom" />
+                  </span>
+                  <span>Authorized Representative</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -324,4 +351,3 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
-
