@@ -35,22 +35,24 @@ export const DocumentBodyView: React.FC<{
         <table className="w-full border-collapse border border-gray-500 text-xs text-black table-fixed">
           <tbody>
             <tr className="border-b border-gray-400">
-              <td className="w-[44%] px-2.5 py-2 border-r border-gray-400 align-middle bg-white">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold text-black whitespace-nowrap" dir="ltr">1. Beneficiary Name</span>
-                  <span className="urdu-text text-xs font-bold text-black leading-normal" dir="rtl">راشن وصول کرنے والے کا نام</span>
+              <td className="w-[40%] px-2.5 py-2 border-r border-gray-400 align-middle bg-white">
+                <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
+                  <span className="font-semibold text-xs text-black" dir="ltr">1. Beneficiary Name</span>
+                  <span className="text-gray-400">/</span>
+                  <span className="urdu-text text-[10.5px] font-bold text-black leading-snug bidi-auto" dir="rtl">راشن وصول کرنے والے کا نام</span>
                 </div>
               </td>
-              <td className="w-[56%] px-3 py-2 align-middle font-medium text-black bg-white" dir="auto">
+              <td className="w-[60%] px-3 py-2 align-middle font-medium text-black bg-white" dir="auto">
                 {doc.recipientName || ""}
               </td>
             </tr>
 
             <tr className="border-b border-gray-400">
               <td className="px-2.5 py-2 border-r border-gray-400 align-middle bg-white">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold text-black whitespace-nowrap" dir="ltr">2. Mobile Number</span>
-                  <span className="urdu-text text-xs font-bold text-black leading-normal" dir="rtl">موبائل نمبر</span>
+                <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
+                  <span className="font-semibold text-xs text-black" dir="ltr">2. Mobile Number</span>
+                  <span className="text-gray-400">/</span>
+                  <span className="urdu-text text-[10.5px] font-bold text-black leading-snug bidi-auto" dir="rtl">موبائل نمبر</span>
                 </div>
               </td>
               <td className="px-3 py-2 align-middle font-medium text-black bg-white" dir="ltr">
@@ -60,9 +62,10 @@ export const DocumentBodyView: React.FC<{
 
             <tr className="border-b border-gray-400">
               <td className="px-2.5 py-2 border-r border-gray-400 align-middle bg-white">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold text-black whitespace-nowrap" dir="ltr">3. Complete Address</span>
-                  <span className="urdu-text text-xs font-bold text-black leading-normal" dir="rtl">مکمل پتہ</span>
+                <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
+                  <span className="font-semibold text-xs text-black" dir="ltr">3. Complete Address</span>
+                  <span className="text-gray-400">/</span>
+                  <span className="urdu-text text-[10.5px] font-bold text-black leading-snug bidi-auto" dir="rtl">مکمل پتہ</span>
                 </div>
               </td>
               <td className="px-3 py-2 align-middle font-medium text-black bg-white" dir="auto">
@@ -72,9 +75,10 @@ export const DocumentBodyView: React.FC<{
 
             <tr>
               <td className="px-2.5 py-2 border-r border-gray-400 align-top bg-white">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold text-black whitespace-nowrap" dir="ltr">4. Ration Details</span>
-                  <span className="urdu-text text-xs font-bold text-black leading-normal" dir="rtl">راشن کی تفصیلات</span>
+                <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
+                  <span className="font-semibold text-xs text-black" dir="ltr">4. Ration Details</span>
+                  <span className="text-gray-400">/</span>
+                  <span className="urdu-text text-[10.5px] font-bold text-black leading-snug bidi-auto" dir="rtl">راشن کی تفصیلات</span>
                 </div>
               </td>
               <td className="px-3 py-2 align-top bg-white break-words">
@@ -346,5 +350,6 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
