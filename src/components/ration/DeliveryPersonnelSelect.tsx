@@ -2,15 +2,17 @@
 import { Search, Plus, X, Check, Pencil, Trash2, ChevronDown } from "lucide-react";
 import type { DeliveryPerson } from "../../types/document";
 
-const STORAGE_KEY = "dasteumeed_delivery_personnel_v1";
+const STORAGE_KEY = "dasteumeed_delivery_personnel_v2";
 
 const INITIAL_PERSONNEL: DeliveryPerson[] = [
-  { id: "dp-1", name: "Danyal Khan", fatherName: "Hamid Khan", mobile: "0311-9248972" },
-  { id: "dp-2", name: "Shehryar Khan", fatherName: "Lal Bahadur", mobile: "0308-5000355" },
-  { id: "dp-3", name: "Danyal Siraj", fatherName: "Muhammad Siraj", mobile: "0316-9118622" },
-  { id: "dp-4", name: "Komail Ali Khan", fatherName: "Hameed Ur Rehman", mobile: "0340-1820187" },
-  { id: "dp-5", name: "Shahbaz Yousafzai", fatherName: "Khalid Khan", mobile: "0307-5660554" },
-  { id: "dp-6", name: "Shayan Ali Khan", fatherName: "Murad Ali", mobile: "0320-9063160" },
+  { id: "dp-1", name: "Ahmar Noor", fatherName: "Noor Bahadur", mobile: "0312-8682091" },
+  { id: "dp-2", name: "Faisal Khan", fatherName: "Hamid Khan", mobile: "0314-6939664" },
+  { id: "dp-3", name: "Danyal Khan", fatherName: "Hamid Khan", mobile: "0311-9248972" },
+  { id: "dp-4", name: "Shehryar Khan", fatherName: "Lal Bahadur", mobile: "0308-5000355" },
+  { id: "dp-5", name: "Danyal Siraj", fatherName: "Muhammad Siraj", mobile: "0316-9118622" },
+  { id: "dp-6", name: "Komail Ali Khan", fatherName: "Hameed Ur Rehman", mobile: "0340-1820187" },
+  { id: "dp-7", name: "Shahbaz Yousafzai", fatherName: "Khalid Khan", mobile: "0307-5660554" },
+  { id: "dp-8", name: "Shayan Ali Khan", fatherName: "Murad Ali", mobile: "0320-9063160" },
 ];
 
 function loadPersonnel(): DeliveryPerson[] {
@@ -321,4 +323,5 @@ export const DeliveryPersonnelSelect: React.FC<DeliveryPersonnelSelectProps> = (
     </div>
   );
 };
+
 
