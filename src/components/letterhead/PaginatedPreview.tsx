@@ -134,7 +134,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
         el.innerHTML = '<span class="font-semibold text-black">Slip Reference No.:</span><span class="font-normal text-black">___________</span>';
       }
     });
-    clone.querySelectorAll("td[dir=''auto''], td[dir=''ltr'']").forEach((td) => {
+    clone.querySelectorAll('td[dir="auto"], td[dir="ltr"]').forEach((td) => {
       if (!td.querySelector(".rich-doc-content")) td.textContent = "";
     });
     clone.querySelectorAll(".rich-doc-content").forEach((el) => {
@@ -295,6 +295,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     </div>
   );
 };
+
 
 
 
