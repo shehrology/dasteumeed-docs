@@ -298,7 +298,7 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     additionalRemarks: "Receipt reflects details entered; verification status follows finance ledger.",
     presidentName: "Komail Ali Khan",
     presidentSignatoryId: "sig-komail-ali-khan",
-    contentHtml: "<p>Thank you for supporting Dast-e-Umeed Welfare.</p>",
+    contentHtml: "<p>We sincerely acknowledge receipt of the donation details recorded above for Dast-e-Umeed Welfare. Your generosity helps us deliver dignified ration and household assistance to deserving families in Village Hund and surrounding areas.</p><p>Note: Final verification status follows the official cashless finance ledger.</p>",
   },
   volunteer_certificate: {
     templateId: "volunteer_certificate",
@@ -367,6 +367,61 @@ const NOTICE_TYPE_PRESETS: Record<
       "<p>Respected Member,</p><p>This letter serves as a final warning regarding the unresolved matter referenced above. Please treat this communication with urgency and complete the required action before the stated deadline.</p><p>Any further review will follow formal organizational procedures and governance rules.</p>",
   },
 };
+
+function amountToWords(rawAmount?: string): string {
+  if (!rawAmount) return "";
+  const cleaned = rawAmount.replace(/,/g, "").trim();
+  const num = Number.parseInt(cleaned, 10);
+  if (!Number.isFinite(num) || num < 0) return "";
+  if (num === 0) return "Zero Rupees Only";
+
+  const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+  const teens = [
+    "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen",
+    "Sixteen", "Seventeen", "Eighteen", "Nineteen",
+  ];
+  const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+  const underThousand = (n: number): string => {
+    let out = "";
+    if (n >= 100) {
+      out += ones[Math.floor(n / 100)] + " Hundred ";
+      n %= 100;
+    }
+    if (n >= 20) {
+      out += tens[Math.floor(n / 10)] + " ";
+      n %= 10;
+    }
+    if (n >= 10) {
+      out += teens[n - 10] + " ";
+      n = 0;
+    }
+    if (n > 0) {
+      out += ones[n] + " ";
+    }
+    return out.trim();
+  };
+
+  let remaining = num;
+  const parts: string[] = [];
+  if (remaining >= 10000000) {
+    parts.push(underThousand(Math.floor(remaining / 10000000)) + " Crore");
+    remaining %= 10000000;
+  }
+  if (remaining >= 100000) {
+    parts.push(underThousand(Math.floor(remaining / 100000)) + " Lakh");
+    remaining %= 100000;
+  }
+  if (remaining >= 1000) {
+    parts.push(underThousand(Math.floor(remaining / 1000)) + " Thousand");
+    remaining %= 1000;
+  }
+  if (remaining > 0) {
+    parts.push(underThousand(remaining));
+  }
+
+  return `${parts.join(" ")} Rupees Only`;
+}
 
 const TEMPLATE_TITLES: Record<TemplateId, string> = {
   official_notes: "Official Notes — Dast-e-Umeed Welfare",
@@ -1674,18 +1729,69 @@ export default function App() {
           {activeTemplate === "donation_receipt" && (
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
-                <input type="text" placeholder="Donor Full Name *" value={doc.donorName || ""} onChange={(e) => updateCurrentDoc({ donorName: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
-                <input type="text" placeholder="Amount *" value={doc.donationAmount || ""} onChange={(e) => updateCurrentDoc({ donationAmount: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input
+                  type="text"
+                  placeholder="Donor Full Name *"
+                  value={doc.donorName || ""}
+                  onChange={(e) => updateCurrentDoc({ donorName: e.target.value })}
+                  className="border rounded px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Mobile Number (optional)"
+                  value={doc.memberPhone || ""}
+                  onChange={(e) => updateCurrentDoc({ memberPhone: e.target.value })}
+                  className="border rounded px-2.5 py-1.5 text-xs"
+                />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <select value={doc.paymentMethod || "Bank Transfer"} onChange={(e) => updateCurrentDoc({ paymentMethod: e.target.value as any })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                <input
+                  type="text"
+                  placeholder="Amount (e.g. 5000) *"
+                  value={doc.donationAmount || ""}
+                  onChange={(e) => {
+                    const amt = e.target.value;
+                    updateCurrentDoc({
+                      donationAmount: amt,
+                      amountInWords: amountToWords(amt),
+                    });
+                  }}
+                  className="border rounded px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Amount in Words (auto)"
+                  value={doc.amountInWords || ""}
+                  onChange={(e) => updateCurrentDoc({ amountInWords: e.target.value })}
+                  className="border rounded px-2.5 py-1.5 text-xs bg-gray-50"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  value={doc.paymentMethod || "Bank Transfer"}
+                  onChange={(e) => updateCurrentDoc({ paymentMethod: e.target.value as any })}
+                  className="border rounded px-2.5 py-1.5 text-xs bg-white"
+                >
                   <option value="JazzCash">JazzCash</option>
                   <option value="Bank Transfer">Bank Transfer</option>
                   <option value="Cash">Cash</option>
                   <option value="Other">Other</option>
                 </select>
-                <input type="text" placeholder="Transaction Ref. (optional)" value={doc.transactionRef || ""} onChange={(e) => updateCurrentDoc({ transactionRef: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
+                <input
+                  type="text"
+                  placeholder="Transaction Ref. (optional)"
+                  value={doc.transactionRef || ""}
+                  onChange={(e) => updateCurrentDoc({ transactionRef: e.target.value })}
+                  className="border rounded px-2.5 py-1.5 text-xs"
+                />
               </div>
+              <input
+                type="text"
+                placeholder="Donation Purpose"
+                value={doc.donationPurpose || "Ration & Welfare Support"}
+                onChange={(e) => updateCurrentDoc({ donationPurpose: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
             </div>
           )}
           {activeTemplate === "volunteer_certificate" && (
@@ -2000,6 +2106,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

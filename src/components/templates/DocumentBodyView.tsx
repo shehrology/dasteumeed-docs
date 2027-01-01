@@ -1040,7 +1040,7 @@ export const DocumentBodyView: React.FC<{
           <div><strong>Date:</strong> {formatOfficialDate(doc.date)}</div>
         </div>
         <div className="border-b border-black pb-1.5 text-[12pt] font-bold text-[#065F46]">
-          Donation Acknowledgement Receipt — Dast-e-Umeed Welfare
+          Donation Acknowledgement Receipt
         </div>
         <table className="w-full border-collapse border border-gray-400 text-xs">
           <tbody>
@@ -1064,7 +1064,7 @@ export const DocumentBodyView: React.FC<{
         <div className="rich-doc-content text-[11pt] leading-[1.2] text-justify" dangerouslySetInnerHTML={{ __html: doc.contentHtml || "<p></p>" }} />
         {doc.additionalRemarks && <p className="text-xs" dir="auto"><strong>Remarks:</strong> {doc.additionalRemarks}</p>}
         {doc.includePresidentApprovalSignature !== false && (
-          <div className="signature-block grid grid-cols-1 max-w-xs pt-6 text-[11pt]">
+          <div className="signature-block grid grid-cols-1 max-w-xs pt-14 text-[11pt]">
             <div className="space-y-1">
               <p className="font-bold uppercase text-[10pt] border-b border-black pb-1">Authorized Signatory</p>
               <p className="pt-1">{presidentProfile?.fullName || doc.presidentName || "Komail Ali Khan"}</p>
@@ -1305,6 +1305,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 
