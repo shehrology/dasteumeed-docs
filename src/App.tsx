@@ -1,5 +1,5 @@
 ﻿import { useState, useMemo } from "react";
-import { FileText, ClipboardList, Receipt, Printer, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { Printer, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import "./styles/tokens.css";
 import "./styles/print-a4.css";
 import { LetterheadFrame } from "./components/letterhead/LetterheadFrame";
@@ -39,7 +39,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F3F4F6] text-gray-900 flex flex-col">
       {/* Top Bar */}
-      <header className="no-print bg-[#065F46] text-white px-5 py-3 flex items-center justify-between">
+      <header className="no-print bg-[#065F46] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <img src="/assets/logo.png" alt="Logo" className="w-8 h-8 rounded bg-white p-0.5 object-contain" />
           <div>
@@ -47,55 +47,33 @@ export default function App() {
             <p className="text-[11px] text-emerald-100">Standalone Document Generator (Urdu RTL &amp; English LTR)</p>
           </div>
         </div>
-        <button
-          onClick={() => window.print()}
-          className="flex items-center gap-2 bg-white text-[#065F46] px-4 py-1.5 rounded text-xs font-bold hover:bg-emerald-50 cursor-pointer"
-        >
-          <Printer className="w-4 h-4" />
-          Generate / Download PDF
-        </button>
+
+        <div className="flex items-center gap-3">
+          <select
+            value={doc.templateId}
+            onChange={(e) => setTemplate(e.target.value as TemplateId)}
+            aria-label="Select Template"
+            className="bg-white text-[#065F46] px-3 py-1.5 rounded text-xs font-semibold border border-emerald-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-300"
+          >
+            <option value="meeting_minutes">Minutes of Meeting</option>
+            <option value="official_notes">Official Notes</option>
+            <option value="ration_slip">Ration Receiving Slip</option>
+          </select>
+
+          <button
+            onClick={() => window.print()}
+            className="flex items-center gap-2 bg-white text-[#065F46] px-4 py-1.5 rounded text-xs font-bold hover:bg-emerald-50 cursor-pointer"
+          >
+            <Printer className="w-4 h-4" />
+            Generate / Download PDF
+          </button>
+        </div>
       </header>
 
-      {/* 3-Pane Workspace */}
+      {/* 2-Pane Workspace */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4">
-        {/* Left Sidebar */}
-        <aside className="no-print lg:col-span-2 bg-white rounded-lg border p-3 space-y-4 h-fit">
-          <div className="flex flex-col items-center text-center border-b pb-3">
-            <img src="/assets/logo.png" alt="Dast-e-Umeed Logo" className="w-16 h-16 object-contain mb-2" />
-            <span className="text-xs font-bold text-[#065F46]">Dast-e-Umeed Welfare</span>
-            <span className="urdu-text text-sm text-[#065F46]">دستِ امید ویلفیئر</span>
-          </div>
-          <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 px-2">Templates</p>
-            <button
-              onClick={() => setTemplate("meeting_minutes")}
-              className={`w-full flex items-center gap-2 px-2.5 py-2 rounded text-xs font-medium cursor-pointer ${
-                doc.templateId === "meeting_minutes" ? "bg-[#ECFDF5] text-[#065F46] font-semibold" : "hover:bg-gray-100"
-              }`}
-            >
-              <ClipboardList className="w-4 h-4" /> Minutes of Meeting
-            </button>
-            <button
-              onClick={() => setTemplate("official_notes")}
-              className={`w-full flex items-center gap-2 px-2.5 py-2 rounded text-xs font-medium cursor-pointer ${
-                doc.templateId === "official_notes" ? "bg-[#ECFDF5] text-[#065F46] font-semibold" : "hover:bg-gray-100"
-              }`}
-            >
-              <FileText className="w-4 h-4" /> Official Notes
-            </button>
-            <button
-              onClick={() => setTemplate("ration_slip")}
-              className={`w-full flex items-center gap-2 px-2.5 py-2 rounded text-xs font-medium cursor-pointer ${
-                doc.templateId === "ration_slip" ? "bg-[#ECFDF5] text-[#065F46] font-semibold" : "hover:bg-gray-100"
-              }`}
-            >
-              <Receipt className="w-4 h-4" /> Ration Receiving Slip
-            </button>
-          </div>
-        </aside>
-
-        {/* Center Editor */}
-        <section className="no-print lg:col-span-4 bg-white rounded-lg border p-4 space-y-3 overflow-y-auto max-h-[calc(100vh-96px)]">
+        {/* Left Editor */}
+        <section className="no-print lg:col-span-5 bg-white rounded-lg border p-4 space-y-3 overflow-y-auto max-h-[calc(100vh-96px)]">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-[#065F46] flex items-center gap-1.5">
               <Sparkles className="w-4 h-4" /> {rendered.label}
@@ -269,24 +247,26 @@ export default function App() {
         </section>
 
         {/* Right Live Preview */}
-        <section className="lg:col-span-6 flex flex-col items-center gap-3 overflow-auto max-h-[calc(100vh-96px)]">
-          <div className="no-print flex items-center gap-3 bg-white border rounded-full px-4 py-1.5 text-xs">
-            <button
-              disabled={safePageIdx === 0}
-              onClick={() => setPageIdx((p) => Math.max(0, p - 1))}
-              className="disabled:opacity-40 cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span>Page {safePageIdx + 1} of {totalPages}</span>
-            <button
-              disabled={safePageIdx >= totalPages - 1}
-              onClick={() => setPageIdx((p) => Math.min(totalPages - 1, p + 1))}
-              className="disabled:opacity-40 cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+        <section className="lg:col-span-7 flex flex-col items-center gap-3 overflow-auto max-h-[calc(100vh-96px)]">
+          {totalPages > 1 && (
+            <div className="no-print flex items-center gap-3 bg-white border rounded-full px-4 py-1.5 text-xs">
+              <button
+                disabled={safePageIdx === 0}
+                onClick={() => setPageIdx((p) => Math.max(0, p - 1))}
+                className="disabled:opacity-40 cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span>Page {safePageIdx + 1} of {totalPages}</span>
+              <button
+                disabled={safePageIdx >= totalPages - 1}
+                onClick={() => setPageIdx((p) => Math.min(totalPages - 1, p + 1))}
+                className="disabled:opacity-40 cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
 
           <div className="origin-top scale-[0.72] sm:scale-[0.82] print:scale-100">
             <LetterheadFrame
@@ -310,4 +290,3 @@ export default function App() {
     </div>
   );
 }
-
