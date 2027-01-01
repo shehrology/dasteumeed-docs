@@ -7,7 +7,8 @@ interface LetterheadFrameProps {
   pageNumber?: number;
   totalPages?: number;
   logoSrc?: string;
-  children: React.ReactNode;
+  isBlank?: boolean;
+  children?: React.ReactNode;
 }
 
 export const LetterheadFrame: React.FC<LetterheadFrameProps> = ({
@@ -17,6 +18,7 @@ export const LetterheadFrame: React.FC<LetterheadFrameProps> = ({
   pageNumber = 1,
   totalPages = 1,
   logoSrc = "/assets/logo.png",
+  isBlank = false,
   children,
 }) => {
   return (
@@ -27,7 +29,7 @@ export const LetterheadFrame: React.FC<LetterheadFrameProps> = ({
             <img
               src={logoSrc}
               alt="Dast-e-Umeed Welfare Official Logo"
-              className="w-24 h-24 object-contain shrink-0 mix-blend-multiply brightness-[1.03] contrast-[1.06]"
+              className="w-28 h-28 object-contain shrink-0 mix-blend-multiply brightness-[1.03] contrast-[1.06]"
             />
             <div className="flex-1 text-center">
               <div className="flex items-baseline justify-center gap-3 whitespace-nowrap">
@@ -47,15 +49,17 @@ export const LetterheadFrame: React.FC<LetterheadFrameProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4 pt-3 text-xs">
-            <span className="inline-block px-2.5 py-1 rounded bg-[#ECFDF5] text-[#065F46] font-semibold border border-[#065F46]/20">
-              {documentLabel}
-            </span>
-            <div className="flex items-center gap-4 text-gray-600">
-              {referenceNo && <span>Ref: {referenceNo}</span>}
-              {date && <span>Date: {date}</span>}
+          {!isBlank && (
+            <div className="flex items-center justify-between gap-4 pt-3 text-xs">
+              <span className="inline-block px-2.5 py-1 rounded bg-[#ECFDF5] text-[#065F46] font-semibold border border-[#065F46]/20">
+                {documentLabel}
+              </span>
+              <div className="flex items-center gap-4 text-gray-600">
+                {referenceNo && <span>Ref: {referenceNo}</span>}
+                {date && <span>Date: {date}</span>}
+              </div>
             </div>
-          </div>
+          )}
         </header>
         <main className="py-6">{children}</main>
       </div>
@@ -64,7 +68,7 @@ export const LetterheadFrame: React.FC<LetterheadFrameProps> = ({
         <span className="text-sm font-semibold text-[#065F46]">
           Dast-e-Umeed Welfare
         </span>
-        {totalPages > 1 && (
+        {!isBlank && totalPages > 1 && (
           <span className="absolute right-0 text-xs text-gray-600">
             Page {pageNumber} of {totalPages}
           </span>

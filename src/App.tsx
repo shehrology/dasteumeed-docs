@@ -1,11 +1,12 @@
-﻿import { useState, useMemo } from "react";
-import { Printer, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+﻿import { useState, useMemo, useEffect, useRef } from "react";
+import { Printer, ChevronLeft, ChevronRight, Sparkles, Download, ChevronDown, FileText } from "lucide-react";
 import "./styles/tokens.css";
 import "./styles/print-a4.css";
 import { LetterheadFrame } from "./components/letterhead/LetterheadFrame";
 import type { DocumentInput, TemplateId } from "./types/document";
 import { renderTemplatePages } from "./components/templates/registry";
 import { DocumentBodyView } from "./components/templates/DocumentBodyView";
+import { downloadBlankLetterheadDocx, type PaperSize } from "./utils/letterheadDocx";
 
 const INITIAL_DOC: DocumentInput = {
   templateId: "meeting_minutes",
@@ -26,18 +27,65 @@ const INITIAL_DOC: DocumentInput = {
 export default function App() {
   const [doc, setDoc] = useState<DocumentInput>(INITIAL_DOC);
   const [pageIdx, setPageIdx] = useState(0);
+  const [lhMenuOpen, setLhMenuOpen] = useState(false);
+  const [blankPrintSize, setBlankPrintSize] = useState<PaperSize | null>(null);
+  const [downloadingDocx, setDownloadingDocx] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const rendered = useMemo(() => renderTemplatePages(doc), [doc]);
   const totalPages = rendered.blocksList.length;
   const safePageIdx = Math.min(pageIdx, Math.max(0, totalPages - 1));
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setLhMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    if (!blankPrintSize) return;
+    const handleAfterPrint = () => setBlankPrintSize(null);
+    window.addEventListener("afterprint", handleAfterPrint);
+    const timer = window.setTimeout(() => window.print(), 120);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("afterprint", handleAfterPrint);
+    };
+  }, [blankPrintSize]);
 
   const setTemplate = (templateId: TemplateId) => {
     setPageIdx(0);
     setDoc((prev) => ({ ...prev, templateId }));
   };
 
+  const handleBlankPdf = (size: PaperSize) => {
+    setLhMenuOpen(false);
+    setBlankPrintSize(size);
+  };
+
+  const handleBlankDocx = async (size: PaperSize) => {
+    setLhMenuOpen(false);
+    try {
+      setDownloadingDocx(true);
+      await downloadBlankLetterheadDocx(size);
+    } catch (err) {
+      console.error(err);
+      alert("DOCX download mein masla aaya. Dobara koshish karein.");
+    } finally {
+      setDownloadingDocx(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F3F4F6] text-gray-900 flex flex-col">
+      {blankPrintSize && (
+        <style>{`@page { size: ${blankPrintSize === "Legal" ? "legal" : "A4"} portrait; margin: 12mm; }`}</style>
+      )}
+
       {/* Top Bar */}
       <header className="no-print bg-[#065F46] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -48,7 +96,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <select
             value={doc.templateId}
             onChange={(e) => setTemplate(e.target.value as TemplateId)}
@@ -60,8 +108,67 @@ export default function App() {
             <option value="ration_slip">Ration Receiving Slip</option>
           </select>
 
+          {/* Blank Letterhead Download Menu */}
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setLhMenuOpen((o) => !o)}
+              disabled={downloadingDocx}
+              className="flex items-center gap-1.5 bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-1.5 rounded text-xs font-semibold border border-emerald-500/40 cursor-pointer disabled:opacity-60"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {downloadingDocx ? "Preparing DOCX..." : "Download Letterhead"}
+              <ChevronDown className="w-3.5 h-3.5" />
+            </button>
+
+            {lhMenuOpen && (
+              <div className="absolute right-0 mt-1.5 w-56 bg-white text-gray-800 rounded-lg shadow-xl border border-gray-200 py-1.5 z-50 text-xs">
+                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  Simple Letterhead (PDF)
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleBlankPdf("A4")}
+                  className="w-full text-left px-3 py-2 hover:bg-[#ECFDF5] hover:text-[#065F46] flex items-center gap-2 cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" /> PDF — A4 Size
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleBlankPdf("Legal")}
+                  className="w-full text-left px-3 py-2 hover:bg-[#ECFDF5] hover:text-[#065F46] flex items-center gap-2 cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" /> PDF — Legal Size
+                </button>
+
+                <div className="my-1 border-t border-gray-100" />
+
+                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  MS Word (.docx)
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleBlankDocx("A4")}
+                  className="w-full text-left px-3 py-2 hover:bg-[#ECFDF5] hover:text-[#065F46] flex items-center gap-2 cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5" /> Word (.docx) — A4 Size
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleBlankDocx("Legal")}
+                  className="w-full text-left px-3 py-2 hover:bg-[#ECFDF5] hover:text-[#065F46] flex items-center gap-2 cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5" /> Word (.docx) — Legal Size
+                </button>
+              </div>
+            )}
+          </div>
+
           <button
-            onClick={() => window.print()}
+            onClick={() => {
+              setBlankPrintSize(null);
+              window.print();
+            }}
             className="flex items-center gap-2 bg-white text-[#065F46] px-4 py-1.5 rounded text-xs font-bold hover:bg-emerald-50 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
@@ -70,8 +177,15 @@ export default function App() {
         </div>
       </header>
 
+      {/* Blank Letterhead Print-Only Container */}
+      {blankPrintSize && (
+        <div className="hidden print:block">
+          <LetterheadFrame isBlank logoSrc="/assets/logo.png" />
+        </div>
+      )}
+
       {/* 2-Pane Workspace */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4">
+      <div className={`flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 ${blankPrintSize ? "print:hidden" : ""}`}>
         {/* Left Editor */}
         <section className="no-print lg:col-span-5 bg-white rounded-lg border p-4 space-y-3 overflow-y-auto max-h-[calc(100vh-96px)]">
           <div className="flex items-center justify-between">
@@ -239,7 +353,10 @@ export default function App() {
           </div>
 
           <button
-            onClick={() => window.print()}
+            onClick={() => {
+              setBlankPrintSize(null);
+              window.print();
+            }}
             className="w-full py-2.5 rounded bg-[#065F46] text-white text-xs font-bold hover:bg-[#064E3B] cursor-pointer"
           >
             Generate PDF / Print Preview
