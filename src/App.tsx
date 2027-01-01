@@ -447,36 +447,6 @@ export default function App() {
                   </div>
                 ))}
               </div>
-
-              <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5">
-                <p className="text-[11px] font-semibold text-gray-700">
-                  Signatures to Include
-                </p>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2 py-1.5 rounded border">
-                    <input
-                      type="checkbox"
-                      checked={doc.includePresidentSignature !== false}
-                      onChange={(e) =>
-                        updateCurrentDoc({ includePresidentSignature: e.target.checked })
-                      }
-                      className="accent-[#065F46]"
-                    />
-                    President (Komail Ali Khan)
-                  </label>
-                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2 py-1.5 rounded border">
-                    <input
-                      type="checkbox"
-                      checked={doc.includeSecretarySignature !== false}
-                      onChange={(e) =>
-                        updateCurrentDoc({ includeSecretarySignature: e.target.checked })
-                      }
-                      className="accent-[#065F46]"
-                    />
-                    Info. Secretary (Danyal Siraj)
-                  </label>
-                </div>
-              </div>
             </div>
           )}
 
@@ -631,6 +601,36 @@ export default function App() {
                   className="w-full border rounded px-2.5 py-1.5 text-xs"
                 />
               </div>
+
+              <div className="border rounded p-2.5 bg-gray-50/70 space-y-1.5 pt-2">
+                <p className="text-[11px] font-semibold text-gray-700">
+                  Signatures to Include
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2 py-1.5 rounded border">
+                    <input
+                      type="checkbox"
+                      checked={doc.includePresidentSignature !== false}
+                      onChange={(e) =>
+                        updateCurrentDoc({ includePresidentSignature: e.target.checked })
+                      }
+                      className="accent-[#065F46]"
+                    />
+                    President (Komail Ali Khan)
+                  </label>
+                  <label className="flex items-center gap-1.5 text-xs cursor-pointer bg-white px-2 py-1.5 rounded border">
+                    <input
+                      type="checkbox"
+                      checked={doc.includeSecretarySignature !== false}
+                      onChange={(e) =>
+                        updateCurrentDoc({ includeSecretarySignature: e.target.checked })
+                      }
+                      className="accent-[#065F46]"
+                    />
+                    Info. Secretary (Danyal Siraj)
+                  </label>
+                </div>
+              </div>
             </div>
           )}
         </section>
@@ -648,6 +648,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
