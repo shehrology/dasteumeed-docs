@@ -66,7 +66,7 @@ export const DocumentBodyView: React.FC<{
             <tr className="border-b border-gray-400">
               <td className="px-2.5 py-2 border-r border-gray-400 align-middle bg-white">
                 <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
-                  <span className="font-semibold text-xs text-black" dir="ltr">3. Complete Address</span>
+                  <span className="font-semibold text-xs text-black" dir="ltr">4. Complete Address</span>
                   <span className="text-gray-400">/</span>
                   <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.9" }} dir="rtl">مکمل پتہ</span>
                 </div>
@@ -79,7 +79,7 @@ export const DocumentBodyView: React.FC<{
             <tr>
               <td className="px-2.5 py-2 border-r border-gray-400 align-top bg-white">
                 <div className="flex items-baseline justify-start gap-1.5 flex-wrap">
-                  <span className="font-semibold text-xs text-black" dir="ltr">4. Ration Details</span>
+                  <span className="font-semibold text-xs text-black" dir="ltr">5. Ration Details</span>
                   <span className="text-gray-400">/</span>
                   <span className="urdu-text font-bold text-black bidi-auto" style={{ fontSize: "20px", lineHeight: "1.9" }} dir="rtl">راشن کی تفصیلات</span>
                 </div>
@@ -1307,6 +1307,7 @@ export const DocumentBodyView: React.FC<{
     </div>
   );
 };
+
 
 
 

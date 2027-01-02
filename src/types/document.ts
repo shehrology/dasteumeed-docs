@@ -82,6 +82,7 @@ export interface DocumentInput {
   // Ration Receiving Slip
   recipientName?: string;
   recipientPhone?: string;
+  recipientCnic?: string;
   recipientAddress?: string;
   rationDetails?: string;
   representativeName?: string;
@@ -153,3 +154,4 @@ export interface ParsedBlock {
   text: string;
   isUrdu: boolean;
 }
+

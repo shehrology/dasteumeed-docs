@@ -135,7 +135,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
       const cells = tr.querySelectorAll("td");
       if (cells.length >= 2) {
         const valCell = cells[1] as HTMLElement;
-        if (rowIdx < 3) {
+        if (rowIdx < 4) {
           valCell.innerHTML = '<div class="min-h-[24px]">&nbsp;</div>';
         } else {
           valCell.innerHTML = '<div class="min-h-[104px]">&nbsp;</div>';
@@ -316,6 +316,7 @@ export const PaginatedPreview: React.FC<PaginatedPreviewProps> = ({
     </div>
   );
 };
+
 
 
 

@@ -91,6 +91,7 @@ const DEFAULT_DOCS: Record<TemplateId, DocumentInput> = {
     contentHtml: DEFAULT_RATION_HTML,
     recipientName: "",
     recipientPhone: "",
+    recipientCnic: "",
     recipientAddress: "",
     representativeName: "",
     selectedDeliveryPersons: [],
@@ -901,11 +902,18 @@ export default function App() {
                 onChange={(e) => updateCurrentDoc({ recipientName: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
-              <input
+                            <input
                 type="text"
                 placeholder="Mobile Number / موبائل نمبر"
                 value={doc.recipientPhone || ""}
                 onChange={(e) => updateCurrentDoc({ recipientPhone: e.target.value })}
+                className="w-full border rounded px-2.5 py-1.5 text-xs"
+              />
+              <input
+                type="text"
+                placeholder="CNIC No. / شناختی کارڈ نمبر (e.g. 16202-1234567-1)"
+                value={doc.recipientCnic || ""}
+                onChange={(e) => updateCurrentDoc({ recipientCnic: e.target.value })}
                 className="w-full border rounded px-2.5 py-1.5 text-xs"
               />
               <input
@@ -2115,6 +2123,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
