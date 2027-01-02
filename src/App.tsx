@@ -13,6 +13,8 @@ import { downloadDocumentPdf } from "./utils/documentPdf";
 import type { SignatureProfile } from "./types/signature";
 import { loadSignatureProfiles, saveSignatureProfiles } from "./utils/signatureStorage";
 import { SignatureManagerModal } from "./components/signatures/SignatureManagerModal";
+import { getRoleConfig, isValidUserRole, TEMPLATE_LABELS, type UserRole } from "./config/roles";
+import { RoleSelectorScreen } from "./components/RoleSelectorScreen";
 import { formatMeetingTime } from "./utils/formatter";
 
 const PARTICIPANT_OPTIONS = [
@@ -467,10 +469,47 @@ function isDigitalSignaturePath(): boolean {
 
 export default function App() {
   const [activeTemplate, setActiveTemplate] = useState<TemplateId>(() => getTemplateFromPath());
+
+  const ROLE_SESSION_KEY = "dasteumeed_active_role";
+  const [selectedRole, setSelectedRole] = useState<UserRole | null>(() => {
+    try {
+      const saved = sessionStorage.getItem(ROLE_SESSION_KEY);
+      return isValidUserRole(saved) ? saved : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const activeRoleConfig = selectedRole ? getRoleConfig(selectedRole) : null;
+
+  const handleSelectRole = (role: UserRole) => {
+    setSelectedRole(role);
+    try {
+      sessionStorage.setItem(ROLE_SESSION_KEY, role);
+    } catch {
+      // ignore storage errors
+    }
+    const cfg = getRoleConfig(role);
+    setSignatureProfiles(loadSignatureProfiles(role));
+    if (!cfg.templates.includes(activeTemplate)) {
+      setActiveTemplate(cfg.templates[0]);
+    }
+  };
+
+  const handleSwitchRole = () => {
+    setSelectedRole(null);
+    setLhMenuOpen(false);
+    setSigModalOpen(false);
+    try {
+      sessionStorage.removeItem(ROLE_SESSION_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  };
     const [docsByTemplate, setDocsByTemplate] = useState<Record<TemplateId, DocumentInput>>(DEFAULT_DOCS);
   const [lhMenuOpen, setLhMenuOpen] = useState(false);
   const [downloadingType, setDownloadingType] = useState<string | null>(null);
-  const [signatureProfiles, setSignatureProfiles] = useState<SignatureProfile[]>(() => loadSignatureProfiles());
+  const [signatureProfiles, setSignatureProfiles] = useState<SignatureProfile[]>(() => loadSignatureProfiles(selectedRole || undefined));
   const [sigModalOpen, setSigModalOpen] = useState<boolean>(() => isDigitalSignaturePath());
   const [pdfChoiceOpen, setPdfChoiceOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
@@ -555,7 +594,7 @@ export default function App() {
 
   const handleSaveSignatureProfiles = (next: SignatureProfile[]) => {
     setSignatureProfiles(next);
-    saveSignatureProfiles(next);
+    saveSignatureProfiles(next, selectedRole || undefined);
   };
 
   const executeDownloadPdf = async (includeSigs: boolean) => {
@@ -610,6 +649,10 @@ export default function App() {
     }
   };
 
+  if (!selectedRole || !activeRoleConfig) {
+    return <RoleSelectorScreen onSelectRole={handleSelectRole} />;
+  }
+
   return (
     <div className="min-h-[100dvh] bg-[#F3F4F6] text-gray-900 flex flex-col">
       {/* Top Bar */}
@@ -623,28 +666,30 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
           <select
             value={activeTemplate}
             onChange={(e) => setActiveTemplate(e.target.value as TemplateId)}
             aria-label="Select Template"
             className="bg-white text-[#065F46] px-3 py-1.5 rounded text-xs font-semibold border border-emerald-200 cursor-pointer"
           >
-            <option value="official_notes">Official Notes</option>
-            <option value="meeting_minutes">Minutes of Meeting</option>
-            <option value="ration_slip">Ration Receiving Slip</option>
-            <option value="resignation_letter">Resignation Letter</option>
-            <option value="welcome_letter">Welcome Letter – New Member</option>
-            <option value="membership_application">Membership Application Form</option>
-            <option value="appointment_letter">Appointment Letter</option>
-            <option value="membership_confirmation">Membership Confirmation Letter</option>
-            <option value="experience_certificate">Experience / Appreciation Certificate</option>
-            <option value="meeting_attendance">Meeting Attendance Sheet</option>
-            <option value="warning_notice">Warning / Notice Letter</option>
-            <option value="donation_receipt">Donation Acknowledgement Receipt</option>
-            <option value="volunteer_certificate">Volunteer Certificate</option>
+            {activeRoleConfig.templates.map((tid) => (
+              <option key={tid} value={tid}>
+                {TEMPLATE_LABELS[tid]}
+              </option>
+            ))}
           </select>
 
-          <div className="relative" ref={menuRef}>
+          {activeRoleConfig.canDownloadLetterhead && (<div className="relative" ref={menuRef}>
             <button
               type="button"
               onClick={() => setLhMenuOpen((o) => !o)}
@@ -679,7 +724,7 @@ export default function App() {
                 </button>
               </div>
             )}
-          </div>
+          </div>)}
 
           <button
             type="button"
@@ -1105,7 +1150,17 @@ export default function App() {
 
                 {doc.includePreparedBy !== false && (
                   <>
-                    <select
+                    <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select
                       aria-label="Select Prepared By Signatory"
                       value={doc.preparedBySignatoryId || "sig-danyal-siraj"}
                       onChange={(e) => {
@@ -1170,7 +1225,17 @@ export default function App() {
 
                 {doc.includeApprovedBy !== false && (
                   <>
-                    <select
+                    <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select
                       aria-label="Select Approved By Signatory"
                       value={doc.approvedBySignatoryId || "sig-komail-ali-khan"}
                       onChange={(e) => {
@@ -1317,7 +1382,17 @@ export default function App() {
                 </label>
                 {doc.includeMemberSignature !== false && (
                   <>
-                    <select
+                    <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select
                       value={doc.memberSignatoryId || ""}
                       onChange={(e) => updateCurrentDoc({ memberSignatoryId: e.target.value })}
                       className="w-full border rounded px-2.5 py-1.5 text-xs bg-white"
@@ -1365,7 +1440,17 @@ export default function App() {
                 </label>
                 {doc.includePresidentApprovalSignature !== false && (
                   <>
-                    <select
+                    <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select
                       value={doc.presidentSignatoryId || "sig-komail-ali-khan"}
                       onChange={(e) => {
                         const chosen = signatureProfiles.find((p) => p.id === e.target.value);
@@ -1422,7 +1507,17 @@ export default function App() {
               </label>
               {doc.includePresidentApprovalSignature !== false && (
                 <>
-                  <select
+                  <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select
                     value={doc.presidentSignatoryId || "sig-komail-ali-khan"}
                     onChange={(e) => {
                       const chosen = signatureProfiles.find((p) => p.id === e.target.value);
@@ -1475,13 +1570,33 @@ export default function App() {
                 <input type="text" placeholder="WhatsApp (optional)" value={doc.whatsappNumber || ""} onChange={(e) => updateCurrentDoc({ whatsappNumber: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <select value={doc.membershipCategory || "General Member"} onChange={(e) => updateCurrentDoc({ membershipCategory: e.target.value as DocumentInput["membershipCategory"] })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select value={doc.membershipCategory || "General Member"} onChange={(e) => updateCurrentDoc({ membershipCategory: e.target.value as DocumentInput["membershipCategory"] })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
                   <option value="General Member">General Member</option>
                   <option value="Volunteer">Volunteer</option>
                   <option value="Advisory Member">Advisory Member</option>
                   <option value="Other">Other</option>
                 </select>
-                <select value={doc.applicationStatus || "Pending"} onChange={(e) => updateCurrentDoc({ applicationStatus: e.target.value as DocumentInput["applicationStatus"] })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select value={doc.applicationStatus || "Pending"} onChange={(e) => updateCurrentDoc({ applicationStatus: e.target.value as DocumentInput["applicationStatus"] })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
                   <option value="Pending">Pending</option>
                   <option value="Approved">Approved</option>
                   <option value="Rejected">Rejected</option>
@@ -1517,7 +1632,17 @@ export default function App() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <input type="text" placeholder="Membership ID *" value={doc.membershipId || ""} onChange={(e) => updateCurrentDoc({ membershipId: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
-                <select value={doc.membershipCategory || "General Member"} onChange={(e) => updateCurrentDoc({ membershipCategory: e.target.value as DocumentInput["membershipCategory"] })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
+                <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select value={doc.membershipCategory || "General Member"} onChange={(e) => updateCurrentDoc({ membershipCategory: e.target.value as DocumentInput["membershipCategory"] })} className="border rounded px-2.5 py-1.5 text-xs bg-white">
                   <option value="General Member">General Member</option>
                   <option value="Volunteer">Volunteer</option>
                   <option value="Advisory Member">Advisory Member</option>
@@ -1550,7 +1675,17 @@ export default function App() {
                 <input type="text" placeholder="Designation / Role *" value={doc.memberDesignation || ""} onChange={(e) => updateCurrentDoc({ memberDesignation: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
                 <input type="text" placeholder="Service Period (optional)" value={doc.servicePeriod || ""} onChange={(e) => updateCurrentDoc({ servicePeriod: e.target.value })} className="border rounded px-2.5 py-1.5 text-xs" />
               </div>
-              <select value={doc.certificateType || "Experience Certificate"} onChange={(e) => updateCurrentDoc({ certificateType: e.target.value as DocumentInput["certificateType"] })} className="w-full border rounded px-2.5 py-1.5 text-xs bg-white">
+              <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select value={doc.certificateType || "Experience Certificate"} onChange={(e) => updateCurrentDoc({ certificateType: e.target.value as DocumentInput["certificateType"] })} className="w-full border rounded px-2.5 py-1.5 text-xs bg-white">
                 <option value="Experience Certificate">Experience Certificate</option>
                 <option value="Appreciation Certificate">Appreciation Certificate</option>
               </select>
@@ -1585,7 +1720,17 @@ export default function App() {
                     onChange={(e) => updateCurrentDoc({ meetingTime: e.target.value })}
                     className="border rounded px-2 py-1 text-xs bg-white"
                   />
-                  <select
+                  <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select
                     value={doc.meetingType || "General Meeting"}
                     onChange={(e) => updateCurrentDoc({ meetingType: e.target.value })}
                     className="border rounded px-2 py-1 text-xs bg-white"
@@ -1625,7 +1770,17 @@ export default function App() {
                         <span className="text-[11px] font-bold text-[#065F46]">
                           {bucket} ({bucketRows.length})
                         </span>
-                        <select
+                        <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select
                           value=""
                           onChange={(e) => {
                             if (e.target.value) setRowStatus(e.target.value, bucket);
@@ -1658,7 +1813,17 @@ export default function App() {
                                 }
                                 className="flex-1 border rounded px-2 py-0.5 text-xs"
                               />
-                              <select
+                              <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select
                                 value={r.status}
                                 onChange={(e) => setRowStatus(r.id, e.target.value as AttendanceStatus)}
                                 className="border rounded px-1.5 py-0.5 text-[11px] bg-white"
@@ -1696,7 +1861,17 @@ export default function App() {
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <select
+                <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select
                   value={doc.noticeType || "General Notice"}
                   onChange={(e) => {
                     const nextType = e.target.value as keyof typeof NOTICE_TYPE_PRESETS;
@@ -1775,7 +1950,17 @@ export default function App() {
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <select
+                <button
+            type="button"
+            onClick={handleSwitchRole}
+            title="Switch Role"
+            className="flex items-center gap-1.5 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-50 px-2.5 py-1.5 rounded text-xs font-semibold border border-emerald-400/40 cursor-pointer"
+          >
+            <span>{activeRoleConfig.label}</span>
+            <span className="text-[10px] underline text-amber-300">Switch</span>
+          </button>
+
+          <select
                   value={doc.paymentMethod || "Bank Transfer"}
                   onChange={(e) => updateCurrentDoc({ paymentMethod: e.target.value as PaymentMethod })}
                   className="border rounded px-2.5 py-1.5 text-xs bg-white"
@@ -2123,6 +2308,8 @@ export default function App() {
     </div>
   );
 }
+
+
 
 
 

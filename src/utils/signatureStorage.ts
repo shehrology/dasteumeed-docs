@@ -1,6 +1,7 @@
 ﻿import type { SignatureProfile, SignatureAuditEntry } from "../types/signature";
 
 const STORAGE_KEY = "dasteumeed_digital_signatures_v1";
+const getRoleStorageKey = (role?: string) => (role ? `${STORAGE_KEY}_${role}` : STORAGE_KEY);
 const AUDIT_KEY = "dasteumeed_signature_audit_v1";
 
 const nowIso = () => new Date().toISOString();
@@ -28,11 +29,12 @@ const DEFAULT_PROFILES: SignatureProfile[] = [
   },
 ];
 
-export function loadSignatureProfiles(): SignatureProfile[] {
+export function loadSignatureProfiles(role?: string): SignatureProfile[] {
+  const key = getRoleStorageKey(role);
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_PROFILES));
+      localStorage.setItem(key, JSON.stringify(DEFAULT_PROFILES));
       return DEFAULT_PROFILES;
     }
     const parsed = JSON.parse(raw) as SignatureProfile[];
@@ -45,9 +47,10 @@ export function loadSignatureProfiles(): SignatureProfile[] {
   }
 }
 
-export function saveSignatureProfiles(profiles: SignatureProfile[]): void {
+export function saveSignatureProfiles(profiles: SignatureProfile[], role?: string): void {
+  const key = getRoleStorageKey(role);
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+    localStorage.setItem(key, JSON.stringify(profiles));
   } catch {
     throw new Error(
       "Browser storage limit reached. Please remove unused signatures or use a slightly smaller image. / براؤزر کی اسٹوریج حد پوری ہو گئی ہے۔"
@@ -177,7 +180,8 @@ function findSignatureCropBounds(
 export async function readAndPrepareSignatureImage(
   file: File
 ): Promise<{ dataUrl: string; width: number; height: number }> {
-  if (!file.type.startsWith("image/") && !/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)) {
+  if (/\.heic$/i.test(file.name) || /\.heif$/i.test(file.name) || /heic|heif/i.test(file.type)) { throw new Error("HEIC/HEIF images are not supported by browser decoding. Please upload PNG, JPG, or WEBP. / براہ کرم PNG، JPG یا WEBP تصویر اپ لوڈ کریں۔"); }
+  if (!file.type.startsWith("image/") && !/\.(png|jpe?g|webp)$/i.test(file.name)) {
     throw new Error(
       "Please select a valid image file. / براہ کرم درست تصویر منتخب کریں۔"
     );
@@ -383,4 +387,6 @@ export function findSignatoryByIdOrName(
   }
   return undefined;
 }
+
+
 
